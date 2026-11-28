@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,10 +93,22 @@ küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için 
 
 == Upgrade Notice ==
 
+= 0.2.1 =
+Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + parlak glif), menü ikonu boyutları WordPress standartlarına (20/40px) indirildi. Admin başlığında marka logosu eklendi.
+
 = 0.2.0 =
 Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
 
 == Changelog ==
+
+= 0.2.1 =
+* Eklenti ikonu Pollido markasıyla (`pollido-mark.svg`) tamamen yenilendi.
+* İkon arka planı şeffaf bırakıldı; passive menü durumunda glif net kalıyor.
+* Menü ikonu boyutları WP standartlarına indirildi: 20px (normal) / 40px (retina).
+* Admin sayfa başlıklarında marka logosu (20x20) eklendi.
+* `icon-20.png`, `icon-40.png` eklendi; `icon-32.png` geriye uyumluluk için korundu.
+* İkon üretimi headless Chrome + CDP ile vektör kaynaktan (tekrarlanabilir).
+* Ekran görüntüleri yeni ikonla yeniden alındı.
 
 = 0.2.0 =
 * Aktivasyonu engelleyen PHP sözdizimi hatası giderildi (`isset()` fonksiyon çağrısına uygulanmıştı).
