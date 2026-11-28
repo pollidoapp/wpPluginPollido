@@ -75,16 +75,21 @@ function buildIconSvg( mark ) {
 		`<svg$1 x="${ glyphX.toFixed( 3 ) }" y="${ glyphY.toFixed( 3 ) }" width="${ GLYPH_WIDTH }" height="${ glyphHeight.toFixed( 3 ) }">`
 	);
 
+	// Transparent background + light glyph so WordPress dimming (opacity ~0.5)
+	// keeps the mark visible. The glyph uses the brand yellow (#FDB813) with
+	// a white stroke for contrast on both light and dark admin schemes.
 	return [
 		'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Pollido">',
 		'<defs>',
-		'<linearGradient id="pollido-tile" x1="0" y1="0" x2="0" y2="1">',
-		'<stop offset="0" stop-color="#1D1D26"/><stop offset="1" stop-color="#08080B"/>',
-		'</linearGradient>',
+		'<filter id="pollido-glow" x="-20%" y="-20%" width="140%" height="140%">',
+		'<feDropShadow dx="0" dy="0" stdDeviation="1.5" flood-color="#FDB813" flood-opacity="0.6"/>',
+		'</filter>',
 		'</defs>',
-		`<rect width="128" height="128" rx="${ TILE_RADIUS }" fill="url(#pollido-tile)"/>`,
-		'<rect x="0.5" y="0.5" width="127" height="127" rx="' + ( TILE_RADIUS - 0.5 ) + '" fill="none" stroke="#FFFFFF" stroke-opacity="0.08"/>',
-		artwork,
+		// Subtle dark tile for context (very low opacity so it doesn't kill dimming)
+		'<rect width="128" height="128" rx="26" fill="#0A0A0F" fill-opacity="0.15"/>',
+		artwork
+			.replace( /fill="#FFFFFF"/g, 'fill="#FDB813" filter="url(#pollido-glow)"' )
+			.replace( /fill="#5B4CE8"/g, 'fill="#FFFFFF"' ),
 		'</svg>',
 	].join( '' );
 }
