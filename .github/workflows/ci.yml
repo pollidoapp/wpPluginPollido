@@ -36,11 +36,14 @@ jobs:
       - name: Coding standards
         run: composer phpcs
 
+      - name: PHP 7.4 compatibility
+        run: composer compat
+
       - name: Unit tests
         run: composer test
 
   javascript:
-    name: JavaScript syntax
+    name: JavaScript
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -51,8 +54,13 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Check pollido.js
-        run: node --check assets/js/pollido.js
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Check pollido-frame.js
-        run: node --check assets/js/pollido-frame.js
+      - name: Check syntax
+        run: npm run check
+
+      - name: Verify minified assets are up to date
+        run: |
+          npm run build
+          git diff --exit-code -- assets/js

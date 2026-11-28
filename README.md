@@ -74,6 +74,16 @@ Aynı bağlam için yalnızca bir backend değerlendirmesi yapılır; sonuç kı
 
 Kampanya HTML'si önce sayfadaki scriptler, event handler öznitelikleri ve tehlikeli URL'lerden arındırılır. Ardından `allow-scripts allow-popups allow-popups-to-escape-sandbox` sandbox'ı ve katı CSP içeren bir iframe içinde gösterilir. Kampanya iframe'i sandbox içinde kalır; yalnızca doğrulanmış CTA yönlendirmesi normal bir yeni sekmede açılabilir. İçerik, WordPress temasının CSS'iyle çakışmaz.
 
+## Desteklenen kampanya HTML'i
+
+Temizleme katmanı bir allowlist kullanır; listede olmayan her etiket ve öznitelik kaldırılır.
+
+**Etiketler:** `html`, `head`, `body`, `title`, `meta`, `style`, `div`, `span`, `main`, `section`, `article`, `header`, `footer`, `nav`, `aside`, `figure`, `figcaption`, `address`, `h1`-`h6`, `p`, `a`, `button`, `img`, `br`, `hr`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `cite`, `q`, `strong`, `b`, `em`, `i`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `code`, `pre`, `kbd`, `samp`, `var`, `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col`, `details`, `summary`, `label`, `time`.
+
+**Öznitelikler:** `charset`, `name`, `content`, `class`, `id`, `title`, `alt`, `src`, `href`, `width`, `height`, `loading`, `decoding`, `data-href`, `data-end`, `style`, `role`, `type`, `tabindex`, `lang`, `dir`, `rel`, `cite`, `datetime`, `colspan`, `rowspan`, `scope`, `headers`, `start`, `reversed`, `value`, `open`; ayrıca `aria-*`, `data-pollido-*` ve `data-mh-*` öznitelikleri.
+
+**Bilinçli olarak desteklenmeyenler:** `script`, `iframe`, `object`, `embed`, `form`, `input`, `svg`, `video`, `audio`, `source` ve `srcset`. Bu öğeler kampanya görselleri için gerekli olmadığından saldırı yüzeyini küçük tutmak adına kaldırılırlar. Görsel kaynaklarında yalnızca `http`, `https` ve `data:image/*` kabul edilir; `style` özniteliklerindeki `url()` ifadeleri de aynı kurallara tabidir.
+
 ## Backend sözleşmesi
 
 | WordPress uç noktası | Pollido uç noktası |
@@ -115,14 +125,37 @@ add_filter(
 );
 ```
 
+## Geliştirme
+
+```bash
+# PHP bağımlılıkları (PHPCS, PHPUnit, PHPCompatibility).
+composer install
+
+# Sözdizimi kontrolü, kod standartları, PHP uyumluluğu ve testler.
+composer lint
+composer phpcs
+composer phpcbf   # otomatik düzeltilebilen ihlalleri düzeltir
+composer compat   # PHP 7.4+ uyumluluk denetimi
+composer test
+
+# Minify edilmiş JavaScript dosyalarını üretir.
+npm install
+npm run build
+npm run check
+```
+
+CI yapılandırması `.github/workflows/ci.yml` içindedir; PHP 7.4, 8.2 ve 8.3 sürümlerinde lint, PHPCS, uyumluluk ve birim testlerini, ayrıca JavaScript sözdizimi ve minify dosyaların güncelliğini kontrol eder.
+
 ## Paketleme
 
 ```bash
-cd wordpress-plugin
-zip -r pollido-wordpress.zip pollido
+cd ..
+mkdir -p build/pollido
+cp -R wpPluginPollido/* build/pollido/
+cd build && zip -r ../pollido.zip pollido
 ```
 
-WordPress.org için ekran görüntüleri ve eklenti ikonu ayrıca hazırlanmalıdır; GPL-2.0 lisans metni pakete dahildir.
+Arşiv, üst düzeyde `pollido/` klasörü içermelidir; aksi halde WordPress klasörü ZIP dosya adından türetir ve eklenti klasörü yanlış adla kurulur. WordPress.org için ekran görüntüleri ve eklenti ikonu ayrıca hazırlanmalıdır; GPL-2.0 lisans metni pakete dahildir.
 
 ## Gizlilik
 

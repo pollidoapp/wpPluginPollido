@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,7 +69,36 @@ Hayır. `pk_` anahtarı sunucu tarafında saklanır ve WordPress REST proxy uçl
 
 Ziyaretçiler için rastgele, imzalı ve `HttpOnly` bir anonim kimlik oluşturulur. WordPress kullanıcısı giriş yapmışsa hesapla ilişkilendirilebilen sözde-kimlik (`wp_<id>`) backend'e gönderilir. Sayfa URL'si/yolu, dil, oturum durumu ve etkileşim türü de gönderilir; e-posta adresi, ad veya telefon gönderilmez. Ziyaretçi verisinin üçüncü taraf bir işlemciye aktarılması için site sahibi geçerli rıza ve gizlilik metni sağlamaktan sorumludur.
 
-== Changelog ==
+= Kampanya HTML'inde hangi etiketler destekleniyor? =
+
+Kampanya HTML'i istemci tarafında bir allowlist ile temizlenir ve yalnızca
+listede yer alan etiket ve öznitelikler korunur. Desteklenenler: metin ve
+başlık etiketleri (`p`, `h1`-`h6`, `strong`, `em`, `ul`, `ol`, `li`, `dl`,
+`blockquote`, `code`, `pre` vb.), tablo etiketleri (`table`, `thead`, `tbody`,
+`tr`, `th`, `td`), `figure`, `details`/`summary`, `img`, `a`, `button` ve
+`time`. `aria-*` ve `data-pollido-*` / `data-mh-*` öznitelikleri de korunur.
+
+Bilinçli olarak **desteklenmeyenler**: `script`, `iframe`, `object`, `embed`,
+`form` ve `input`, `svg`, `video`, `audio`, `source` ile `srcset` özniteliği.
+Bu etiketler kampanya görselleri için gerekli olmadığından saldırı yüzeyini
+küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için yalnızca
+`https`, `http` ve `data:image/*` kaynakları kabul edilir.
+
+= Changelog =
+
+= 0.2.0 =
+* Aktivasyonu engelleyen PHP sözdizimi hatası giderildi (`isset()` fonksiyon çağrısına uygulanmıştı).
+* API anahtarı ayar sayfasının HTML'inden çıkarıldı; yalnızca maskeli ipucu gösteriliyor.
+* Ölü "legacy context" REST dalı kaldırıldı.
+* REST proxy istekleri için origin kontrolü sıkılaştırıldı (`Sec-Fetch-Site: same-origin` zorunlu).
+* Depolama şema kontrolü her istekten alınıp yalnızca aktivasyon ve admin ekranlarında çalıştırılıyor.
+* Eşzamanlı değerlendirme beklemesi üstel geri çekilmeli polling ile sınırlandırıldı.
+* Impression ve track istekleri geçici hatalarda otomatik tekrar deniyor.
+* Çeviri desteği eklendi (`load_plugin_textdomain` ve `languages/pollido.pot`).
+* Bağlantı testi sonucu URL yerine sunucu tarafında saklanıyor; istek kaynaklı metinler ekrana basılmıyor.
+* WordPress kod standartlarına uyum sağlandı, PHPCS/PHPUnit/CI altyapısı eklendi.
+* Kampanya HTML'i allowlist'i geniştirildi ve desteklenen etiketler dokümante edildi.
+* Minify edilmiş JavaScript dosyaları ve tekrarlanabilir build script'i eklendi.
 
 = 0.1.1 =
 * İlk hibrit WordPress entegrasyonu.

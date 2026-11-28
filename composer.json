@@ -23,6 +23,7 @@
 		"lint": "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l",
 		"phpcs": "phpcs",
 		"phpcbf": "phpcbf",
+		"compat": "phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 7.4- --extensions=php --ignore=vendor/*,node_modules/*,tests/* .",
 		"test": "phpunit"
 	}
 }

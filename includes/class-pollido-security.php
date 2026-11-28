@@ -20,8 +20,8 @@ class Pollido_Security {
 	 * @param array<string, mixed> $payload Token payload.
 	 * @return string
 	 */
-	public static function create_token( $payload ) {
-		$json      = wp_json_encode( $payload );
+	public static function create_token( array $payload ) {
+		$json      = (string) wp_json_encode( $payload );
 		$encoded   = self::base64url_encode( $json );
 		$signature = self::sign_token( $encoded );
 
@@ -105,7 +105,7 @@ class Pollido_Security {
 	 * @param string $value Value to sign.
 	 * @return string
 	 */
-	private static function sign_token( $value ) {
+	private static function sign_token( string $value ) {
 		return self::base64url_encode(
 			hash_hmac( 'sha256', (string) $value, self::token_signing_key(), true )
 		);
@@ -134,7 +134,7 @@ class Pollido_Security {
 	 * @param string $value Value to sign.
 	 * @return string
 	 */
-	public static function sign( $value ) {
+	public static function sign( string $value ) {
 		return self::base64url_encode(
 			hash_hmac( 'sha256', (string) $value, wp_salt( 'auth' ), true )
 		);
@@ -147,8 +147,8 @@ class Pollido_Security {
 	 * @param string $expected Expected signature.
 	 * @return bool
 	 */
-	public static function verify( $value, $expected ) {
-		if ( ! is_string( $value ) || ! is_string( $expected ) || '' === $expected ) {
+	public static function verify( string $value, string $expected ) {
+		if ( '' === $expected ) {
 			return false;
 		}
 
@@ -161,7 +161,7 @@ class Pollido_Security {
 	 * @param string $value Raw value.
 	 * @return string
 	 */
-	private static function base64url_encode( $value ) {
+	private static function base64url_encode( string $value ) {
 		return rtrim( strtr( base64_encode( $value ), '+/', '-_' ), '=' );
 	}
 
@@ -171,7 +171,7 @@ class Pollido_Security {
 	 * @param string $value Encoded value.
 	 * @return string|false
 	 */
-	private static function base64url_decode( $value ) {
+	private static function base64url_decode( string $value ) {
 		$padding = strlen( $value ) % 4;
 		if ( $padding > 0 ) {
 			$value .= str_repeat( '=', 4 - $padding );

@@ -3,9 +3,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Pollido 0.1.1\n"
+"Project-Id-Version: Pollido 0.2.0\n"
 "Report-Msgid-Bugs-To: https://pollido.com\n"
-"POT-Creation-Date: 2026-11-28 18:19+0300\n"
+"POT-Creation-Date: 2026-11-28 20:34+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -13,334 +13,334 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Domain: pollido\n"
 
-#: includes/class-pollido-admin.php:59 includes/class-pollido-admin.php:60
-#: includes/class-pollido-admin.php:270
+#: includes/class-pollido-admin.php:66 includes/class-pollido-admin.php:67
+#: includes/class-pollido-admin.php:275
 msgid "Pollido"
 msgstr ""
 
-#: includes/class-pollido-admin.php:70
+#: includes/class-pollido-admin.php:77
 msgid "Pollido Genel Bakış"
 msgstr ""
 
-#: includes/class-pollido-admin.php:71
+#: includes/class-pollido-admin.php:78
 msgid "Genel Bakış"
 msgstr ""
 
-#: includes/class-pollido-admin.php:79 includes/class-pollido-admin.php:316
+#: includes/class-pollido-admin.php:86 includes/class-pollido-admin.php:321
 msgid "Pollido Ayarları"
 msgstr ""
 
-#: includes/class-pollido-admin.php:80 includes/class-pollido-plugin.php:624
+#: includes/class-pollido-admin.php:87 includes/class-pollido-plugin.php:648
 msgid "Ayarlar"
 msgstr ""
 
-#: includes/class-pollido-admin.php:141
+#: includes/class-pollido-admin.php:148
 msgid "API adresi geçerli bir HTTPS adresi olmalıdır."
 msgstr ""
 
-#: includes/class-pollido-admin.php:160
+#: includes/class-pollido-admin.php:165
 msgid "WordPress entegrasyonu için public (pk_) API anahtarı kullanılmalıdır."
 msgstr ""
 
-#: includes/class-pollido-admin.php:218
+#: includes/class-pollido-admin.php:223
 msgid "Güvenilir proxy CIDR listesi geçersiz."
 msgstr ""
 
-#: includes/class-pollido-admin.php:254
+#: includes/class-pollido-admin.php:259
 msgid "Pollido entegrasyonu devre dışı bırakıldı."
 msgstr ""
 
-#: includes/class-pollido-admin.php:257
+#: includes/class-pollido-admin.php:262
 msgid "Henüz bir public API anahtarı girilmedi."
 msgstr ""
 
-#: includes/class-pollido-admin.php:260
+#: includes/class-pollido-admin.php:265
 msgid "API anahtarı son bağlantı testinde doğrulandı."
 msgstr ""
 
-#: includes/class-pollido-admin.php:263
+#: includes/class-pollido-admin.php:268
 msgid ""
 "Son bağlantı testi başarısız oldu. Ayarlar sayfasından ayrıntıları inceleyin."
 msgstr ""
 
-#: includes/class-pollido-admin.php:266
+#: includes/class-pollido-admin.php:271
 msgid "API anahtarı kaydedildi. Bağlantı testi henüz çalıştırılmadı."
 msgstr ""
 
-#: includes/class-pollido-admin.php:277
+#: includes/class-pollido-admin.php:282
 msgid "Kampanya yönetimi"
 msgstr ""
 
-#: includes/class-pollido-admin.php:279
+#: includes/class-pollido-admin.php:284
 msgid ""
 "Popup oluşturma, onaylama, yayınlama ve istatistikler mevcut Pollido yönetim "
 "panelinde yürütülür. WordPress eklentisi kampanyaları siteye bağlar ve "
 "etkileşimleri geri gönderir."
 msgstr ""
 
-#: includes/class-pollido-admin.php:283
+#: includes/class-pollido-admin.php:288
 msgid "Pollido panelini aç"
 msgstr ""
 
-#: includes/class-pollido-admin.php:286
+#: includes/class-pollido-admin.php:291
 msgid "WordPress ayarları"
 msgstr ""
 
-#: includes/class-pollido-admin.php:292
+#: includes/class-pollido-admin.php:297
 msgid "Manuel kampanya tetikleyicisi"
 msgstr ""
 
-#: includes/class-pollido-admin.php:293
+#: includes/class-pollido-admin.php:298
 msgid ""
 "İçeriğe aşağıdaki kısa kodu ekleyerek kampanyayı yalnızca butona "
 "basıldığında gösterebilirsiniz:"
 msgstr ""
 
-#: includes/class-pollido-admin.php:295
+#: includes/class-pollido-admin.php:300
 msgid ""
 "Tema butonlarına uyum sağlamak için shortcode sınıfına kendi CSS sınıfınızı "
 "da ekleyebilirsiniz:"
 msgstr ""
 
-#: includes/class-pollido-admin.php:317
+#: includes/class-pollido-admin.php:322
 msgid ""
 "Bu ayarlar WordPress sitesinin Pollido backend'ine bağlanmasını ve uygun "
 "popup kampanyalarının gösterilmesini sağlar."
 msgstr ""
 
-#: includes/class-pollido-admin.php:325
+#: includes/class-pollido-admin.php:330
 msgid "Eklenti"
 msgstr ""
 
-#: includes/class-pollido-admin.php:329
+#: includes/class-pollido-admin.php:334
 msgid "Pollido entegrasyonunu etkinleştir"
 msgstr ""
 
-#: includes/class-pollido-admin.php:334
+#: includes/class-pollido-admin.php:339
 msgid "Otomatik gösterim"
 msgstr ""
 
-#: includes/class-pollido-admin.php:338
+#: includes/class-pollido-admin.php:343
 msgid "Uygun kampanyaları sayfa yüklenince otomatik değerlendir"
 msgstr ""
 
-#: includes/class-pollido-admin.php:343
+#: includes/class-pollido-admin.php:348
 msgid "Kullanıcı kapsamı"
 msgstr ""
 
-#: includes/class-pollido-admin.php:346
+#: includes/class-pollido-admin.php:351
 msgid "Tüm ziyaretçiler"
 msgstr ""
 
-#: includes/class-pollido-admin.php:347
+#: includes/class-pollido-admin.php:352
 msgid "Giriş yapmış kullanıcılar"
 msgstr ""
 
-#: includes/class-pollido-admin.php:348
+#: includes/class-pollido-admin.php:353
 msgid "Giriş yapmamış ziyaretçiler"
 msgstr ""
 
-#: includes/class-pollido-admin.php:353
+#: includes/class-pollido-admin.php:358
 msgid "API adresi"
 msgstr ""
 
-#: includes/class-pollido-admin.php:356
+#: includes/class-pollido-admin.php:361
 msgid "Varsayılan: https://api.pollido.com"
 msgstr ""
 
-#: includes/class-pollido-admin.php:360
+#: includes/class-pollido-admin.php:365
 msgid "Public API anahtarı"
 msgstr ""
 
-#: includes/class-pollido-admin.php:364
+#. translators: 1: First characters of the API key, 2: Last characters of the API key.
+#: includes/class-pollido-admin.php:372
 #, php-format
 msgid ""
-"Kayıtlı anahtar: %s••••%s. Anahtar tarayıcıya gönderilmez; değiştirmek için "
-"yeni anahtar girin."
+"Kayıtlı anahtar: %1$s••••%2$s. Anahtar tarayıcıya gönderilmez; değiştirmek "
+"için yeni anahtar girin."
 msgstr ""
 
-#: includes/class-pollido-admin.php:367
+#: includes/class-pollido-admin.php:380
 msgid "Kayıtlı API anahtarını temizle"
 msgstr ""
 
-#: includes/class-pollido-admin.php:373
+#: includes/class-pollido-admin.php:386
 msgid "Yönetim paneli URL'si"
 msgstr ""
 
-#: includes/class-pollido-admin.php:379
+#: includes/class-pollido-admin.php:392
 msgid "Gösterim gecikmesi"
 msgstr ""
 
-#: includes/class-pollido-admin.php:382
+#: includes/class-pollido-admin.php:395
 msgid "ms"
 msgstr ""
 
-#: includes/class-pollido-admin.php:386
+#: includes/class-pollido-admin.php:399
 msgid "Tekrar gösterme süresi"
 msgstr ""
 
-#: includes/class-pollido-admin.php:389
+#: includes/class-pollido-admin.php:402
 msgid "saat"
 msgstr ""
 
-#: includes/class-pollido-admin.php:393
+#: includes/class-pollido-admin.php:406
 msgid "Hariç tutulacak yollar"
 msgstr ""
 
-#: includes/class-pollido-admin.php:396
+#: includes/class-pollido-admin.php:409
 msgid "Her satıra bir yol yazın. * ve ? joker karakterleri kullanılabilir."
 msgstr ""
 
-#: includes/class-pollido-admin.php:400
+#: includes/class-pollido-admin.php:413
 msgid "Güvenilir proxy CIDR listesi"
 msgstr ""
 
-#: includes/class-pollido-admin.php:403
+#: includes/class-pollido-admin.php:416
 msgid ""
 "Yalnızca bu aralardaki reverse proxy adreslerinden gelen X-Forwarded-For "
 "veya Forwarded başlıkları güvenilir kabul edilir. Her satıra bir CIDR "
 "aralığı yazın."
 msgstr ""
 
-#: includes/class-pollido-admin.php:407
+#: includes/class-pollido-admin.php:420
 msgid "CTA davranışı"
 msgstr ""
 
-#: includes/class-pollido-admin.php:411
+#: includes/class-pollido-admin.php:424
 msgid "CTA bağlantısını yeni sekmede aç"
 msgstr ""
 
-#: includes/class-pollido-admin.php:416
+#: includes/class-pollido-admin.php:429
 msgid "Hata ayıklama"
 msgstr ""
 
-#: includes/class-pollido-admin.php:420
+#: includes/class-pollido-admin.php:433
 msgid "Tarayıcı konsolunda ayrıntılı hata günlükleri göster"
 msgstr ""
 
-#: includes/class-pollido-admin.php:430
+#: includes/class-pollido-admin.php:443
 msgid "Bağlantı testi"
 msgstr ""
 
-#: includes/class-pollido-admin.php:431
+#: includes/class-pollido-admin.php:444
 msgid ""
 "Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır."
 msgstr ""
 
-#: includes/class-pollido-admin.php:435
+#: includes/class-pollido-admin.php:448
 msgid "Bağlantıyı test et"
 msgstr ""
 
-#: includes/class-pollido-admin.php:449
+#: includes/class-pollido-admin.php:462
 msgid "Bu işlem için yetkiniz yok."
 msgstr ""
 
-#: includes/class-pollido-admin.php:461
+#: includes/class-pollido-admin.php:474
 msgid "Önce bir public API anahtarı kaydedin."
 msgstr ""
 
-#: includes/class-pollido-admin.php:466 includes/class-pollido-rest.php:1166
+#: includes/class-pollido-admin.php:479 includes/class-pollido-rest.php:1203
 msgid "Pollido API adresi geçersiz."
 msgstr ""
 
-#: includes/class-pollido-admin.php:483 includes/class-pollido-rest.php:1197
+#: includes/class-pollido-admin.php:496 includes/class-pollido-rest.php:1234
 msgid "Pollido servisine ulaşılamadı."
 msgstr ""
 
-#: includes/class-pollido-admin.php:491
+#: includes/class-pollido-admin.php:504
 msgid "Pollido bağlantı testini reddetti."
 msgstr ""
 
-#: includes/class-pollido-admin.php:500
+#: includes/class-pollido-admin.php:513
 msgid "Pollido geçersiz bir yanıt döndürdü."
 msgstr ""
 
 #. translators: %s: Pollido environment name.
-#: includes/class-pollido-admin.php:510
+#: includes/class-pollido-admin.php:523
 #, php-format
 msgid "Bağlantı başarılı. API anahtarı doğrulandı (%s ortamı)."
 msgstr ""
 
-#: includes/class-pollido-admin.php:513
+#: includes/class-pollido-admin.php:526
 msgid "Bağlantı başarılı. API anahtarı doğrulandı."
 msgstr ""
 
-#: includes/class-pollido-plugin.php:597
+#: includes/class-pollido-plugin.php:621
 msgid "Kampanyayı göster"
 msgstr ""
 
-#: includes/class-pollido-rest.php:300
+#: includes/class-pollido-rest.php:302
 msgid "Geçersiz Pollido isteği."
 msgstr ""
 
-#: includes/class-pollido-rest.php:324
+#: includes/class-pollido-rest.php:326
 msgid "Pollido isteği çok büyük."
 msgstr ""
 
-#: includes/class-pollido-rest.php:347 includes/class-pollido-rest.php:366
+#: includes/class-pollido-rest.php:349 includes/class-pollido-rest.php:368
 msgid "Pollido isteği farklı bir origin'den gelemez."
 msgstr ""
 
-#: includes/class-pollido-rest.php:381
+#: includes/class-pollido-rest.php:383
 msgid "Pollido isteği aynı origin üzerinden gönderilmelidir."
 msgstr ""
 
-#: includes/class-pollido-rest.php:454 includes/class-pollido-rest.php:555
-#: includes/class-pollido-rest.php:762 includes/class-pollido-rest.php:838
+#: includes/class-pollido-rest.php:456 includes/class-pollido-rest.php:575
+#: includes/class-pollido-rest.php:799 includes/class-pollido-rest.php:875
 msgid "Pollido API anahtarı tanımlı değil."
 msgstr ""
 
-#: includes/class-pollido-rest.php:479 includes/class-pollido-rest.php:502
-msgid "Pollido sayfa bağlamı geçersiz."
-msgstr ""
-
-#: includes/class-pollido-rest.php:491
+#: includes/class-pollido-rest.php:465
 msgid "Bağlam belirtilmemiş."
 msgstr ""
 
-#: includes/class-pollido-rest.php:596
+#: includes/class-pollido-rest.php:484 includes/class-pollido-rest.php:550
+msgid "Pollido sayfa bağlamı geçersiz."
+msgstr ""
+
+#: includes/class-pollido-rest.php:616
 msgid "Bu sayfa bağlamının değerlendirmesi devam ediyor."
 msgstr ""
 
-#: includes/class-pollido-rest.php:655
+#: includes/class-pollido-rest.php:637
 msgid "Pollido değerlendirme sonucu kaydedilemedi."
 msgstr ""
 
-#: includes/class-pollido-rest.php:847
+#: includes/class-pollido-rest.php:884
 msgid "event değeri click veya close olmalıdır."
 msgstr ""
 
-#: includes/class-pollido-rest.php:941 includes/class-pollido-rest.php:970
+#: includes/class-pollido-rest.php:978 includes/class-pollido-rest.php:1007
 msgid "Geçersiz Pollido sayfa bağlamı."
 msgstr ""
 
-#: includes/class-pollido-rest.php:949
+#: includes/class-pollido-rest.php:986
 msgid "Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor."
 msgstr ""
 
-#: includes/class-pollido-rest.php:985
+#: includes/class-pollido-rest.php:1022
 msgid "Pollido bağlamı ziyaretçi durumuyla eşleşmiyor."
 msgstr ""
 
-#: includes/class-pollido-rest.php:1052 includes/class-pollido-rest.php:1069
+#: includes/class-pollido-rest.php:1089 includes/class-pollido-rest.php:1106
 msgid "Geçersiz Pollido takip bağlamı."
 msgstr ""
 
-#: includes/class-pollido-rest.php:1215
+#: includes/class-pollido-rest.php:1252
 msgid "Pollido servisi isteği reddetti."
 msgstr ""
 
-#: includes/class-pollido-rest.php:1219
+#: includes/class-pollido-rest.php:1256
 msgid "Pollido API anahtarı reddedildi."
 msgstr ""
 
-#: includes/class-pollido-rest.php:1221
+#: includes/class-pollido-rest.php:1258
 msgid "Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin."
 msgstr ""
 
-#: includes/class-pollido-rest.php:1441
+#: includes/class-pollido-rest.php:1478
 msgid "Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin."
 msgstr ""
 

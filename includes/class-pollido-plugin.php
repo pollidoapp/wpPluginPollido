@@ -522,6 +522,29 @@ class Pollido_Plugin {
 	}
 
 	/**
+	 * Returns the public URL of an asset, preferring a minified build.
+	 *
+	 * The minified file is used when SCRIPT_DEBUG is not enabled and the
+	 * corresponding ".min" file exists next to the original asset.
+	 *
+	 * @param string $relative Path relative to the assets directory.
+	 * @return string
+	 */
+	private function asset_url( $relative ) {
+		$relative = ltrim( (string) $relative, '/' );
+
+		if ( ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ) {
+			$minified = preg_replace( '/\.(js|css)$/', '.min.$1', $relative );
+
+			if ( $minified !== $relative && file_exists( POLLIDO_WP_DIR . 'assets/' . $minified ) ) {
+				$relative = $minified;
+			}
+		}
+
+		return POLLIDO_WP_URL . 'assets/' . $relative;
+	}
+
+	/**
 	 * Enqueues the public runtime.
 	 *
 	 * @return void
@@ -539,14 +562,14 @@ class Pollido_Plugin {
 
 		wp_enqueue_style(
 			'pollido-wordpress',
-			POLLIDO_WP_URL . 'assets/css/pollido.css',
+			$this->asset_url( 'css/pollido.css' ),
 			array(),
 			POLLIDO_WP_VERSION
 		);
 
 		wp_enqueue_script(
 			'pollido-wordpress',
-			POLLIDO_WP_URL . 'assets/js/pollido.js',
+			$this->asset_url( 'js/pollido.js' ),
 			array(),
 			POLLIDO_WP_VERSION,
 			true
@@ -559,7 +582,7 @@ class Pollido_Plugin {
 				'restUrl'        => esc_url_raw( rest_url( self::REST_NAMESPACE . '/' ) ),
 				'token'          => $this->get_site_token(),
 				'pageToken'      => $this->create_page_assertion( $this->get_current_request_path(), wp_get_document_title() ),
-				'frameScriptUrl' => esc_url_raw( POLLIDO_WP_URL . 'assets/js/pollido-frame.js?ver=' . POLLIDO_WP_VERSION ),
+				'frameScriptUrl' => esc_url_raw( $this->asset_url( 'js/pollido-frame.js' ) . '?ver=' . POLLIDO_WP_VERSION ),
 				'delayMs'        => isset( $settings['delay_ms'] ) ? absint( $settings['delay_ms'] ) : 1200,
 				'snoozeHours'    => isset( $settings['snooze_hours'] ) ? absint( $settings['snooze_hours'] ) : 24,
 				'autoEvaluate'   => $this->can_auto_display(),
