@@ -345,9 +345,9 @@ class Pollido_Admin {
 					<tr>
 						<th scope="row"><label for="pollido-api-key"><?php esc_html_e( 'Public API anahtarı', 'pollido' ); ?></label></th>
 						<td>
-							<input class="regular-text" type="password" id="pollido-api-key" name="pollido_settings[api_key]" value="<?php echo esc_attr( $api_key ); ?>" autocomplete="off" placeholder="pk_live_..." />
+							<input class="regular-text" type="password" id="pollido-api-key" name="pollido_settings[api_key]" value="" autocomplete="off" placeholder="<?php echo esc_attr( '' !== $api_key ? 'pk_… (değiştirmek için yeni anahtar girin)' : 'pk_live_...' ); ?>" />
 							<?php if ( '' !== $api_key ) : ?>
-								<p class="description"><?php echo esc_html( sprintf( __( 'Kayıtlı anahtar: %s••••%s (değiştirmek için yeni anahtar girin)', 'pollido' ), substr( $api_key, 0, 8 ), substr( $api_key, -4 ) ) ); ?></p>
+								<p class="description"><?php echo esc_html( sprintf( __( 'Kayıtlı anahtar: %s••••%s. Anahtar tarayıcıya gönderilmez; değiştirmek için yeni anahtar girin.', 'pollido' ), substr( $api_key, 0, 8 ), substr( $api_key, -4 ) ) ); ?></p>
 								<label>
 									<input type="checkbox" name="pollido_settings[clear_api_key]" value="1" />
 									<?php esc_html_e( 'Kayıtlı API anahtarını temizle', 'pollido' ); ?>
