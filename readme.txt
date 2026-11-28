@@ -1,0 +1,82 @@
+=== Pollido ===
+Contributors: pollido
+Tags: popup, marketing, campaign, personalization, analytics
+Requires at least: 6.4
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 0.1.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+WordPress sitelerinde Pollido popup kampanyalarını gösterir, gösterim ve etkileşimleri ölçer.
+
+== Description ==
+
+Pollido eklentisi, Pollido yönetim panelinde yayınlanan popup kampanyalarını WordPress sitenize bağlar.
+
+Kampanya içeriği, A/B testleri, onay ve yayınlama süreçleri mevcut Pollido panelinde yürütülür. WordPress tarafında API bağlantısı, otomatik gösterim kuralları, kullanıcı kapsamı, gecikme, snooze ve yol istisnaları yönetilir.
+
+Özellikler:
+
+* Public API anahtarını WordPress sunucusunda güvenli biçimde saklama
+* Sayfa yüklendikten sonra taze HMAC imzalı sayfa bağlamı üretme
+* Sayfa görüntüleme, impression, click ve close olaylarını backend'e gönderme
+* Atomik veritabanı tablosunda hız sınırı ve tekrar oynatma kontrolleri
+* Güvenilir reverse proxy CIDR listesiyle istemci IP çözümlemesi
+* Kampanya HTML'sini sandboxed iframe ve katı CSP içinde, tema CSS'inden yalıtarak gösterme
+* Giriş yapmış ve giriş yapmamış ziyaretçileri ayrı hedefleme
+* URL joker karakterli yol istisnaları
+* İmzalı ve `HttpOnly` anonim ziyaretçi cookie'si
+* Manuel kampanya tetikleme shortcode'u
+
+== Installation ==
+
+1. `pollido` klasörünü `/wp-content/plugins/` dizinine yükleyin veya ZIP dosyasını WordPress yönetim ekranından kurun.
+2. **Pollido > Ayarlar** bölümünü açın.
+3. API adresini (varsayılan: `https://api.pollido.com`) doğrulayın.
+4. Pollido panelinden oluşturduğunuz **public (`pk_`)** API anahtarını girin.
+5. **Bağlantıyı test et** düğmesini kullanarak API anahtarını doğrulayın.
+6. Otomatik gösterim ve kullanıcı kapsamı seçeneklerini kaydedin.
+7. Site reverse proxy arkasındaysa yalnızca gerçek proxy CIDR aralıklarını güvenilir proxy listesine ekleyin.
+
+Kampanya oluşturma ve yayınlama işlemleri `https://pollido.com/app/dashboard` adresindeki Pollido panelinde yapılır.
+
+== External Services ==
+
+Bu eklenti, varsayılan olarak `https://api.pollido.com` adresine bağlanır. Bağlantı testi `/sdk/v1/config` uç noktasını kullanır ve analytics verisi üretmez. Kampanya değerlendirme ve etkileşim takibi sırasında anonim ziyaretçi kimliği, sayfa URL'si/yolu, sayfa dili, oturum durumu, kampanya/deneyim kimlikleri ve impression/click/close olay türü Pollido backend'ine gönderilir. Giriş yapmış kullanıcılarda WordPress kullanıcı kimliği `wp_<id>` biçiminde gönderilebilir. Bu veriler kampanya hedefleme, sıklık sınırı ve etkileşim analitiği için kullanılır.
+
+Verilerin üçüncü taraf bir işlemciye aktarılması için site sahibi geçerli rıza, gizlilik bildirimi ve uygun çerez yönetimi sağlamaktan sorumludur. Gizlilik ve çerez uygulamaları için Pollido'nun güncel gizlilik ve çerez politikaları incelenmelidir.
+
+Hız sınırı sayaçları, tekrar oynatma kayıtları ve kısa ömürlü değerlendirme sonuçları WordPress veritabanındaki `wp_pollido_guards` tablosunda saklanır. Anahtar değerleri karma olarak tutulur ve kayıtların süresi dolduğunda temizlenir. Eklenti kaldırıldığında bu tablo da silinir.
+
+== Frequently Asked Questions ==
+
+= WordPress shortcode kullanarak kampanyayı gösterebilir miyim? =
+
+Evet. İçeriğe `[pollido_button text="Kampanyayı göster"]` ekleyin. Butonu temaya uyarlamak için `class` parametresini kullanabilirsiniz:
+
+`[pollido_button text="Fırsatı keşfet" class="my-button"]`
+
+= Shortcode kullanılırsa otomatik değerlendirme yapılır mı? =
+
+Otomatik gösterim ayarı kapalıysa yalnızca shortcode butonu basıldığında kampanya değerlendirilir.
+
+= API anahtarı tarayıcıya gösteriliyor mu? =
+
+Hayır. `pk_` anahtarı sunucu tarafında saklanır ve WordPress REST proxy uçları üzerinden kullanılır. Siteye özel istek token'ı yalnızca aynı origin'deki proxy isteklerini sınırlamak için kullanılır.
+
+= Eklenti ziyaretçi kişisel verisi topluyor mu? =
+
+Ziyaretçiler için rastgele, imzalı ve `HttpOnly` bir anonim kimlik oluşturulur. WordPress kullanıcısı giriş yapmışsa hesapla ilişkilendirilebilen sözde-kimlik (`wp_<id>`) backend'e gönderilir. Sayfa URL'si/yolu, dil, oturum durumu ve etkileşim türü de gönderilir; e-posta adresi, ad veya telefon gönderilmez. Ziyaretçi verisinin üçüncü taraf bir işlemciye aktarılması için site sahibi geçerli rıza ve gizlilik metni sağlamaktan sorumludur.
+
+== Changelog ==
+
+= 0.1.1 =
+* İlk hibrit WordPress entegrasyonu.
+* API anahtarı ve bağlantı ayarları eklendi.
+* Otomatik ve shortcode ile kampanya gösterimi eklendi.
+* Impression, click ve close takibi eklendi.
+* Sandboxli iframe, katı CSP ve HTML temizleme eklendi.
+* Önbellek uyumlu taze sayfa bağlamı bootstrap uç noktası eklendi.
+* Atomik hız sınırı, değerlendirme idempotency ve takip olayı korumaları eklendi.
+* Güvenilir reverse proxy CIDR yapılandırması eklendi.

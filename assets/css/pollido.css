@@ -1,0 +1,28 @@
+/*!
+ * Pollido WordPress frontend styles.
+ */
+.pollido-trigger {
+  cursor: pointer;
+}
+
+#pollido-campaign-host {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  pointer-events: auto !important;
+}
+
+#pollido-campaign-host iframe {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}

@@ -1,0 +1,598 @@
+<?php
+/**
+ * WordPress admin screens for Pollido.
+ *
+ * @package Pollido
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renders the compact hybrid management interface.
+ */
+class Pollido_Admin {
+
+	/**
+	 * Main plugin controller.
+	 *
+	 * @var Pollido_Plugin
+	 */
+	private $plugin;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Pollido_Plugin $plugin Main plugin controller.
+	 */
+	public function __construct( $plugin ) {
+		$this->plugin = $plugin;
+
+		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_notices', array( $this, 'render_test_notice' ) );
+		add_action( 'admin_post_pollido_test_connection', array( $this, 'handle_test_connection' ) );
+	}
+
+	/**
+	 * Registers admin pages.
+	 *
+	 * @return void
+	 */
+	public function register_menu() {
+		add_menu_page(
+			__( 'Pollido', 'pollido' ),
+			__( 'Pollido', 'pollido' ),
+			'manage_options',
+			'pollido',
+			array( $this, 'render_dashboard' ),
+			'dashicons-megaphone',
+			58
+		);
+
+		add_submenu_page(
+			'pollido',
+			__( 'Pollido Genel Bakış', 'pollido' ),
+			__( 'Genel Bakış', 'pollido' ),
+			'manage_options',
+			'pollido',
+			array( $this, 'render_dashboard' )
+		);
+
+		add_submenu_page(
+			'pollido',
+			__( 'Pollido Ayarları', 'pollido' ),
+			__( 'Ayarlar', 'pollido' ),
+			'manage_options',
+			'pollido-settings',
+			array( $this, 'render_settings' )
+		);
+	}
+
+	/**
+	 * Registers the settings option and fields.
+	 *
+	 * @return void
+	 */
+	public function register_settings() {
+		register_setting(
+			'pollido_settings_group',
+			Pollido_Plugin::OPTION_NAME,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( $this, 'sanitize_settings' ),
+				'default'           => Pollido_Plugin::default_settings(),
+			)
+		);
+	}
+
+	/**
+	 * Sanitizes settings before they are stored.
+	 *
+	 * @param mixed $input Submitted settings.
+	 * @return array<string, mixed>
+	 */
+	public function sanitize_settings( $input ) {
+		$current = get_option( Pollido_Plugin::OPTION_NAME, array() );
+		$current = is_array( $current ) ? array_merge( Pollido_Plugin::default_settings(), $current ) : Pollido_Plugin::default_settings();
+		$input   = is_array( $input ) ? $input : array();
+
+		$output = array(
+			'enabled'         => ! empty( $input['enabled'] ) ? 1 : 0,
+			'auto_display'    => ! empty( $input['auto_display'] ) ? 1 : 0,
+			'open_in_new_tab' => ! empty( $input['open_in_new_tab'] ) ? 1 : 0,
+			'debug'           => ! empty( $input['debug'] ) ? 1 : 0,
+			'audience'        => 'all',
+			'api_base_url'    => $current['api_base_url'],
+			'api_key'         => $current['api_key'],
+			'dashboard_url'   => $current['dashboard_url'],
+			'delay_ms'        => 1200,
+			'snooze_hours'    => 24,
+			'excluded_paths'  => '',
+			'trusted_proxy_cidrs' => $current['trusted_proxy_cidrs'],
+		);
+
+		if ( isset( $input['audience'] ) && in_array( $input['audience'], array( 'all', 'logged_in', 'logged_out' ), true ) ) {
+			$output['audience'] = $input['audience'];
+		}
+
+		$api_base_url = isset( $input['api_base_url'] ) ? untrailingslashit( trim( (string) $input['api_base_url'] ) ) : '';
+		if ( $this->plugin->is_valid_api_base_url( $api_base_url ) ) {
+			$output['api_base_url'] = $api_base_url;
+		} else {
+			add_settings_error(
+				'pollido_api_base_url',
+				'pollido_invalid_api_base_url',
+				__( 'API adresi geçerli bir HTTPS adresi olmalıdır.', 'pollido' ),
+				'error'
+			);
+		}
+
+		$clear_api_key_requested = ! empty( $input['clear_api_key'] );
+		if ( isset( $_POST[ Pollido_Plugin::OPTION_NAME ] ) && is_array( $_POST[ Pollido_Plugin::OPTION_NAME ] ) ) {
+			$posted_settings = wp_unslash( $_POST[ Pollido_Plugin::OPTION_NAME ] );
+			$clear_api_key_requested = $clear_api_key_requested || ! empty( $posted_settings['clear_api_key'] );
+		}
+
+		$new_api_key = isset( $input['api_key'] ) ? trim( (string) $input['api_key'] ) : '';
+		if ( '' !== $new_api_key ) {
+			if ( preg_match( '/^pk_[A-Za-z0-9_-]{8,255}$/', $new_api_key ) ) {
+				$output['api_key'] = $new_api_key;
+			} else {
+				add_settings_error(
+					'pollido_api_key',
+					'pollido_invalid_api_key',
+					__( 'WordPress entegrasyonu için public (pk_) API anahtarı kullanılmalıdır.', 'pollido' ),
+					'error'
+				);
+			}
+		} elseif ( $clear_api_key_requested ) {
+			$output['api_key'] = '';
+		}
+
+		$dashboard_url = isset( $input['dashboard_url'] ) ? trim( (string) $input['dashboard_url'] ) : '';
+		if ( '' !== $dashboard_url ) {
+			$dashboard_url = esc_url_raw( $dashboard_url );
+			if ( '' !== $dashboard_url ) {
+				$output['dashboard_url'] = $dashboard_url;
+			}
+		}
+
+		$delay_ms = isset( $input['delay_ms'] ) ? absint( $input['delay_ms'] ) : 1200;
+		$output['delay_ms'] = min( 60000, $delay_ms );
+
+		$snooze_hours = isset( $input['snooze_hours'] ) ? absint( $input['snooze_hours'] ) : 24;
+		$output['snooze_hours'] = min( 720, $snooze_hours );
+
+		if ( isset( $input['excluded_paths'] ) ) {
+			$raw_paths  = str_replace( array( "\r\n", "\r" ), "\n", (string) $input['excluded_paths'] );
+			$paths      = array_filter( array_map( 'trim', explode( "\n", $raw_paths ) ) );
+			$paths      = array_slice( array_values( $paths ), 0, 50 );
+			$clean_paths = array();
+
+			foreach ( $paths as $path ) {
+				$clean_path = substr( sanitize_text_field( $path ), 0, 255 );
+				if ( '' !== $clean_path ) {
+					$clean_paths[] = $clean_path;
+				}
+			}
+
+			$output['excluded_paths'] = implode( "\n", $clean_paths );
+		}
+
+		if ( isset( $input['trusted_proxy_cidrs'] ) ) {
+			$raw_cidrs  = str_replace( array( "\r\n", "\r" ), "\n", (string) $input['trusted_proxy_cidrs'] );
+			$cidr_items = array_filter( array_map( 'trim', explode( "\n", $raw_cidrs ) ) );
+			$cidr_items = array_slice( array_values( $cidr_items ), 0, 50 );
+			$clean_cidrs = array();
+			$invalid_cidr = false;
+
+			foreach ( $cidr_items as $cidr ) {
+				if ( $this->is_valid_cidr( $cidr ) ) {
+					$clean_cidrs[] = substr( $cidr, 0, 64 );
+				} else {
+					$invalid_cidr = true;
+					break;
+				}
+			}
+
+			if ( $invalid_cidr ) {
+				add_settings_error(
+					'pollido_trusted_proxy_cidrs',
+					'pollido_invalid_trusted_proxy_cidrs',
+					__( 'Güvenilir proxy CIDR listesi geçersiz.', 'pollido' ),
+					'error'
+				);
+			} else {
+				$output['trusted_proxy_cidrs'] = implode( "\n", $clean_cidrs );
+			}
+		}
+
+		if (
+			$output['api_key'] !== (string) $current['api_key'] ||
+			$output['api_base_url'] !== (string) $current['api_base_url']
+		) {
+			delete_option( Pollido_Plugin::TEST_OPTION );
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Renders the hybrid dashboard.
+	 *
+	 * @return void
+	 */
+	public function render_dashboard() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$settings      = $this->plugin->get_settings();
+		$last_test     = get_option( Pollido_Plugin::TEST_OPTION, array() );
+		$is_enabled    = ! empty( $settings['enabled'] );
+		$is_configured = ! empty( $settings['api_key'] );
+		$test_status   = is_array( $last_test ) && isset( $last_test['status'] ) ? $last_test['status'] : '';
+
+		if ( ! $is_enabled ) {
+			$status_class = 'notice-warning';
+			$status_text  = __( 'Pollido entegrasyonu devre dışı bırakıldı.', 'pollido' );
+		} elseif ( ! $is_configured ) {
+			$status_class = 'notice-warning';
+			$status_text  = __( 'Henüz bir public API anahtarı girilmedi.', 'pollido' );
+		} elseif ( 'success' === $test_status ) {
+			$status_class = 'notice-success';
+			$status_text  = __( 'API anahtarı son bağlantı testinde doğrulandı.', 'pollido' );
+		} elseif ( 'error' === $test_status ) {
+			$status_class = 'notice-error';
+			$status_text  = __( 'Son bağlantı testi başarısız oldu. Ayarlar sayfasından ayrıntıları inceleyin.', 'pollido' );
+		} else {
+			$status_class = 'notice-info';
+			$status_text  = __( 'API anahtarı kaydedildi. Bağlantı testi henüz çalıştırılmadı.', 'pollido' );
+		}
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Pollido', 'pollido' ); ?></h1>
+
+			<div class="notice <?php echo esc_attr( $status_class ); ?> inline">
+				<p><?php echo esc_html( $status_text ); ?></p>
+			</div>
+
+			<div class="card" style="max-width: 760px; padding: 20px;">
+				<h2><?php esc_html_e( 'Kampanya yönetimi', 'pollido' ); ?></h2>
+				<p>
+					<?php esc_html_e( 'Popup oluşturma, onaylama, yayınlama ve istatistikler mevcut Pollido yönetim panelinde yürütülür. WordPress eklentisi kampanyaları siteye bağlar ve etkileşimleri geri gönderir.', 'pollido' ); ?>
+				</p>
+				<p>
+					<a class="button button-primary" href="<?php echo esc_url( $settings['dashboard_url'] ); ?>" target="_blank" rel="noopener noreferrer">
+						<?php esc_html_e( 'Pollido panelini aç', 'pollido' ); ?>
+					</a>
+					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>">
+						<?php esc_html_e( 'WordPress ayarları', 'pollido' ); ?>
+					</a>
+				</p>
+			</div>
+
+			<div class="card" style="max-width: 760px; padding: 20px; margin-top: 16px;">
+				<h2><?php esc_html_e( 'Manuel kampanya tetikleyicisi', 'pollido' ); ?></h2>
+				<p><?php esc_html_e( 'İçeriğe aşağıdaki kısa kodu ekleyerek kampanyayı yalnızca butona basıldığında gösterebilirsiniz:', 'pollido' ); ?></p>
+				<p><code>[pollido_button text="Kampanyayı göster"]</code></p>
+				<p><?php esc_html_e( 'Tema butonlarına uyum sağlamak için shortcode sınıfına kendi CSS sınıfınızı da ekleyebilirsiniz:', 'pollido' ); ?></p>
+				<p><code>[pollido_button text="Fırsatı keşfet" class="my-button"]</code></p>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the settings screen.
+	 *
+	 * @return void
+	 */
+	public function render_settings() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$settings = $this->plugin->get_settings();
+		$api_key  = (string) $settings['api_key'];
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Pollido Ayarları', 'pollido' ); ?></h1>
+			<p><?php esc_html_e( 'Bu ayarlar WordPress sitesinin Pollido backend\'ine bağlanmasını ve uygun popup kampanyalarının gösterilmesini sağlar.', 'pollido' ); ?></p>
+
+			<?php settings_errors(); ?>
+
+			<form method="post" action="options.php">
+				<?php settings_fields( 'pollido_settings_group' ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Eklenti', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="pollido_settings[enabled]" value="1" <?php checked( ! empty( $settings['enabled'] ) ); ?> />
+								<?php esc_html_e( 'Pollido entegrasyonunu etkinleştir', 'pollido' ); ?>
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Otomatik gösterim', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" id="pollido-auto-display" name="pollido_settings[auto_display]" value="1" <?php checked( ! empty( $settings['auto_display'] ) ); ?> />
+								<?php esc_html_e( 'Uygun kampanyaları sayfa yüklenince otomatik değerlendir', 'pollido' ); ?>
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-audience"><?php esc_html_e( 'Kullanıcı kapsamı', 'pollido' ); ?></label></th>
+						<td>
+							<select id="pollido-audience" name="pollido_settings[audience]">
+								<option value="all" <?php selected( $settings['audience'], 'all' ); ?>><?php esc_html_e( 'Tüm ziyaretçiler', 'pollido' ); ?></option>
+								<option value="logged_in" <?php selected( $settings['audience'], 'logged_in' ); ?>><?php esc_html_e( 'Giriş yapmış kullanıcılar', 'pollido' ); ?></option>
+								<option value="logged_out" <?php selected( $settings['audience'], 'logged_out' ); ?>><?php esc_html_e( 'Giriş yapmamış ziyaretçiler', 'pollido' ); ?></option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-api-base-url"><?php esc_html_e( 'API adresi', 'pollido' ); ?></label></th>
+						<td>
+							<input class="regular-text" type="url" id="pollido-api-base-url" name="pollido_settings[api_base_url]" value="<?php echo esc_attr( $settings['api_base_url'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Varsayılan: https://api.pollido.com', 'pollido' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-api-key"><?php esc_html_e( 'Public API anahtarı', 'pollido' ); ?></label></th>
+						<td>
+							<input class="regular-text" type="password" id="pollido-api-key" name="pollido_settings[api_key]" value="<?php echo esc_attr( $api_key ); ?>" autocomplete="off" placeholder="pk_live_..." />
+							<?php if ( '' !== $api_key ) : ?>
+								<p class="description"><?php echo esc_html( sprintf( __( 'Kayıtlı anahtar: %s••••%s (değiştirmek için yeni anahtar girin)', 'pollido' ), substr( $api_key, 0, 8 ), substr( $api_key, -4 ) ) ); ?></p>
+								<label>
+									<input type="checkbox" name="pollido_settings[clear_api_key]" value="1" />
+									<?php esc_html_e( 'Kayıtlı API anahtarını temizle', 'pollido' ); ?>
+								</label>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-dashboard-url"><?php esc_html_e( 'Yönetim paneli URL\'si', 'pollido' ); ?></label></th>
+						<td>
+							<input class="regular-text" type="url" id="pollido-dashboard-url" name="pollido_settings[dashboard_url]" value="<?php echo esc_attr( $settings['dashboard_url'] ); ?>" />
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-delay-ms"><?php esc_html_e( 'Gösterim gecikmesi', 'pollido' ); ?></label></th>
+						<td>
+							<input type="number" min="0" max="60000" id="pollido-delay-ms" name="pollido_settings[delay_ms]" value="<?php echo esc_attr( $settings['delay_ms'] ); ?>" />
+							<span><?php esc_html_e( 'ms', 'pollido' ); ?></span>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-snooze-hours"><?php esc_html_e( 'Tekrar gösterme süresi', 'pollido' ); ?></label></th>
+						<td>
+							<input type="number" min="0" max="720" id="pollido-snooze-hours" name="pollido_settings[snooze_hours]" value="<?php echo esc_attr( $settings['snooze_hours'] ); ?>" />
+							<span><?php esc_html_e( 'saat', 'pollido' ); ?></span>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-excluded-paths"><?php esc_html_e( 'Hariç tutulacak yollar', 'pollido' ); ?></label></th>
+						<td>
+							<textarea class="large-text code" rows="5" id="pollido-excluded-paths" name="pollido_settings[excluded_paths]" placeholder="/wp-admin/*&#10;/hesabim/*"><?php echo esc_textarea( $settings['excluded_paths'] ); ?></textarea>
+							<p class="description"><?php esc_html_e( 'Her satıra bir yol yazın. * ve ? joker karakterleri kullanılabilir.', 'pollido' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="pollido-trusted-proxy-cidrs"><?php esc_html_e( 'Güvenilir proxy CIDR listesi', 'pollido' ); ?></label></th>
+						<td>
+							<textarea class="large-text code" rows="4" id="pollido-trusted-proxy-cidrs" name="pollido_settings[trusted_proxy_cidrs]" placeholder="10.0.0.0/8&#10;2001:db8::/32"><?php echo esc_textarea( $settings['trusted_proxy_cidrs'] ); ?></textarea>
+							<p class="description"><?php esc_html_e( 'Yalnızca bu aralardaki reverse proxy adreslerinden gelen X-Forwarded-For veya Forwarded başlıkları güvenilir kabul edilir. Her satıra bir CIDR aralığı yazın.', 'pollido' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'CTA davranışı', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="pollido_settings[open_in_new_tab]" value="1" <?php checked( ! empty( $settings['open_in_new_tab'] ) ); ?> />
+								<?php esc_html_e( 'CTA bağlantısını yeni sekmede aç', 'pollido' ); ?>
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Hata ayıklama', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="pollido_settings[debug]" value="1" <?php checked( ! empty( $settings['debug'] ) ); ?> />
+								<?php esc_html_e( 'Tarayıcı konsolunda ayrıntılı hata günlükleri göster', 'pollido' ); ?>
+							</label>
+						</td>
+					</tr>
+				</table>
+				<?php submit_button(); ?>
+			</form>
+
+			<hr />
+
+			<h2><?php esc_html_e( 'Bağlantı testi', 'pollido' ); ?></h2>
+			<p><?php esc_html_e( 'Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır.', 'pollido' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="pollido_test_connection" />
+				<?php wp_nonce_field( 'pollido_test_connection' ); ?>
+				<?php submit_button( __( 'Bağlantıyı test et', 'pollido' ), 'secondary', 'submit', false ); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Tests the configured backend connection.
+	 *
+	 * @return void
+	 */
+	public function handle_test_connection() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die(
+				esc_html__( 'Bu işlem için yetkiniz yok.', 'pollido' ),
+				'',
+				array( 'response' => 403 )
+			);
+		}
+
+		check_admin_referer( 'pollido_test_connection' );
+
+		$settings = $this->plugin->get_settings();
+		$api_key  = trim( (string) $settings['api_key'] );
+
+		if ( '' === $api_key ) {
+			$this->redirect_test_result( 'error', __( 'Önce bir public API anahtarı kaydedin.', 'pollido' ) );
+		}
+
+		$base_url = $this->plugin->get_api_base_url();
+		if ( ! $this->plugin->is_valid_api_base_url( $base_url ) ) {
+			$this->redirect_test_result( 'error', __( 'Pollido API adresi geçersiz.', 'pollido' ) );
+		}
+
+		$response = wp_remote_get(
+			$base_url . '/sdk/v1/config',
+			array(
+				'timeout'             => 12,
+				'redirection'         => 0,
+				'limit_response_size' => 32768,
+				'headers'             => array(
+					'X-Api-Key'  => $api_key,
+					'User-Agent' => 'Pollido WordPress Plugin/' . POLLIDO_WP_VERSION,
+				),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			$this->redirect_test_result( 'error', __( 'Pollido servisine ulaşılamadı.', 'pollido' ) );
+		}
+
+		$status = (int) wp_remote_retrieve_response_code( $response );
+		$body   = (string) wp_remote_retrieve_body( $response );
+		$data   = json_decode( $body, true );
+
+		if ( $status < 200 || $status >= 300 ) {
+			$message = __( 'Pollido bağlantı testini reddetti.', 'pollido' );
+			if ( is_array( $data ) && ! empty( $data['message'] ) ) {
+				$message = sanitize_text_field( (string) $data['message'] );
+			}
+
+			$this->redirect_test_result( 'error', $message );
+		}
+
+		if ( ! is_array( $data ) || ( isset( $data['success'] ) && false === $data['success'] ) ) {
+			$this->redirect_test_result( 'error', __( 'Pollido geçersiz bir yanıt döndürdü.', 'pollido' ) );
+		}
+
+		$environment = isset( $data['data']['environment'] ) ? sanitize_text_field( (string) $data['data']['environment'] ) : '';
+
+		$this->redirect_test_result(
+			'success',
+			'' !== $environment
+				? sprintf(
+					/* translators: %s: Pollido environment name. */
+					__( 'Bağlantı başarılı. API anahtarı doğrulandı (%s ortamı).', 'pollido' ),
+					$environment
+				)
+				: __( 'Bağlantı başarılı. API anahtarı doğrulandı.', 'pollido' )
+		);
+	}
+
+	/**
+	 * Redirects back to the settings page with a test result.
+	 *
+	 * @param string $status  Result status.
+	 * @param string $message Result message.
+	 * @return void
+	 */
+	private function redirect_test_result( $status, $message ) {
+		update_option(
+			Pollido_Plugin::TEST_OPTION,
+			array(
+				'status'    => sanitize_key( $status ),
+				'message'   => sanitize_text_field( $message ),
+				'timestamp' => time(),
+			),
+			false
+		);
+
+		$url = add_query_arg(
+			array(
+				'page'         => 'pollido-settings',
+				'pollido_test' => sanitize_key( $status ),
+				'message'      => sanitize_text_field( $message ),
+			),
+			admin_url( 'admin.php' )
+		);
+
+		wp_safe_redirect( $url );
+		exit;
+	}
+
+	/**
+	 * Validates one IPv4 or IPv6 CIDR range.
+	 *
+	 * @param string $cidr Candidate CIDR range.
+	 * @return bool
+	 */
+	private function is_valid_cidr( $cidr ) {
+		$cidr = trim( (string) $cidr );
+		if ( '' === $cidr || false === strpos( $cidr, '/' ) ) {
+			return false;
+		}
+
+		$parts = explode( '/', $cidr, 2 );
+		$bits  = $parts[1];
+		if ( ! ctype_digit( $bits ) ) {
+			return false;
+		}
+
+		$packed = @inet_pton( $parts[0] );
+		if ( false === $packed ) {
+			return false;
+		}
+
+		$max_bits = 16 === strlen( $packed ) ? 128 : 32;
+
+		if ( (int) $bits > $max_bits ) {
+			return false;
+		}
+
+		if (
+			16 === strlen( $packed ) &&
+			"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff" === substr( $packed, 0, 12 )
+		) {
+			return (int) $bits >= 96;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Displays a connection-test result after redirect.
+	 *
+	 * @return void
+	 */
+	public function render_test_notice() {
+		if ( ! isset( $_GET['pollido_test'] ) ) {
+			return;
+		}
+
+		$status  = sanitize_key( wp_unslash( $_GET['pollido_test'] ) );
+		$message = isset( $_GET['message'] ) ? sanitize_text_field( wp_unslash( $_GET['message'] ) ) : '';
+
+		if ( '' === $message ) {
+			return;
+		}
+
+		$class = 'success' === $status ? 'notice-success' : 'notice-error';
+
+		printf(
+			'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
+			esc_attr( $class ),
+			esc_html( $message )
+		);
+	}
+}
