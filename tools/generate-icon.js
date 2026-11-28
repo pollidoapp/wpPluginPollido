@@ -85,8 +85,6 @@ function buildIconSvg( mark ) {
 		'<feDropShadow dx="0" dy="0" stdDeviation="1.5" flood-color="#FDB813" flood-opacity="0.6"/>',
 		'</filter>',
 		'</defs>',
-		// Subtle dark tile for context (very low opacity so it doesn't kill dimming)
-		'<rect width="128" height="128" rx="26" fill="#0A0A0F" fill-opacity="0.15"/>',
 		artwork
 			.replace( /fill="#FFFFFF"/g, 'fill="#FDB813" filter="url(#pollido-glow)"' )
 			.replace( /fill="#5B4CE8"/g, 'fill="#FFFFFF"' ),
