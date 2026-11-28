@@ -13,3 +13,9 @@
 	width: 20px;
 	height: 20px;
 }
+
+/* WordPress applies opacity: 0.6 to non-active menu icons.
+ * Override for our menu so the brand mark stays fully visible. */
+#adminmenu #toplevel_page_pollido .wp-menu-image img {
+	opacity: 1;
+}
