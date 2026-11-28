@@ -28,6 +28,13 @@ Kampanya içeriği, A/B testleri, onay ve yayınlama süreçleri mevcut Pollido 
 * URL joker karakterli yol istisnaları
 * İmzalı ve `HttpOnly` anonim ziyaretçi cookie'si
 * Manuel kampanya tetikleme shortcode'u
+* Programatik olarak üretilen eklenti ikonu ve WordPress yönetim menüsü ikonu
+
+== Screenshots ==
+
+1. Pollido genel bakış paneli: kampanya yönetimi ve manuel tetikleme shortcode'u.
+2. Pollido ayarları: API adresi, public API anahtarı, kullanıcı kapsamı, yol istisnaları, güvenilir proxy CIDR listesi ve bağlantı testi.
+3. Eklentiler ekranında Pollido'nun etkin durumda görünmesi.
 
 == Installation ==
 
@@ -84,7 +91,12 @@ Bu etiketler kampanya görselleri için gerekli olmadığından saldırı yüzey
 küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için yalnızca
 `https`, `http` ve `data:image/*` kaynakları kabul edilir.
 
-= Changelog =
+== Upgrade Notice ==
+
+= 0.2.0 =
+Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
+
+== Changelog ==
 
 = 0.2.0 =
 * Aktivasyonu engelleyen PHP sözdizimi hatası giderildi (`isset()` fonksiyon çağrısına uygulanmıştı).
@@ -94,11 +106,14 @@ küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için 
 * Depolama şema kontrolü her istekten alınıp yalnızca aktivasyon ve admin ekranlarında çalıştırılıyor.
 * Eşzamanlı değerlendirme beklemesi üstel geri çekilmeli polling ile sınırlandırıldı.
 * Impression ve track istekleri geçici hatalarda otomatik tekrar deniyor.
-* Çeviri desteği eklendi (`load_plugin_textdomain` ve `languages/pollido.pot`).
+* Çeviri desteği eklendi (`load_plugin_textdomain`, `languages/pollido.pot`, Türkçe ve İngilizce kataloglar).
 * Bağlantı testi sonucu URL yerine sunucu tarafında saklanıyor; istek kaynaklı metinler ekrana basılmıyor.
 * WordPress kod standartlarına uyum sağlandı, PHPCS/PHPUnit/CI altyapısı eklendi.
 * Kampanya HTML'i allowlist'i geniştirildi ve desteklenen etiketler dokümante edildi.
 * Minify edilmiş JavaScript dosyaları ve tekrarlanabilir build script'i eklendi.
+* Programatik üretilen eklenti ikonu eklendi ve yönetim menüsü ikonu olarak kullanılmaya başlandı.
+* Dağıtım için ekran görüntüleri, WordPress.org ikon/ekran görüntüsü varlıkları ve tekrar üretilebilir paketleme script'i eklendi.
+* WordPress.org dizin başvurusu için İngilizce readme (`readme.en_US.txt`) ve SVN dağıtım ağacı script'i eklendi.
 
 = 0.1.1 =
 * İlk hibrit WordPress entegrasyonu.

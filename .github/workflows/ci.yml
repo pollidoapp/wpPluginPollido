@@ -42,6 +42,29 @@ jobs:
       - name: Unit tests
         run: composer test
 
+      - name: Verify the generated icon is up to date
+        run: |
+          php tools/generate-icon.php
+          git diff --exit-code -- assets/images
+
+      - name: Install gettext
+        run: sudo apt-get update && sudo apt-get install -y gettext
+
+      - name: Verify the translation catalogs are up to date
+        run: |
+          php tools/build-translations.php
+          msgfmt --check -o languages/pollido-en_US.mo languages/pollido-en_US.po
+          msgfmt --check -o languages/pollido-tr_TR.mo languages/pollido-tr_TR.po
+          git diff --exit-code -- languages
+
+      - name: Verify the package layout
+        run: |
+          tools/build-package.sh /tmp/pollido.zip
+          if unzip -Z1 /tmp/pollido.zip | grep -v '^pollido/'; then
+            echo "The package contains files outside of the pollido/ folder."
+            exit 1
+          fi
+
   javascript:
     name: JavaScript
     runs-on: ubuntu-latest

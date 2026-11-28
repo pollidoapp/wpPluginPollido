@@ -62,13 +62,15 @@ class Pollido_Admin {
 	 * @return void
 	 */
 	public function register_menu() {
+		$icon_url = POLLIDO_WP_URL . 'assets/images/icon-32.png';
+
 		add_menu_page(
 			__( 'Pollido', 'pollido' ),
 			__( 'Pollido', 'pollido' ),
 			'manage_options',
 			'pollido',
 			array( $this, 'render_dashboard' ),
-			'dashicons-megaphone',
+			$icon_url,
 			58
 		);
 

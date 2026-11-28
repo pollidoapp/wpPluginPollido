@@ -62,6 +62,7 @@ class Pollido_Plugin {
 		$this->rest = new Pollido_REST( $this );
 
 		add_action( 'init', array( $this, 'load_textdomain' ) );
+		add_action( 'change_locale', array( $this, 'reload_textdomain' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		add_filter( 'rest_authentication_errors', array( $this->rest, 'filter_rest_authentication_errors' ), 101 );
@@ -87,6 +88,19 @@ class Pollido_Plugin {
 			false,
 			dirname( plugin_basename( POLLIDO_WP_FILE ) ) . '/languages'
 		);
+	}
+
+	/**
+	 * Reloads the translations when the locale changes mid-request.
+	 *
+	 * @return void
+	 */
+	public function reload_textdomain() {
+		global $l10n, $l10n_unloaded;
+
+		unset( $l10n['pollido'], $l10n_unloaded['pollido'] );
+
+		$this->load_textdomain();
 	}
 
 	/**

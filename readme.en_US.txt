@@ -1,0 +1,116 @@
+=== Pollido ===
+Contributors: pollido
+Tags: popup, marketing, campaign, personalization, analytics
+Requires at least: 6.4
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 0.2.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Display Pollido popup campaigns on WordPress sites and measure impressions and interactions.
+
+== Description ==
+
+The Pollido plugin connects popup campaigns published in the Pollido dashboard to your WordPress site.
+
+Campaign content, A/B tests, the approval and publishing workflow are handled in the existing Pollido dashboard. On the WordPress side you manage the API connection, automatic display rules, audience scope, delay, snooze and path exclusions.
+
+Features:
+
+* Stores the public API key securely on the WordPress server
+* Generates a fresh HMAC signed page context after the page has loaded
+* Reports page views, impressions, clicks and close events to the backend
+* Rate limiting and replay protection in an atomic database table
+* Client IP resolution with a trusted reverse proxy CIDR list
+* Renders campaign HTML inside a sandboxed iframe with a strict CSP, isolated from theme CSS
+* Targets logged-in and logged-out visitors separately
+* URL wildcard path exclusions
+* Signed and `HttpOnly` anonymous visitor cookie
+* Shortcode for manual campaign triggering
+* Programmatically generated plugin icon and WordPress admin menu icon
+
+== Screenshots ==
+
+1. Pollido overview page: campaign management and the manual trigger shortcode.
+2. Pollido settings: API address, public API key, audience scope, path exclusions, trusted proxy CIDR list and the connection test.
+3. The Pollido plugin listed as active on the plugins screen.
+
+== Installation ==
+
+1. Upload the `pollido` folder to `/wp-content/plugins/` or install the ZIP file from the WordPress admin screen.
+2. Open **Pollido > Settings**.
+3. Verify the API address (default: `https://api.pollido.com`).
+4. Enter the **public (`pk_`)** API key that you created in the Pollido dashboard.
+5. Use the **Test connection** button to validate the API key.
+6. Save the automatic display and audience scope options.
+7. If your site runs behind a reverse proxy, add only the real proxy CIDR ranges to the trusted proxy list.
+
+Campaigns are created and published in the Pollido dashboard at `https://pollido.com/app/dashboard`.
+
+== External Services ==
+
+This plugin connects to `https://api.pollido.com` by default. The connection test uses the `/sdk/v1/config` endpoint and does not generate analytics data. During campaign evaluation and interaction tracking, an anonymous visitor identifier, the page URL/path, the page language, the session state, campaign/experiment identifiers and the impression/click/close event type are sent to the Pollido backend. For logged-in users the WordPress user identity may be sent as `wp_<id>`. This data is used for campaign targeting, frequency capping and interaction analytics.
+
+The site owner is responsible for obtaining valid consent, providing a privacy notice and applying appropriate cookie management when visitor data is shared with a third-party processor. Please review Pollido's current privacy and cookie policies for privacy and cookie practices.
+
+Rate limit counters, replay records and short-lived evaluation results are stored in the `wp_pollido_guards` table of the WordPress database. Key values are kept hashed and records are removed once they expire. The table is deleted when the plugin is uninstalled.
+
+== Frequently Asked Questions ==
+
+= Can I show a campaign with a WordPress shortcode? =
+
+Yes. Add `[pollido_button text="Show campaign"]` to your content. You can use the `class` parameter to match your theme:
+
+`[pollido_button text="Discover the offer" class="my-button"]`
+
+= Does the shortcode trigger an automatic evaluation? =
+
+When automatic display is disabled, the campaign is only evaluated after the shortcode button is pressed.
+
+= Is the API key exposed to the browser? =
+
+No. The `pk_` key is stored on the server and only used through the WordPress REST proxy endpoints. The site-specific request token is used solely to restrict proxy requests to the same origin.
+
+= Does the plugin collect visitor personal data? =
+
+A random, signed and `HttpOnly` anonymous identifier is created for visitors. When a WordPress user is logged in, a pseudonym that can be linked to the account (`wp_<id>`) is sent to the backend. The page URL/path, language, session state and interaction type are sent as well; no email address, name or phone number is transmitted. The site owner is responsible for valid consent and a privacy notice when visitor data is shared with a third-party processor.
+
+= Which HTML tags are supported in campaign content? =
+
+Campaign HTML is sanitized on the client side with an allowlist, and only listed tags and attributes are kept. Supported: text and heading tags (`p`, `h1`-`h6`, `strong`, `em`, `ul`, `ol`, `li`, `dl`, `blockquote`, `code`, `pre`, etc.), table tags (`table`, `thead`, `tbody`, `tr`, `th`, `td`), `figure`, `details`/`summary`, `img`, `a`, `button` and `time`. The `aria-*` and `data-pollido-*` / `data-mh-*` attributes are kept as well.
+
+Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` and `input`, `svg`, `video`, `audio`, `source` and the `srcset` attribute. These elements are not required for campaign images, so they are removed during sanitization to keep the attack surface small. Only `https`, `http` and `data:image/*` sources are accepted for images.
+
+== Upgrade Notice ==
+
+= 0.2.0 =
+Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
+
+== Changelog ==
+
+= 0.2.0 =
+* Fixed a PHP syntax error that blocked activation (`isset()` had been applied to a function call).
+* Removed the API key from the settings page HTML; only a masked hint is shown.
+* Removed the dead "legacy context" REST branch.
+* Hardened origin checks for REST proxy requests (`Sec-Fetch-Site: same-origin` is required).
+* The storage schema check no longer runs on every request; it runs on activation and on admin screens only.
+* Concurrent evaluation waiting is bounded by exponential backoff polling.
+* Impression and track requests retry automatically on transient errors.
+* Added translation support (`load_plugin_textdomain`, `languages/pollido.pot`, Turkish and English catalogs).
+* The connection test result is stored server-side instead of in the URL; request supplied texts are no longer printed.
+* Complies with the WordPress coding standards; added the PHPCS/PHPUnit/CI infrastructure.
+* Expanded the campaign HTML allowlist and documented the supported tags.
+* Added minified JavaScript files and a reproducible build script.
+* Added a programmatically generated plugin icon and started using it as the admin menu icon.
+* Added distribution screenshots and a reproducible packaging script.
+
+= 0.1.1 =
+* Initial hybrid WordPress integration.
+* Added the API key and connection settings.
+* Added automatic and shortcode based campaign display.
+* Added impression, click and close tracking.
+* Added the sandboxed iframe, strict CSP and HTML sanitization.
+* Added the cache friendly fresh page context bootstrap endpoint.
+* Added atomic rate limiting, evaluation idempotency and tracking event guards.
+* Added the trusted reverse proxy CIDR configuration.

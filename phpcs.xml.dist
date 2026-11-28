@@ -11,6 +11,8 @@
 	<!-- Unit tests stub WordPress functions, so the WordPress naming and
 	     file-structure rules do not apply to them. PHPUnit covers them. -->
 	<exclude-pattern>*/tests/*</exclude-pattern>
+	<!-- Development tooling is not shipped with the plugin. -->
+	<exclude-pattern>*/tools/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>
