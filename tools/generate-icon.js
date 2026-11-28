@@ -82,7 +82,7 @@ function buildIconSvg( mark ) {
 		'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Pollido">',
 		'<defs>',
 		'<filter id="pollido-glow" x="-20%" y="-20%" width="140%" height="140%">',
-		'<feDropShadow dx="0" dy="0" stdDeviation="1.5" flood-color="#FDB813" flood-opacity="0.6"/>',
+		'<feDropShadow dx="0" dy="0" stdDeviation="1.5" flood-color="#FDB813"/>',
 		'</filter>',
 		'</defs>',
 		artwork
