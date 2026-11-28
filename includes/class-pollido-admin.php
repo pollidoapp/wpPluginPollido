@@ -31,8 +31,22 @@ class Pollido_Admin {
 
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_init', array( $this, 'maybe_upgrade_storage' ) );
 		add_action( 'admin_notices', array( $this, 'render_test_notice' ) );
 		add_action( 'admin_post_pollido_test_connection', array( $this, 'handle_test_connection' ) );
+	}
+
+	/**
+	 * Ensures the storage table schema is current while in the admin area.
+	 *
+	 * Running the schema check here (instead of on every front-end request)
+	 * avoids an extra database query on each page load while still applying
+	 * upgrades after a plugin update.
+	 *
+	 * @return void
+	 */
+	public function maybe_upgrade_storage() {
+		Pollido_Storage::maybe_install();
 	}
 
 	/**

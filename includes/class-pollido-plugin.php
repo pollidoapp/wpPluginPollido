@@ -59,10 +59,9 @@ class Pollido_Plugin {
 	 * @return void
 	 */
 	public function init() {
-		Pollido_Storage::maybe_install();
-
 		$this->rest = new Pollido_REST( $this );
 
+		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		add_filter( 'rest_authentication_errors', array( $this->rest, 'filter_rest_authentication_errors' ), 101 );
@@ -75,6 +74,19 @@ class Pollido_Plugin {
 		if ( is_admin() ) {
 			$this->admin = new Pollido_Admin( $this );
 		}
+	}
+
+	/**
+	 * Loads bundled translations for distributions outside WordPress.org.
+	 *
+	 * @return void
+	 */
+	public function load_textdomain() {
+		load_plugin_textdomain(
+			'pollido',
+			false,
+			dirname( plugin_basename( POLLIDO_WP_FILE ) ) . '/languages'
+		);
 	}
 
 	/**
