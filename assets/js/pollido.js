@@ -146,6 +146,26 @@
     });
   }
 
+  function isRetryableError(error) {
+    if (!error || !error.status) {
+      return true;
+    }
+
+    return error.status === 429 || error.status >= 500;
+  }
+
+  function apiRequestWithRetry(action, payload, keepalive, retries) {
+    return apiRequest(action, payload, keepalive).catch(function (error) {
+      if (retries > 0 && isRetryableError(error)) {
+        return delay(400).then(function () {
+          return apiRequestWithRetry(action, payload, keepalive, retries - 1);
+        });
+      }
+
+      throw error;
+    });
+  }
+
   function requestPageContext() {
     if (state.contextData) {
       return Promise.resolve(state.contextData);
@@ -509,9 +529,9 @@
     }
 
     state.impressionSent = true;
-    apiRequest('impression', {
+    apiRequestWithRetry('impression', {
       trackingToken: state.campaign.trackingToken
-    }, true).catch(function (error) {
+    }, true, 2).catch(function (error) {
       warn('Impression kaydedilemedi:', error);
     });
   }
@@ -521,10 +541,10 @@
       return;
     }
 
-    apiRequest('track', {
+    apiRequestWithRetry('track', {
       trackingToken: state.campaign.trackingToken,
       event: eventName
-    }, true).catch(function (error) {
+    }, true, 2).catch(function (error) {
       warn('Etkileşim kaydedilemedi:', error);
     });
   }

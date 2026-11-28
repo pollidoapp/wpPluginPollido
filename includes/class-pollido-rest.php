@@ -39,24 +39,28 @@ class Pollido_REST {
 	/**
 	 * Preserves cookie authentication for Pollido's public proxy routes.
 	 *
-	 * Pollido requests do not use a page-cached wp_rest nonce. The routes have
-	 * their own same-origin and site-token checks, so a stale or user-specific
-	 * nonce must not make cached pages unusable.
+	 * Pollido requests are issued from pages that may be served from a full-page
+	 * cache and therefore cannot carry a page-specific wp_rest nonce. These
+	 * routes enforce their own same-origin, site-token, size and rate checks, so
+	 * a stale or user-specific nonce must not make cached pages unusable. When a
+	 * valid logged-in auth cookie is present on a Pollido route, the invalid
+	 * nonce failure is replaced by a successful authentication result.
 	 *
 	 * @param WP_Error|null|true $errors Existing authentication result.
 	 * @return WP_Error|null|true
 	 */
 	public function filter_rest_authentication_errors( $errors ) {
+		// Only override the specific stale-nonce failure; other errors stand.
 		if ( is_wp_error( $errors ) && 'rest_cookie_invalid_nonce' !== $errors->get_error_code() ) {
 			return $errors;
 		}
 
-		// If REST server or plugin not fully initialized, pass through.
-		if ( empty( $GLOBALS['wp_rest_server'] ) || ! is_a( $this, 'Pollido_REST' ) ) {
+		// Authentication already succeeded; nothing to override.
+		if ( true === $errors ) {
 			return $errors;
 		}
 
-		if ( ! $this->is_pollido_rest_route() ) {
+		if ( empty( $GLOBALS['wp_rest_server'] ) || ! $this->is_pollido_rest_route() ) {
 			return $errors;
 		}
 
@@ -582,7 +586,7 @@ class Pollido_REST {
 		}
 
 		if ( ! Pollido_Storage::claim( $evaluation_key, 15 * MINUTE_IN_SECONDS, 'evaluation' ) ) {
-			$cached = $this->wait_for_cached_campaigns( $evaluation_key, 1500 );
+			$cached = $this->wait_for_cached_campaigns( $evaluation_key, 600 );
 			if ( false !== $cached ) {
 				return $this->evaluation_response( $cached, $anonymous_id, true );
 			}
@@ -704,25 +708,33 @@ class Pollido_REST {
 	/**
 	 * Waits briefly for a concurrent evaluation to publish its result.
 	 *
+	 * Uses a bounded, exponentially backing-off poll so waiting requests do
+	 * not hammer the database or hold a PHP worker for long. The client also
+	 * retries on a 409, so a short server-side wait is sufficient.
+	 *
 	 * @param string $evaluation_key Storage key.
 	 * @param int    $timeout_ms     Maximum wait in milliseconds.
 	 * @return array<int, array<string, mixed>>|false
 	 */
 	private function wait_for_cached_campaigns( $evaluation_key, $timeout_ms ) {
 		$deadline = microtime( true ) + ( max( 0, (int) $timeout_ms ) / 1000 );
+		$attempt  = 0;
 
-		do {
+		while ( microtime( true ) < $deadline ) {
 			$cached = $this->get_cached_campaigns( $evaluation_key );
 			if ( false !== $cached ) {
 				return $cached;
 			}
 
-			if ( microtime( true ) >= $deadline ) {
+			$sleep_ms = min( 200, 20 * ( 1 << min( $attempt, 4 ) ) );
+			$attempt++;
+
+			if ( microtime( true ) + ( $sleep_ms / 1000 ) >= $deadline ) {
 				break;
 			}
 
-			usleep( 25000 );
-		} while ( true );
+			usleep( $sleep_ms * 1000 );
+		}
 
 		return false;
 	}
