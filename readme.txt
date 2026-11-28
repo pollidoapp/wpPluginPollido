@@ -113,6 +113,7 @@ Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod s
 * Minify edilmiş JavaScript dosyaları ve tekrarlanabilir build script'i eklendi.
 * Programatik üretilen eklenti ikonu eklendi ve yönetim menüsü ikonu olarak kullanılmaya başlandı.
 * Dağıtım için ekran görüntüleri, WordPress.org ikon/ekran görüntüsü varlıkları ve tekrar üretilebilir paketleme script'i eklendi.
+* Eklenti ikonu Pollido markasıyla değiştirildi; ikonlar artık vektör kaynaktan (headless Chrome) üretiliyor.
 * WordPress.org dizin başvurusu için İngilizce readme (`readme.en_US.txt`) ve SVN dağıtım ağacı script'i eklendi.
 
 = 0.1.1 =

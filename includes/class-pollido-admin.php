@@ -29,6 +29,13 @@ class Pollido_Admin {
 	private $plugin;
 
 	/**
+	 * Admin screen hooks that belong to this plugin.
+	 *
+	 * @var string[]
+	 */
+	private $screen_hooks = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Pollido_Plugin $plugin Main plugin controller.
@@ -40,6 +47,7 @@ class Pollido_Admin {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_init', array( $this, 'maybe_upgrade_storage' ) );
 		add_action( 'admin_notices', array( $this, 'render_test_notice' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_pollido_test_connection', array( $this, 'handle_test_connection' ) );
 	}
 
@@ -64,7 +72,7 @@ class Pollido_Admin {
 	public function register_menu() {
 		$icon_url = POLLIDO_WP_URL . 'assets/images/icon-32.png';
 
-		add_menu_page(
+		$this->screen_hooks[] = add_menu_page(
 			__( 'Pollido', 'pollido' ),
 			__( 'Pollido', 'pollido' ),
 			'manage_options',
@@ -74,7 +82,7 @@ class Pollido_Admin {
 			58
 		);
 
-		add_submenu_page(
+		$this->screen_hooks[] = add_submenu_page(
 			'pollido',
 			__( 'Pollido Genel Bakış', 'pollido' ),
 			__( 'Genel Bakış', 'pollido' ),
@@ -83,13 +91,44 @@ class Pollido_Admin {
 			array( $this, 'render_dashboard' )
 		);
 
-		add_submenu_page(
+		$this->screen_hooks[] = add_submenu_page(
 			'pollido',
 			__( 'Pollido Ayarları', 'pollido' ),
 			__( 'Ayarlar', 'pollido' ),
 			'manage_options',
 			'pollido-settings',
 			array( $this, 'render_settings' )
+		);
+	}
+
+	/**
+	 * Loads the admin stylesheet on the plugin screens.
+	 *
+	 * @param string $hook_suffix Current admin screen hook.
+	 * @return void
+	 */
+	public function enqueue_admin_assets( $hook_suffix ) {
+		if ( ! in_array( $hook_suffix, $this->screen_hooks, true ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'pollido-admin',
+			POLLIDO_WP_URL . 'assets/css/pollido-admin.css',
+			array(),
+			POLLIDO_WP_VERSION
+		);
+	}
+
+	/**
+	 * Renders the brand mark that is placed next to the screen title.
+	 *
+	 * @return void
+	 */
+	private function render_logo() {
+		printf(
+			'<img class="pollido-admin-logo" src="%s" alt="" width="28" height="22" />',
+			esc_url( POLLIDO_WP_URL . 'assets/images/pollido-mark.svg' )
 		);
 	}
 
@@ -274,7 +313,10 @@ class Pollido_Admin {
 		}
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Pollido', 'pollido' ); ?></h1>
+			<h1 class="pollido-admin-title">
+				<?php $this->render_logo(); ?>
+				<?php esc_html_e( 'Pollido', 'pollido' ); ?>
+			</h1>
 
 			<div class="notice <?php echo esc_attr( $status_class ); ?> inline">
 				<p><?php echo esc_html( $status_text ); ?></p>
@@ -320,7 +362,10 @@ class Pollido_Admin {
 		$api_key  = (string) $settings['api_key'];
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Pollido Ayarları', 'pollido' ); ?></h1>
+			<h1 class="pollido-admin-title">
+				<?php $this->render_logo(); ?>
+				<?php esc_html_e( 'Pollido Ayarları', 'pollido' ); ?>
+			</h1>
 			<p><?php esc_html_e( 'Bu ayarlar WordPress sitesinin Pollido backend\'ine bağlanmasını ve uygun popup kampanyalarının gösterilmesini sağlar.', 'pollido' ); ?></p>
 
 			<?php settings_errors(); ?>

@@ -1,0 +1,15 @@
+/**
+ * Pollido admin styles.
+ */
+
+.pollido-admin-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pollido-admin-logo {
+	display: block;
+	width: 28px;
+	height: 22px;
+}

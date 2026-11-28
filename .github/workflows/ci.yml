@@ -42,11 +42,6 @@ jobs:
       - name: Unit tests
         run: composer test
 
-      - name: Verify the generated icon is up to date
-        run: |
-          php tools/generate-icon.php
-          git diff --exit-code -- assets/images
-
       - name: Install gettext
         run: sudo apt-get update && sudo apt-get install -y gettext
 
@@ -82,6 +77,11 @@ jobs:
 
       - name: Check syntax
         run: npm run check
+
+      - name: Verify the generated icons are up to date
+        run: |
+          node tools/generate-icon.js
+          git diff --exit-code -- assets/images
 
       - name: Verify minified assets are up to date
         run: |

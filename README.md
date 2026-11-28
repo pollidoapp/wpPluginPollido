@@ -143,8 +143,8 @@ npm install
 npm run build
 npm run check
 
-# Eklenti ikonunu yeniden üretir (GD gerekir).
-php tools/generate-icon.php
+# Eklenti ikonlarını yeniden üretir (headless Chrome gerekir).
+node tools/generate-icon.js
 
 # Çeviri kataloglarını üretir (msgfmt gerekir).
 php tools/build-translations.php
@@ -167,6 +167,7 @@ CI yapılandırması `.github/workflows/ci.yml` içindedir; PHP 7.4, 8.2 ve 8.3 
 
 | Dosya | Kullanım |
 |---|---|
+| `assets/images/pollido-mark.svg` | Marka dosyasının kendisi (uygulamadaki `fePollidoApp/public/pollido-mark.svg` ile aynı) |
 | `assets/images/icon-128x128.png` | WordPress.org eklenti ikonu (standart boyut) |
 | `assets/images/icon-256x256.png` | WordPress.org yüksek çözünürlüklü ikon (Retina) |
 | `assets/images/icon.svg` | WordPress.org vektör ikon (PNG yedek zorunludur) |
@@ -175,7 +176,9 @@ CI yapılandırması `.github/workflows/ci.yml` içindedir; PHP 7.4, 8.2 ve 8.3 
 | `assets/screenshots/screenshot-2.png` | Ayarlar ekranı |
 | `assets/screenshots/screenshot-3.png` | Eklentiler ekranı |
 
-Ekran görüntüleri headless Chrome üzerinden `tools/capture-screenshots.js` ile üretilir (CDP üzerinden 1200×900 @2x). İkon vektörü dahil tüm ikonlar `tools/generate-icon.php` ile yeniden üretilebilir.
+İkonlar `tools/generate-icon.js` ile üretilir: marka, WordPress eklenti ikonu düzenine uygun koyu renkli yuvarlak köşeli bir zemine ortalanarak yerleştirilir ve PNG çıktıları headless Chrome ile vektör kaynaktan rasterleştirilir. Böylece SVG ve PNG dosyaları her zaman birbiriyle tutarlı kalır.
+
+Ekran görüntüleri headless Chrome üzerinden `tools/capture-screenshots.js` ile üretilir (CDP üzerinden 1200×900 @2x).
 
 ## WordPress.org dağıtımı
 

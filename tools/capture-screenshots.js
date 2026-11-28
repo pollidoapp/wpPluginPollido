@@ -4,6 +4,19 @@
  *
  * Usage:
  *   node tools/capture-screenshots.js <cookies.json> <targets.json>
+ *
+ * The cookies file contains the WordPress authentication cookies and the
+ * targets file describes the pages to capture:
+ *
+ *   [
+ *     {
+ *       "url": "http://localhost:8888/wordpress/wp-admin/admin.php?page=pollido",
+ *       "file": "assets/screenshots/screenshot-1.png",
+ *       "width": 1200,
+ *       "height": 900,
+ *       "scale": 2
+ *     }
+ *   ]
  */
 
 'use strict';
@@ -11,78 +24,22 @@
 const fs = require( 'fs' );
 const path = require( 'path' );
 
-const CDP_HOST = process.env.CDP_HOST || 'http://localhost:9222';
+const {
+	closeTarget,
+	connect,
+	launchChrome,
+	openTarget,
+	waitForEvent,
+} = require( './lib/cdp.js' );
 
-async function getTarget() {
-	const response = await fetch( `${ CDP_HOST }/json/new?about:blank`, { method: 'PUT' } );
-	if ( ! response.ok ) {
-		throw new Error( `Hedef oluşturulamadı: ${ response.status }` );
-	}
-
-	return response.json();
-}
-
-function connect( wsUrl ) {
-	return new Promise( ( resolve, reject ) => {
-		const socket = new WebSocket( wsUrl );
-		const pending = new Map();
-		const listeners = [];
-		let nextId = 1;
-
-		socket.addEventListener( 'open', () => {
-			resolve( {
-				send( method, params = {} ) {
-					const id = nextId++;
-					return new Promise( ( res, rej ) => {
-						pending.set( id, { resolve: res, reject: rej } );
-						socket.send( JSON.stringify( { id, method, params } ) );
-					} );
-				},
-				on( event, handler ) {
-					listeners.push( { event, handler } );
-				},
-				close() {
-					socket.close();
-				},
-			} );
-		} );
-
-		socket.addEventListener( 'error', reject );
-
-		socket.addEventListener( 'message', ( event ) => {
-			const message = JSON.parse( event.data );
-
-			if ( message.id && pending.has( message.id ) ) {
-				const { resolve: res, reject: rej } = pending.get( message.id );
-				pending.delete( message.id );
-
-				if ( message.error ) {
-					rej( new Error( `${ message.error.message }` ) );
-				} else {
-					res( message.result );
-				}
-
-				return;
-			}
-
-			listeners
-				.filter( ( listener ) => listener.event === message.method )
-				.forEach( ( listener ) => listener.handler( message.params ) );
-		} );
-	} );
-}
-
-function waitForEvent( client, event, timeout = 20000 ) {
-	return new Promise( ( resolve, reject ) => {
-		const timer = setTimeout( () => reject( new Error( `${ event } zaman aşımına uğradı` ) ), timeout );
-
-		client.on( event, ( params ) => {
-			clearTimeout( timer );
-			resolve( params );
-		} );
-	} );
-}
-
+/**
+ * Captures a single page.
+ *
+ * @param {object} client  CDP client.
+ * @param {object} target  Target description.
+ * @param {object} cookies Authentication cookies.
+ * @return {Promise<string>} Written file path.
+ */
 async function capture( client, target, cookies ) {
 	await client.send( 'Page.enable' );
 	await client.send( 'Network.enable' );
@@ -105,6 +62,7 @@ async function capture( client, target, cookies ) {
 	}
 
 	const loaded = waitForEvent( client, 'Page.loadEventFired' );
+
 	await client.send( 'Page.navigate', { url: target.url } );
 	await loaded;
 
@@ -125,21 +83,32 @@ async function capture( client, target, cookies ) {
 	return target.file;
 }
 
+/**
+ * Captures every target.
+ *
+ * @return {Promise<void>} Resolves when all screenshots are written.
+ */
 async function main() {
 	const cookies = JSON.parse( fs.readFileSync( process.argv[ 2 ], 'utf8' ) ).cookies;
 	const targets = JSON.parse( fs.readFileSync( process.argv[ 3 ], 'utf8' ) );
+	const chrome = await launchChrome();
 
-	for ( const target of targets ) {
-		const tab = await getTarget();
-		const client = await connect( tab.webSocketDebuggerUrl );
+	try {
+		for ( const target of targets ) {
+			const tab = await openTarget( chrome.port );
+			const client = await connect( tab.webSocketDebuggerUrl );
 
-		try {
-			const file = await capture( client, target, cookies );
-			console.log( `Yazıldı: ${ file }` );
-		} finally {
-			client.close();
-			await fetch( `${ CDP_HOST }/json/close/${ tab.id }` );
+			try {
+				const file = await capture( client, target, cookies );
+
+				console.log( `Yazıldı: ${ file }` );
+			} finally {
+				client.close();
+				await closeTarget( chrome.port, tab.id );
+			}
 		}
+	} finally {
+		await chrome.stop();
 	}
 }
 

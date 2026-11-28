@@ -103,7 +103,9 @@ Security and reliability improvements, translation support and WordPress coding 
 * Expanded the campaign HTML allowlist and documented the supported tags.
 * Added minified JavaScript files and a reproducible build script.
 * Added a programmatically generated plugin icon and started using it as the admin menu icon.
-* Added distribution screenshots and a reproducible packaging script.
+* Added distribution screenshots, WordPress.org icon/screenshot assets and a reproducible packaging script.
+* Replaced the plugin icon with the Pollido mark; the icons are now generated from the vector source (headless Chrome).
+* Added an English readme (`readme.en_US.txt`) for the WordPress.org directory submission and the SVN release tree script.
 
 = 0.1.1 =
 * Initial hybrid WordPress integration.
