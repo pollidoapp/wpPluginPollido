@@ -15,6 +15,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Pollido_Admin {
 
 	/**
+	 * Transient key used to hand the connection-test result to the next page.
+	 *
+	 * @var string
+	 */
+	const NOTICE_TRANSIENT = 'pollido_test_notice';
+
+	/**
 	 * Main plugin controller.
 	 *
 	 * @var Pollido_Plugin
@@ -113,17 +120,17 @@ class Pollido_Admin {
 		$input   = is_array( $input ) ? $input : array();
 
 		$output = array(
-			'enabled'         => ! empty( $input['enabled'] ) ? 1 : 0,
-			'auto_display'    => ! empty( $input['auto_display'] ) ? 1 : 0,
-			'open_in_new_tab' => ! empty( $input['open_in_new_tab'] ) ? 1 : 0,
-			'debug'           => ! empty( $input['debug'] ) ? 1 : 0,
-			'audience'        => 'all',
-			'api_base_url'    => $current['api_base_url'],
-			'api_key'         => $current['api_key'],
-			'dashboard_url'   => $current['dashboard_url'],
-			'delay_ms'        => 1200,
-			'snooze_hours'    => 24,
-			'excluded_paths'  => '',
+			'enabled'             => ! empty( $input['enabled'] ) ? 1 : 0,
+			'auto_display'        => ! empty( $input['auto_display'] ) ? 1 : 0,
+			'open_in_new_tab'     => ! empty( $input['open_in_new_tab'] ) ? 1 : 0,
+			'debug'               => ! empty( $input['debug'] ) ? 1 : 0,
+			'audience'            => 'all',
+			'api_base_url'        => $current['api_base_url'],
+			'api_key'             => $current['api_key'],
+			'dashboard_url'       => $current['dashboard_url'],
+			'delay_ms'            => 1200,
+			'snooze_hours'        => 24,
+			'excluded_paths'      => '',
 			'trusted_proxy_cidrs' => $current['trusted_proxy_cidrs'],
 		);
 
@@ -143,11 +150,9 @@ class Pollido_Admin {
 			);
 		}
 
+		// The "clear" checkbox is submitted inside the option array, so the
+		// sanitized $input is the only source that needs to be read here.
 		$clear_api_key_requested = ! empty( $input['clear_api_key'] );
-		if ( isset( $_POST[ Pollido_Plugin::OPTION_NAME ] ) && is_array( $_POST[ Pollido_Plugin::OPTION_NAME ] ) ) {
-			$posted_settings = wp_unslash( $_POST[ Pollido_Plugin::OPTION_NAME ] );
-			$clear_api_key_requested = $clear_api_key_requested || ! empty( $posted_settings['clear_api_key'] );
-		}
 
 		$new_api_key = isset( $input['api_key'] ) ? trim( (string) $input['api_key'] ) : '';
 		if ( '' !== $new_api_key ) {
@@ -173,16 +178,16 @@ class Pollido_Admin {
 			}
 		}
 
-		$delay_ms = isset( $input['delay_ms'] ) ? absint( $input['delay_ms'] ) : 1200;
+		$delay_ms           = isset( $input['delay_ms'] ) ? absint( $input['delay_ms'] ) : 1200;
 		$output['delay_ms'] = min( 60000, $delay_ms );
 
-		$snooze_hours = isset( $input['snooze_hours'] ) ? absint( $input['snooze_hours'] ) : 24;
+		$snooze_hours           = isset( $input['snooze_hours'] ) ? absint( $input['snooze_hours'] ) : 24;
 		$output['snooze_hours'] = min( 720, $snooze_hours );
 
 		if ( isset( $input['excluded_paths'] ) ) {
-			$raw_paths  = str_replace( array( "\r\n", "\r" ), "\n", (string) $input['excluded_paths'] );
-			$paths      = array_filter( array_map( 'trim', explode( "\n", $raw_paths ) ) );
-			$paths      = array_slice( array_values( $paths ), 0, 50 );
+			$raw_paths   = str_replace( array( "\r\n", "\r" ), "\n", (string) $input['excluded_paths'] );
+			$paths       = array_filter( array_map( 'trim', explode( "\n", $raw_paths ) ) );
+			$paths       = array_slice( array_values( $paths ), 0, 50 );
 			$clean_paths = array();
 
 			foreach ( $paths as $path ) {
@@ -196,10 +201,10 @@ class Pollido_Admin {
 		}
 
 		if ( isset( $input['trusted_proxy_cidrs'] ) ) {
-			$raw_cidrs  = str_replace( array( "\r\n", "\r" ), "\n", (string) $input['trusted_proxy_cidrs'] );
-			$cidr_items = array_filter( array_map( 'trim', explode( "\n", $raw_cidrs ) ) );
-			$cidr_items = array_slice( array_values( $cidr_items ), 0, 50 );
-			$clean_cidrs = array();
+			$raw_cidrs    = str_replace( array( "\r\n", "\r" ), "\n", (string) $input['trusted_proxy_cidrs'] );
+			$cidr_items   = array_filter( array_map( 'trim', explode( "\n", $raw_cidrs ) ) );
+			$cidr_items   = array_slice( array_values( $cidr_items ), 0, 50 );
+			$clean_cidrs  = array();
 			$invalid_cidr = false;
 
 			foreach ( $cidr_items as $cidr ) {
@@ -361,7 +366,15 @@ class Pollido_Admin {
 						<td>
 							<input class="regular-text" type="password" id="pollido-api-key" name="pollido_settings[api_key]" value="" autocomplete="off" placeholder="<?php echo esc_attr( '' !== $api_key ? 'pk_… (değiştirmek için yeni anahtar girin)' : 'pk_live_...' ); ?>" />
 							<?php if ( '' !== $api_key ) : ?>
-								<p class="description"><?php echo esc_html( sprintf( __( 'Kayıtlı anahtar: %s••••%s. Anahtar tarayıcıya gönderilmez; değiştirmek için yeni anahtar girin.', 'pollido' ), substr( $api_key, 0, 8 ), substr( $api_key, -4 ) ) ); ?></p>
+								<?php
+								$pollido_key_hint = sprintf(
+									/* translators: 1: First characters of the API key, 2: Last characters of the API key. */
+									__( 'Kayıtlı anahtar: %1$s••••%2$s. Anahtar tarayıcıya gönderilmez; değiştirmek için yeni anahtar girin.', 'pollido' ),
+									substr( $api_key, 0, 8 ),
+									substr( $api_key, -4 )
+								);
+								?>
+								<p class="description"><?php echo esc_html( $pollido_key_hint ); ?></p>
 								<label>
 									<input type="checkbox" name="pollido_settings[clear_api_key]" value="1" />
 									<?php esc_html_e( 'Kayıtlı API anahtarını temizle', 'pollido' ); ?>
@@ -522,21 +535,31 @@ class Pollido_Admin {
 	 * @return void
 	 */
 	private function redirect_test_result( $status, $message ) {
+		$status  = sanitize_key( $status );
+		$message = sanitize_text_field( $message );
+
 		update_option(
 			Pollido_Plugin::TEST_OPTION,
 			array(
-				'status'    => sanitize_key( $status ),
-				'message'   => sanitize_text_field( $message ),
+				'status'    => $status,
+				'message'   => $message,
 				'timestamp' => time(),
 			),
 			false
 		);
 
+		set_transient(
+			self::NOTICE_TRANSIENT,
+			array(
+				'status'  => $status,
+				'message' => $message,
+			),
+			5 * MINUTE_IN_SECONDS
+		);
+
 		$url = add_query_arg(
 			array(
-				'page'         => 'pollido-settings',
-				'pollido_test' => sanitize_key( $status ),
-				'message'      => sanitize_text_field( $message ),
+				'page' => 'pollido-settings',
 			),
 			admin_url( 'admin.php' )
 		);
@@ -563,7 +586,13 @@ class Pollido_Admin {
 			return false;
 		}
 
-		$packed = @inet_pton( $parts[0] );
+		// Validate the address first so inet_pton() cannot emit warnings.
+		$address = filter_var( $parts[0], FILTER_VALIDATE_IP );
+		if ( false === $address ) {
+			return false;
+		}
+
+		$packed = inet_pton( $address );
 		if ( false === $packed ) {
 			return false;
 		}
@@ -587,15 +616,21 @@ class Pollido_Admin {
 	/**
 	 * Displays a connection-test result after redirect.
 	 *
+	 * The message is read from a short-lived transient instead of the query
+	 * string, so no request-controlled text is ever rendered in the admin.
+	 *
 	 * @return void
 	 */
 	public function render_test_notice() {
-		if ( ! isset( $_GET['pollido_test'] ) ) {
+		$notice = get_transient( self::NOTICE_TRANSIENT );
+		if ( ! is_array( $notice ) || empty( $notice['message'] ) ) {
 			return;
 		}
 
-		$status  = sanitize_key( wp_unslash( $_GET['pollido_test'] ) );
-		$message = isset( $_GET['message'] ) ? sanitize_text_field( wp_unslash( $_GET['message'] ) ) : '';
+		delete_transient( self::NOTICE_TRANSIENT );
+
+		$status  = isset( $notice['status'] ) ? sanitize_key( (string) $notice['status'] ) : '';
+		$message = sanitize_text_field( (string) $notice['message'] );
 
 		if ( '' === $message ) {
 			return;
