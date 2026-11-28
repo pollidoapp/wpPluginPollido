@@ -92,6 +92,7 @@ class Pollido_Plugin {
 	/**
 	 * Creates the default options on activation.
 	 *
+	 * @param bool $network_wide Whether the plugin is network activated.
 	 * @return void
 	 */
 	public static function activate( $network_wide = false ) {
@@ -141,18 +142,18 @@ class Pollido_Plugin {
 	 */
 	public static function default_settings() {
 		return array(
-			'enabled'          => 1,
-			'auto_display'     => 1,
-			'audience'         => 'all',
-			'api_base_url'     => 'https://api.pollido.com',
-			'api_key'          => '',
-			'dashboard_url'    => 'https://pollido.com/app/dashboard',
-			'delay_ms'         => 1200,
-			'snooze_hours'     => 24,
-			'excluded_paths'   => '',
+			'enabled'             => 1,
+			'auto_display'        => 1,
+			'audience'            => 'all',
+			'api_base_url'        => 'https://api.pollido.com',
+			'api_key'             => '',
+			'dashboard_url'       => 'https://pollido.com/app/dashboard',
+			'delay_ms'            => 1200,
+			'snooze_hours'        => 24,
+			'excluded_paths'      => '',
 			'trusted_proxy_cidrs' => '',
-			'open_in_new_tab'  => 1,
-			'debug'            => 0,
+			'open_in_new_tab'     => 1,
+			'debug'               => 0,
 		);
 	}
 
@@ -215,8 +216,8 @@ class Pollido_Plugin {
 			return false;
 		}
 
-		$scheme  = strtolower( $parts['scheme'] );
-		$host    = strtolower( $parts['host'] );
+		$scheme   = strtolower( $parts['scheme'] );
+		$host     = strtolower( $parts['host'] );
 		$is_local = in_array( $host, array( 'localhost', '127.0.0.1', '::1', '[::1]' ), true );
 		$debug    = defined( 'WP_DEBUG' ) && WP_DEBUG;
 
@@ -358,7 +359,7 @@ class Pollido_Plugin {
 			$origin .= ':' . $parts['port'];
 		}
 
-		$url = $origin . $this->normalize_context_path( $path );
+		$url   = $origin . $this->normalize_context_path( $path );
 		$query = is_string( $query ) ? substr( $query, 0, 2048 ) : '';
 		$query = preg_replace( '/[\x00-\x1F\x7F]/u', '', $query );
 
@@ -456,7 +457,7 @@ class Pollido_Plugin {
 	/**
 	 * Determines whether a page path matches an exclusion.
 	 *
-	 * @param string                      $path     Page path.
+	 * @param string                    $path     Page path.
 	 * @param array<string, mixed>|null $settings Optional settings.
 	 * @return bool
 	 */
@@ -486,8 +487,8 @@ class Pollido_Plugin {
 	 * @return array<int, string>
 	 */
 	private function excluded_path_patterns( $settings ) {
-		$raw = isset( $settings['excluded_paths'] ) ? (string) $settings['excluded_paths'] : '';
-		$raw = str_replace( array( "\r\n", "\r" ), "\n", $raw );
+		$raw   = isset( $settings['excluded_paths'] ) ? (string) $settings['excluded_paths'] : '';
+		$raw   = str_replace( array( "\r\n", "\r" ), "\n", $raw );
 		$items = array_filter( array_map( 'trim', explode( "\n", $raw ) ) );
 
 		return array_slice( array_values( $items ), 0, 50 );
@@ -513,11 +514,34 @@ class Pollido_Plugin {
 	 * @return string
 	 */
 	private function get_current_request_path() {
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path        = wp_parse_url( $request_uri, PHP_URL_PATH );
 		$path        = is_string( $path ) && '' !== $path ? $path : '/';
 
 		return $this->normalize_context_path( $path );
+	}
+
+	/**
+	 * Returns the public URL of an asset, preferring a minified build.
+	 *
+	 * The minified file is used when SCRIPT_DEBUG is not enabled and the
+	 * corresponding ".min" file exists next to the original asset.
+	 *
+	 * @param string $relative Path relative to the assets directory.
+	 * @return string
+	 */
+	private function asset_url( $relative ) {
+		$relative = ltrim( (string) $relative, '/' );
+
+		if ( ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ) {
+			$minified = preg_replace( '/\.(js|css)$/', '.min.$1', $relative );
+
+			if ( $minified !== $relative && file_exists( POLLIDO_WP_DIR . 'assets/' . $minified ) ) {
+				$relative = $minified;
+			}
+		}
+
+		return POLLIDO_WP_URL . 'assets/' . $relative;
 	}
 
 	/**
@@ -538,14 +562,14 @@ class Pollido_Plugin {
 
 		wp_enqueue_style(
 			'pollido-wordpress',
-			POLLIDO_WP_URL . 'assets/css/pollido.css',
+			$this->asset_url( 'css/pollido.css' ),
 			array(),
 			POLLIDO_WP_VERSION
 		);
 
 		wp_enqueue_script(
 			'pollido-wordpress',
-			POLLIDO_WP_URL . 'assets/js/pollido.js',
+			$this->asset_url( 'js/pollido.js' ),
 			array(),
 			POLLIDO_WP_VERSION,
 			true
@@ -558,7 +582,7 @@ class Pollido_Plugin {
 				'restUrl'        => esc_url_raw( rest_url( self::REST_NAMESPACE . '/' ) ),
 				'token'          => $this->get_site_token(),
 				'pageToken'      => $this->create_page_assertion( $this->get_current_request_path(), wp_get_document_title() ),
-				'frameScriptUrl' => esc_url_raw( POLLIDO_WP_URL . 'assets/js/pollido-frame.js?ver=' . POLLIDO_WP_VERSION ),
+				'frameScriptUrl' => esc_url_raw( $this->asset_url( 'js/pollido-frame.js' ) . '?ver=' . POLLIDO_WP_VERSION ),
 				'delayMs'        => isset( $settings['delay_ms'] ) ? absint( $settings['delay_ms'] ) : 1200,
 				'snoozeHours'    => isset( $settings['snooze_hours'] ) ? absint( $settings['snooze_hours'] ) : 24,
 				'autoEvaluate'   => $this->can_auto_display(),

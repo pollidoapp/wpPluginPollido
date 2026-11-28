@@ -14,11 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Pollido_REST {
 
-	const ANONYMOUS_COOKIE  = 'pollido_anonymous_id';
-	const MAX_CAMPAIGNS      = 20;
-	const MAX_HTML_BYTES     = 262144;
+	const ANONYMOUS_COOKIE     = 'pollido_anonymous_id';
+	const MAX_CAMPAIGNS        = 20;
+	const MAX_HTML_BYTES       = 262144;
 	const MAX_TOTAL_HTML_BYTES = 262144;
-	const MAX_RESPONSE_BYTES = 524288;
+	const MAX_RESPONSE_BYTES   = 524288;
 
 	/**
 	 * Main plugin controller.
@@ -84,10 +84,12 @@ class Pollido_REST {
 
 		if ( isset( $GLOBALS['wp'] ) && isset( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
 			$route = (string) $GLOBALS['wp']->query_vars['rest_route'];
-		} elseif ( isset( $_GET['rest_route'] ) ) {
+		} elseif ( isset( $_GET['rest_route'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only route lookup.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only route lookup, no state is changed.
 			$route = sanitize_text_field( wp_unslash( $_GET['rest_route'] ) );
 		} else {
-			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request path lookup.
+			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 			$path        = wp_parse_url( $request_uri, PHP_URL_PATH );
 			$prefix      = '/' . trim( rest_get_url_prefix(), '/' ) . '/';
 
@@ -121,13 +123,13 @@ class Pollido_REST {
 						'sanitize_callback' => array( $this, 'sanitize_token_argument' ),
 						'validate_callback' => array( $this, 'validate_token_argument' ),
 					),
-					'path'  => array(
+					'path'      => array(
 						'type'              => 'string',
-						'required'          => true,
+						'required'          => false,
 						'sanitize_callback' => array( $this, 'sanitize_path_argument' ),
 						'validate_callback' => array( $this, 'validate_path_argument' ),
 					),
-					'title' => array(
+					'title'     => array(
 						'type'              => 'string',
 						'required'          => false,
 						'sanitize_callback' => 'sanitize_text_field',
@@ -187,7 +189,7 @@ class Pollido_REST {
 						'sanitize_callback' => array( $this, 'sanitize_token_argument' ),
 						'validate_callback' => array( $this, 'validate_token_argument' ),
 					),
-					'event'          => array(
+					'event'         => array(
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => 'sanitize_key',
@@ -398,7 +400,7 @@ class Pollido_REST {
 		$scheme = strtolower( $parts['scheme'] );
 		$origin = $scheme . '://' . strtolower( $parts['host'] );
 		if ( ! empty( $parts['port'] ) ) {
-			$port    = (int) $parts['port'];
+			$port       = (int) $parts['port'];
 			$is_default = ( 'https' === $scheme && 443 === $port ) || ( 'http' === $scheme && 80 === $port );
 			if ( ! $is_default ) {
 				$origin .= ':' . $port;
@@ -457,41 +459,21 @@ class Pollido_REST {
 		}
 
 		// The browser runtime authenticates each page with a signed assertion.
-		$has_page_token = null !== $request->get_param( 'pageToken' );
-
-		if ( $has_page_token ) {
-			$assertion = Pollido_Security::verify_token( $this->request_text( $request, 'pageToken' ) );
-			if ( is_wp_error( $assertion ) ) {
-				return $assertion;
-			}
-
-			$asserted_path = isset( $assertion['path'] ) ? $this->plugin->normalize_context_path( (string) $assertion['path'] ) : '';
-			$request_title = $this->request_text( $request, 'title' );
-
-			if (
-				empty( $assertion['scope'] ) ||
-				'page-assertion' !== $assertion['scope'] ||
-				'' === $asserted_path ||
-				! $this->is_current_site_scope( $assertion )
-			) {
-				return new WP_Error(
-					'pollido_context_path_mismatch',
-					__( 'Pollido sayfa bağlamı geçersiz.', 'pollido' ),
-					array( 'status' => 403 )
-				);
-			}
-
-			$path  = $asserted_path;
-			$title = isset( $assertion['title'] ) && '' !== (string) $assertion['title']
-				? sanitize_text_field( (string) $assertion['title'] )
-				: sanitize_text_field( (string) $request_title );
-		} else {
+		if ( null === $request->get_param( 'pageToken' ) ) {
 			return new WP_Error(
 				'pollido_invalid_context',
 				__( 'Bağlam belirtilmemiş.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
+
+		$page = $this->verify_page_assertion( $request );
+		if ( is_wp_error( $page ) ) {
+			return $page;
+		}
+
+		$path  = $page['path'];
+		$title = $page['title'];
 
 		$referer = $this->get_same_origin_referer_parts();
 		$query   = '';
@@ -540,6 +522,44 @@ class Pollido_REST {
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
 
 		return $response;
+	}
+
+	/**
+	 * Verifies the signed page assertion and returns the page context.
+	 *
+	 * @param WP_REST_Request $request REST request.
+	 * @return array{path: string, title: string}|WP_Error
+	 */
+	private function verify_page_assertion( $request ) {
+		$assertion = Pollido_Security::verify_token( $this->request_text( $request, 'pageToken' ) );
+		if ( is_wp_error( $assertion ) ) {
+			return $assertion;
+		}
+
+		$asserted_path = isset( $assertion['path'] ) ? $this->plugin->normalize_context_path( (string) $assertion['path'] ) : '';
+		$request_title = $this->request_text( $request, 'title' );
+
+		if (
+			empty( $assertion['scope'] ) ||
+			'page-assertion' !== $assertion['scope'] ||
+			'' === $asserted_path ||
+			! $this->is_current_site_scope( $assertion )
+		) {
+			return new WP_Error(
+				'pollido_context_path_mismatch',
+				__( 'Pollido sayfa bağlamı geçersiz.', 'pollido' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		$title = isset( $assertion['title'] ) && '' !== (string) $assertion['title']
+			? sanitize_text_field( (string) $assertion['title'] )
+			: sanitize_text_field( (string) $request_title );
+
+		return array(
+			'path'  => $asserted_path,
+			'title' => $title,
+		);
 	}
 
 	/**
@@ -598,6 +618,39 @@ class Pollido_REST {
 			);
 		}
 
+		$campaigns = $this->fetch_campaigns( $context, $anonymous_id, $evaluation_key );
+		if ( is_wp_error( $campaigns ) ) {
+			return $campaigns;
+		}
+
+		$saved = Pollido_Storage::save_payload(
+			$evaluation_key,
+			wp_json_encode( array( 'campaigns' => $campaigns ) ),
+			15 * MINUTE_IN_SECONDS
+		);
+
+		if ( ! $saved ) {
+			Pollido_Storage::release( $evaluation_key );
+
+			return new WP_Error(
+				'pollido_evaluation_cache_failed',
+				__( 'Pollido değerlendirme sonucu kaydedilemedi.', 'pollido' ),
+				array( 'status' => 503 )
+			);
+		}
+
+		return $this->evaluation_response( $campaigns, $anonymous_id, false );
+	}
+
+	/**
+	 * Requests campaigns from the backend and attaches tracking capabilities.
+	 *
+	 * @param array<string, mixed> $context      Signed page context.
+	 * @param string               $anonymous_id Anonymous visitor ID.
+	 * @param string               $evaluation_key Storage key of the evaluation claim.
+	 * @return array<int, array<string, mixed>>|WP_Error
+	 */
+	private function fetch_campaigns( $context, $anonymous_id, $evaluation_key ) {
 		$payload = array(
 			'anonymousId' => $anonymous_id,
 			'event'       => array(
@@ -641,23 +694,7 @@ class Pollido_REST {
 			);
 		}
 
-		$saved = Pollido_Storage::save_payload(
-			$evaluation_key,
-			wp_json_encode( array( 'campaigns' => $campaigns ) ),
-			15 * MINUTE_IN_SECONDS
-		);
-
-		if ( ! $saved ) {
-			Pollido_Storage::release( $evaluation_key );
-
-			return new WP_Error(
-				'pollido_evaluation_cache_failed',
-				__( 'Pollido değerlendirme sonucu kaydedilemedi.', 'pollido' ),
-				array( 'status' => 503 )
-			);
-		}
-
-		return $this->evaluation_response( $campaigns, $anonymous_id, false );
+		return $campaigns;
 	}
 
 	/**
@@ -727,7 +764,7 @@ class Pollido_REST {
 			}
 
 			$sleep_ms = min( 200, 20 * ( 1 << min( $attempt, 4 ) ) );
-			$attempt++;
+			++$attempt;
 
 			if ( microtime( true ) + ( $sleep_ms / 1000 ) >= $deadline ) {
 				break;
@@ -772,7 +809,7 @@ class Pollido_REST {
 		if ( ! $this->claim_tracking_event( $capability, 'impression' ) ) {
 			$response = new WP_REST_Response(
 				array(
-					'success'  => true,
+					'success'   => true,
 					'duplicate' => true,
 				),
 				200
@@ -857,7 +894,7 @@ class Pollido_REST {
 		if ( ! $this->claim_tracking_event( $capability, $event ) ) {
 			$response = new WP_REST_Response(
 				array(
-					'success'  => true,
+					'success'   => true,
 					'duplicate' => true,
 				),
 				200
@@ -918,8 +955,8 @@ class Pollido_REST {
 	 */
 	private function is_current_site_scope( $payload ) {
 		return isset( $payload['siteId'], $payload['networkId'] ) &&
-			(int) $payload['siteId'] === (int) get_current_blog_id() &&
-			(int) $payload['networkId'] === (int) $this->plugin->get_network_id();
+			(int) get_current_blog_id() === (int) $payload['siteId'] &&
+			(int) $this->plugin->get_network_id() === (int) $payload['networkId'];
 	}
 
 	/**
@@ -1026,7 +1063,7 @@ class Pollido_REST {
 	 * Verifies a tracking capability returned by evaluate.
 	 *
 	 * @param WP_REST_Request $request REST request.
-	 * @param string           $event   Tracking event.
+	 * @param string          $event   Tracking event.
 	 * @return array<string, mixed>|WP_Error
 	 */
 	private function verify_tracking_capability( $request, $event ) {
@@ -1060,10 +1097,10 @@ class Pollido_REST {
 		$capability['experienceId'] = isset( $capability['experienceId'] )
 			? substr( sanitize_text_field( (string) $capability['experienceId'] ), 0, 128 )
 			: '';
-		$capability['loginState'] = ! empty( $capability['loginState'] ) ? 1 : 0;
-		$capability['event']      = in_array( $event, array( 'impression', 'click', 'close' ), true ) ? $event : '';
+		$capability['loginState']   = ! empty( $capability['loginState'] ) ? 1 : 0;
+		$capability['event']        = in_array( $event, array( 'impression', 'click', 'close' ), true ) ? $event : '';
 
-		if ( $capability['loginState'] !== ( is_user_logged_in() ? 1 : 0 ) ) {
+		if ( ( is_user_logged_in() ? 1 : 0 ) !== $capability['loginState'] ) {
 			return new WP_Error(
 				'pollido_invalid_tracking_capability',
 				__( 'Geçersiz Pollido takip bağlamı.', 'pollido' ),
@@ -1086,7 +1123,7 @@ class Pollido_REST {
 			return false;
 		}
 
-		$key = $this->get_tracking_event_key( $capability, $event );
+		$key  = $this->get_tracking_event_key( $capability, $event );
 		$type = in_array( $event, array( 'click', 'close' ), true ) ? 'terminal' : 'event';
 
 		return Pollido_Storage::claim( $key, 2 * HOUR_IN_SECONDS, $type );
@@ -1181,13 +1218,13 @@ class Pollido_REST {
 		$response = wp_remote_request(
 			$base_url . $path,
 			array(
-				'method'             => $method,
-				'timeout'            => 12,
-				'redirection'        => 0,
+				'method'              => $method,
+				'timeout'             => 12,
+				'redirection'         => 0,
 				'limit_response_size' => self::MAX_RESPONSE_BYTES,
-				'headers'            => $headers,
-				'body'               => wp_json_encode( $payload ),
-				'data_format'        => 'body',
+				'headers'             => $headers,
+				'body'                => wp_json_encode( $payload ),
+				'data_format'         => 'body',
 			)
 		);
 
@@ -1269,9 +1306,9 @@ class Pollido_REST {
 				continue;
 			}
 
-			$total_html_bytes += $campaign_html_bytes;
+			$total_html_bytes       += $campaign_html_bytes;
 			$seen[ $campaign['id'] ] = true;
-			$campaigns[]              = $campaign;
+			$campaigns[]             = $campaign;
 		}
 
 		return $campaigns;
@@ -1373,8 +1410,8 @@ class Pollido_REST {
 	 * @return string
 	 */
 	private function anonymous_cookie_header( $anonymous_id ) {
-		$path = defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/';
-		$host = defined( 'COOKIE_DOMAIN' ) ? (string) COOKIE_DOMAIN : '';
+		$path  = defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/';
+		$host  = defined( 'COOKIE_DOMAIN' ) ? (string) COOKIE_DOMAIN : '';
 		$value = $anonymous_id . '.' . Pollido_Security::sign( $anonymous_id );
 
 		$parts = array(
@@ -1411,7 +1448,7 @@ class Pollido_REST {
 	 * Reads and sanitizes a text request parameter.
 	 *
 	 * @param WP_REST_Request $request REST request.
-	 * @param string           $key     Parameter key.
+	 * @param string          $key     Parameter key.
 	 * @return string
 	 */
 	private function request_text( $request, $key ) {
@@ -1510,7 +1547,7 @@ class Pollido_REST {
 		$forwarded_for = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] )
 			? substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ), 0, 4096 )
 			: '';
-		$addresses      = array();
+		$addresses     = array();
 
 		if ( '' !== $forwarded_for ) {
 			foreach ( explode( ',', $forwarded_for ) as $candidate ) {
@@ -1607,7 +1644,7 @@ class Pollido_REST {
 	/**
 	 * Checks whether an IP belongs to any trusted CIDR range.
 	 *
-	 * @param string              $ip     IP address.
+	 * @param string             $ip     IP address.
 	 * @param array<int, string> $cidrs  Trusted CIDR ranges.
 	 * @return bool
 	 */
@@ -1636,8 +1673,14 @@ class Pollido_REST {
 
 		$parts = explode( '/', $cidr, 2 );
 		$bits  = (int) $parts[1];
-		$ip_bin = @inet_pton( $ip );
-		$net_bin = @inet_pton( $parts[0] );
+
+		// Validate both addresses first so inet_pton() cannot emit warnings.
+		if ( false === filter_var( $ip, FILTER_VALIDATE_IP ) || false === filter_var( $parts[0], FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		$ip_bin  = inet_pton( $ip );
+		$net_bin = inet_pton( $parts[0] );
 
 		if ( false === $ip_bin || false === $net_bin ) {
 			return false;

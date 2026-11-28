@@ -23,7 +23,7 @@ class Pollido_Storage {
 	 *
 	 * @return string
 	 */
-	public static function table_name() {
+	public static function table_name(): string {
 		global $wpdb;
 
 		$prefix = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $wpdb->prefix );
@@ -36,7 +36,7 @@ class Pollido_Storage {
 	 *
 	 * @return void
 	 */
-	public static function install() {
+	public static function install(): void {
 		global $wpdb;
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -66,7 +66,7 @@ class Pollido_Storage {
 	 *
 	 * @return void
 	 */
-	public static function maybe_install() {
+	public static function maybe_install(): void {
 		if ( self::VERSION === get_option( self::VERSION_OPTION, '' ) ) {
 			return;
 		}
@@ -79,7 +79,7 @@ class Pollido_Storage {
 	 *
 	 * @return void
 	 */
-	public static function drop_table() {
+	public static function drop_table(): void {
 		global $wpdb;
 
 		$table = self::table_name();
@@ -95,7 +95,7 @@ class Pollido_Storage {
 	 * @param int    $window Window length in seconds.
 	 * @return bool
 	 */
-	public static function rate_limit( $key, $limit, $window ) {
+	public static function rate_limit( string $key, int $limit, int $window ): bool {
 		global $wpdb;
 
 		$limit  = max( 1, (int) $limit );
@@ -149,7 +149,7 @@ class Pollido_Storage {
 	 * @param string $guard_type Guard type for diagnostics.
 	 * @return bool
 	 */
-	public static function claim( $key, $ttl, $guard_type = 'claim' ) {
+	public static function claim( string $key, int $ttl, string $guard_type = 'claim' ): bool {
 		global $wpdb;
 
 		$hash   = hash( 'sha256', (string) $key );
@@ -189,7 +189,7 @@ class Pollido_Storage {
 	 * @param string $key Logical record key.
 	 * @return array<string, mixed>|null
 	 */
-	public static function get_record( $key ) {
+	public static function get_record( string $key ) {
 		global $wpdb;
 
 		$hash  = hash( 'sha256', (string) $key );
@@ -216,7 +216,7 @@ class Pollido_Storage {
 	 * @param int    $ttl     Lifetime in seconds.
 	 * @return bool
 	 */
-	public static function save_payload( $key, $payload, $ttl ) {
+	public static function save_payload( string $key, $payload, int $ttl ): bool {
 		global $wpdb;
 
 		$hash   = hash( 'sha256', (string) $key );
@@ -241,7 +241,7 @@ class Pollido_Storage {
 	 * @param string $key Logical record key.
 	 * @return void
 	 */
-	public static function release( $key ) {
+	public static function release( string $key ): void {
 		global $wpdb;
 
 		$hash  = hash( 'sha256', (string) $key );
@@ -260,7 +260,7 @@ class Pollido_Storage {
 	 *
 	 * @return void
 	 */
-	private static function maybe_cleanup() {
+	private static function maybe_cleanup(): void {
 		global $wpdb;
 
 		if ( 1 !== wp_rand( 1, 100 ) ) {

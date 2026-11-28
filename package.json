@@ -1,0 +1,15 @@
+{
+	"name": "pollido-wordpress",
+	"version": "0.2.0",
+	"private": true,
+	"description": "Build tooling for the Pollido WordPress plugin assets.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "npm run build:js",
+		"build:js": "terser assets/js/pollido.js --compress --mangle --comments \"/^!/\" --output assets/js/pollido.min.js && terser assets/js/pollido-frame.js --compress --mangle --comments \"/^!/\" --output assets/js/pollido-frame.min.js",
+		"check": "node --check assets/js/pollido.js && node --check assets/js/pollido-frame.js && node --check assets/js/pollido.min.js && node --check assets/js/pollido-frame.min.js"
+	},
+	"devDependencies": {
+		"terser": "^5.51.4"
+	}
+}

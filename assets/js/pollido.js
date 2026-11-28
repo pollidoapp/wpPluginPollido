@@ -22,6 +22,12 @@
     previousBodyOverflow: null
   };
 
+  // Campaign HTML is rendered inside a sandboxed iframe with a strict CSP.
+  // The allowlist is intentionally conservative: every element and attribute
+  // that is not listed here is removed. Scripting elements (script, iframe,
+  // object, embed, form), inline event handlers, SVG and external media
+  // (video, audio, source) are excluded on purpose, because they are not
+  // needed for popup creatives and each of them widens the attack surface.
   var allowedTags = {
     html: true,
     head: true,
@@ -37,6 +43,10 @@
     header: true,
     footer: true,
     nav: true,
+    aside: true,
+    figure: true,
+    figcaption: true,
+    address: true,
     h1: true,
     h2: true,
     h3: true,
@@ -52,11 +62,39 @@
     ul: true,
     ol: true,
     li: true,
+    dl: true,
+    dt: true,
+    dd: true,
+    blockquote: true,
+    cite: true,
+    q: true,
     strong: true,
     b: true,
     em: true,
     i: true,
+    u: true,
+    s: true,
     small: true,
+    mark: true,
+    sub: true,
+    sup: true,
+    code: true,
+    pre: true,
+    kbd: true,
+    samp: true,
+    var: true,
+    table: true,
+    thead: true,
+    tbody: true,
+    tfoot: true,
+    tr: true,
+    th: true,
+    td: true,
+    caption: true,
+    colgroup: true,
+    col: true,
+    details: true,
+    summary: true,
     label: true,
     time: true
   };
@@ -82,7 +120,18 @@
     type: true,
     tabindex: true,
     lang: true,
-    dir: true
+    dir: true,
+    rel: true,
+    cite: true,
+    datetime: true,
+    colspan: true,
+    rowspan: true,
+    scope: true,
+    headers: true,
+    start: true,
+    reversed: true,
+    value: true,
+    open: true
   };
 
   if (!config.restUrl || !config.token || !config.pageToken) {
