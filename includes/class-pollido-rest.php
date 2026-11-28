@@ -333,9 +333,11 @@ class Pollido_REST {
 	 */
 	private function check_request_origin( $request ) {
 		$fetch_site = $request->get_header( 'sec-fetch-site' );
-		$fetch_site = is_string( $fetch_site ) ? strtolower( $fetch_site ) : '';
+		$fetch_site = is_string( $fetch_site ) ? strtolower( trim( $fetch_site ) ) : '';
 
-		if ( in_array( $fetch_site, array( 'cross-site', 'same-site', 'none' ), true ) ) {
+		// Only an explicit same-origin browser signal is acceptable. Cross-site,
+		// same-site, navigation ("none") and any unknown value are rejected.
+		if ( '' !== $fetch_site && 'same-origin' !== $fetch_site ) {
 			return new WP_Error(
 				'pollido_cross_origin_request',
 				__( 'Pollido isteği farklı bir origin\'den gelemez.', 'pollido' ),
@@ -344,7 +346,7 @@ class Pollido_REST {
 		}
 
 		$origin = $request->get_header( 'origin' );
-		if ( is_string( $origin ) && '' !== $origin ) {
+		if ( is_string( $origin ) && '' !== trim( $origin ) ) {
 			$allowed = array();
 			foreach ( array( home_url( '/' ), site_url( '/' ), network_home_url( '/' ) ) as $base_url ) {
 				$normalized = $this->normalize_origin( $base_url );
@@ -365,6 +367,7 @@ class Pollido_REST {
 			return true;
 		}
 
+		// No Origin header: accept only an explicit same-origin browser request.
 		if ( 'same-origin' === $fetch_site ) {
 			return true;
 		}
@@ -449,9 +452,8 @@ class Pollido_REST {
 			);
 		}
 
-		// Support both new page-token and legacy context payloads.
+		// The browser runtime authenticates each page with a signed assertion.
 		$has_page_token = null !== $request->get_param( 'pageToken' );
-		$has_legacy_ctx = null !== $request->get_param( 'context' );
 
 		if ( $has_page_token ) {
 			$assertion = Pollido_Security::verify_token( $this->request_text( $request, 'pageToken' ) );
@@ -460,15 +462,13 @@ class Pollido_REST {
 			}
 
 			$asserted_path = isset( $assertion['path'] ) ? $this->plugin->normalize_context_path( (string) $assertion['path'] ) : '';
-			$legacy_path   = $this->request_text( $request, 'path' );
-			$legacy_title  = $this->request_text( $request, 'title' );
+			$request_title = $this->request_text( $request, 'title' );
 
 			if (
 				empty( $assertion['scope'] ) ||
 				'page-assertion' !== $assertion['scope'] ||
 				'' === $asserted_path ||
-				! $this->is_current_site_scope( $assertion ) ||
-				($has_legacy_ctx && $legacy_path !== $asserted_path)
+				! $this->is_current_site_scope( $assertion )
 			) {
 				return new WP_Error(
 					'pollido_context_path_mismatch',
@@ -477,70 +477,10 @@ class Pollido_REST {
 				);
 			}
 
-			$path = $asserted_path;
-			$title = isset( $assertion['title'] ) ? sanitize_text_field( (string) $assertion['title'] ) : ($legacy_title ? sanitize_text_field( (string) $legacy_title ) : '');
-
-			// Legacy path+title may still be supplied alongside the assertion;
-			// the assertion wins for scope verification.
-		} elseif ( $has_legacy_ctx ) {
-			$ctx = Pollido_Security::verify_token( $this->request_text( $request, 'context' ) );
-			if ( is_wp_error( $ctx ) ) {
-				return $ctx;
-			}
-
-			// Legacy verification: scope/page-context, nonce, eligible, anonymousId, path.
-			if (
-				empty( $ctx['scope'] ) ||
-				'page-context' !== $ctx['scope'] ||
-				! isset( $ctx['nonce'] ) ||
-				! isset( $ctx['eligible'] ) ||
-				! isset( $ctx['anonymousId'] ) ||
-				! isset( $ctx['path'] )
-			) {
-				return new WP_Error(
-					'pollido_invalid_context',
-					__( 'Geçersiz legacy bağlam.', 'pollido' ),
-					array( 'status' => 403 )
-				);
-			}
-
-			$path = $this->plugin->normalize_context_path( $ctx['path'] );
-			$title = isset( $ctx['title'] ) ? sanitize_text_field( (string) $ctx['title'] ) : '';
-			$eligible = ! empty( $ctx['eligible'] );
-
-			// Rate limits and payload creation use the old path.
-			$anonymous_id = isset( $ctx['anonymousId'] ) ? sanitize_text_field( (string) $ctx['anonymousId'] ) : $this->get_anonymous_id();
-
-			$rate_error = $this->check_rate_limit( 'context_ip', $this->get_request_ip(), 300, MINUTE_IN_SECONDS );
-			if ( is_wp_error( $rate_error ) ) {
-				return $rate_error;
-			}
-
-			$rate_error = $this->check_rate_limit( 'context_visitor', $anonymous_id, 60, MINUTE_IN_SECONDS );
-			if ( is_wp_error( $rate_error ) ) {
-				return $rate_error;
-			}
-
-			$context_data = $this->plugin->create_page_context(
-				$path,
-				$title,
-				$anonymous_id,
-				''
-			);
-
-			$response = new WP_REST_Response(
-				array(
-					'success'  => true,
-					'context'  => $context_data['token'],
-					'eligible' => $context_data['eligible'],
-				),
-				200
-			);
-
-			$response->header( 'Set-Cookie', $this->anonymous_cookie_header( $anonymous_id ) );
-			$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
-
-			return $response;
+			$path  = $asserted_path;
+			$title = isset( $assertion['title'] ) && '' !== (string) $assertion['title']
+				? sanitize_text_field( (string) $assertion['title'] )
+				: sanitize_text_field( (string) $request_title );
 		} else {
 			return new WP_Error(
 				'pollido_invalid_context',
