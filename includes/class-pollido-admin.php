@@ -48,6 +48,7 @@ class Pollido_Admin {
 		add_action( 'admin_init', array( $this, 'maybe_upgrade_storage' ) );
 		add_action( 'admin_notices', array( $this, 'render_test_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
+		add_action( 'admin_head', array( $this, 'print_admin_menu_styles' ) );
 		add_action( 'admin_post_pollido_test_connection', array( $this, 'handle_test_connection' ) );
 	}
 
@@ -118,6 +119,25 @@ class Pollido_Admin {
 			array(),
 			POLLIDO_WP_VERSION
 		);
+	}
+
+	/**
+	 * Prints the menu icon opacity fix inline so it applies on every admin page.
+	 *
+	 * WordPress core sets `opacity: 0.6` on non-active menu icons via
+	 * `#adminmenu .wp-menu-image img`. This override ensures our brand mark
+	 * stays fully opaque regardless of the active menu.
+	 *
+	 * @return void
+	 */
+	public function print_admin_menu_styles() {
+		?>
+		<style id="pollido-admin-menu-icon-fix">
+			#adminmenu #toplevel_page_pollido .wp-menu-image img {
+				opacity: 1;
+			}
+		</style>
+		<?php
 	}
 
 	/**
