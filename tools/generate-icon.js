@@ -36,6 +36,8 @@ const SIZES = [
 	{ file: 'icon-128x128.png', size: 128 },
 	{ file: 'icon-256x256.png', size: 256 },
 	{ file: 'icon-32.png', size: 32 },
+	{ file: 'icon-20.png', size: 20 },
+	{ file: 'icon-40.png', size: 40 },
 ];
 
 const CANVAS = 128;

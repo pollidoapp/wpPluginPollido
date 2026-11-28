@@ -70,7 +70,7 @@ class Pollido_Admin {
 	 * @return void
 	 */
 	public function register_menu() {
-		$icon_url = POLLIDO_WP_URL . 'assets/images/icon-32.png';
+		$icon_url = POLLIDO_WP_URL . 'assets/images/icon-20.png';
 
 		$this->screen_hooks[] = add_menu_page(
 			__( 'Pollido', 'pollido' ),
