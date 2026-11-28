@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,9 @@ Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` an
 
 == Upgrade Notice ==
 
+= 0.2.3 =
+Admin menu icon now fully opaque on **every admin page** (inline style via `admin_head`). Previous version only loaded CSS on plugin pages; menu renders everywhere.
+
 = 0.2.2 =
 Admin menu icon stays fully opaque in passive state (WP core `opacity: 0.6` overridden). Glow effect made fully opaque.
 
@@ -94,6 +97,10 @@ Plugin icon refreshed with the Pollido mark (transparent background + light glyp
 Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
 
 == Changelog ==
+
+= 0.2.3 =
+* Admin menu icon opacity fix — inline style via `admin_head` (works on every admin page).
+* Previous version only loaded CSS on plugin pages; menu renders on every page.
 
 = 0.2.2 =
 * Admin menu icon stays fully opaque in passive state (WP core `opacity: 0.6` overridden).

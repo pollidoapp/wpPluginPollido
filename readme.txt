@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,9 @@ küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için 
 
 == Upgrade Notice ==
 
+= 0.2.3 =
+Admin menü ikonu artık **her admin sayfasında** tam opak (inline style via `admin_head`). Önceki versiyonda CSS sadece plugin sayfalarında yükleniyordu.
+
 = 0.2.2 =
 Admin menü ikonu passive durumda da tam opak görünüyor (WP core `opacity: 0.6` override eklendi). Glow efekti tam opak yapıldı.
 
@@ -103,6 +106,10 @@ Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + parlak glif), m
 Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
 
 == Changelog ==
+
+= 0.2.3 =
+* Admin menü ikonu opacity fix — inline style via `admin_head` (her admin sayfasında çalışır).
+* Önceki versiyonda CSS sadece plugin sayfalarında yükleniyordu; menü her sayfada render edilirdi.
 
 = 0.2.2 =
 * Admin menü ikonu passive durumda tam opak (WP core `opacity: 0.6` override ile).
