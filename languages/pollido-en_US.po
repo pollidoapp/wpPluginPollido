@@ -1,0 +1,337 @@
+# Pollido WordPress plugin translations.
+# Copyright (C) 2026 Pollido
+# This file is distributed under the GPL-2.0-or-later license.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Pollido 0.2.0\n"
+"Report-Msgid-Bugs-To: https://pollido.com\n"
+"POT-Creation-Date: 2026-11-28 20:34+0300\n"
+"PO-Revision-Date: 2026-11-28 20:34+0300\n"
+"Last-Translator: Pollido <info@pollido.com>\n"
+"Language-Team: Pollido <info@pollido.com>\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: pollido\n"
+
+#: includes/class-pollido-admin.php:275
+msgid "Pollido"
+msgstr "Pollido"
+
+#: includes/class-pollido-admin.php:77
+msgid "Pollido Genel Bakış"
+msgstr "Pollido Overview"
+
+#: includes/class-pollido-admin.php:78
+msgid "Genel Bakış"
+msgstr "Overview"
+
+#: includes/class-pollido-admin.php:86 includes/class-pollido-admin.php:321
+msgid "Pollido Ayarları"
+msgstr "Pollido Settings"
+
+#: includes/class-pollido-admin.php:87 includes/class-pollido-plugin.php:648
+msgid "Ayarlar"
+msgstr "Settings"
+
+#: includes/class-pollido-admin.php:148
+msgid "API adresi geçerli bir HTTPS adresi olmalıdır."
+msgstr "The API address must be a valid HTTPS URL."
+
+#: includes/class-pollido-admin.php:165
+msgid "WordPress entegrasyonu için public (pk_) API anahtarı kullanılmalıdır."
+msgstr "A public (pk_) API key is required for the WordPress integration."
+
+#: includes/class-pollido-admin.php:223
+msgid "Güvenilir proxy CIDR listesi geçersiz."
+msgstr "The trusted proxy CIDR list is invalid."
+
+#: includes/class-pollido-admin.php:259
+msgid "Pollido entegrasyonu devre dışı bırakıldı."
+msgstr "The Pollido integration is disabled."
+
+#: includes/class-pollido-admin.php:262
+msgid "Henüz bir public API anahtarı girilmedi."
+msgstr "No public API key has been entered yet."
+
+#: includes/class-pollido-admin.php:265
+msgid "API anahtarı son bağlantı testinde doğrulandı."
+msgstr "The API key was validated during the latest connection test."
+
+#: includes/class-pollido-admin.php:268
+msgid "Son bağlantı testi başarısız oldu. Ayarlar sayfasından ayrıntıları inceleyin."
+msgstr "The latest connection test failed. Check the settings page for details."
+
+#: includes/class-pollido-admin.php:271
+msgid "API anahtarı kaydedildi. Bağlantı testi henüz çalıştırılmadı."
+msgstr "The API key is saved. The connection test has not been run yet."
+
+#: includes/class-pollido-admin.php:282
+msgid "Kampanya yönetimi"
+msgstr "Campaign management"
+
+#: includes/class-pollido-admin.php:284
+msgid "Popup oluşturma, onaylama, yayınlama ve istatistikler mevcut Pollido yönetim panelinde yürütülür. WordPress eklentisi kampanyaları siteye bağlar ve etkileşimleri geri gönderir."
+msgstr "Creating, approving and publishing campaigns and reviewing statistics are handled in the Pollido dashboard. This WordPress plugin connects the campaigns to your site and reports the interactions back."
+
+#: includes/class-pollido-admin.php:288
+msgid "Pollido panelini aç"
+msgstr "Open Pollido dashboard"
+
+#: includes/class-pollido-admin.php:291
+msgid "WordPress ayarları"
+msgstr "WordPress settings"
+
+#: includes/class-pollido-admin.php:297
+msgid "Manuel kampanya tetikleyicisi"
+msgstr "Manual campaign trigger"
+
+#: includes/class-pollido-admin.php:298
+msgid "İçeriğe aşağıdaki kısa kodu ekleyerek kampanyayı yalnızca butona basıldığında gösterebilirsiniz:"
+msgstr "Add the shortcode below to your content to show the campaign only when the button is clicked:"
+
+#: includes/class-pollido-admin.php:300
+msgid "Tema butonlarına uyum sağlamak için shortcode sınıfına kendi CSS sınıfınızı da ekleyebilirsiniz:"
+msgstr "You can also add your own CSS class to the shortcode to match your theme buttons:"
+
+#: includes/class-pollido-admin.php:322
+msgid "Bu ayarlar WordPress sitesinin Pollido backend'ine bağlanmasını ve uygun popup kampanyalarının gösterilmesini sağlar."
+msgstr "These settings connect your WordPress site to the Pollido backend and make matching popup campaigns display."
+
+#: includes/class-pollido-admin.php:330
+msgid "Eklenti"
+msgstr "Plugin"
+
+#: includes/class-pollido-admin.php:334
+msgid "Pollido entegrasyonunu etkinleştir"
+msgstr "Enable the Pollido integration"
+
+#: includes/class-pollido-admin.php:339
+msgid "Otomatik gösterim"
+msgstr "Automatic display"
+
+#: includes/class-pollido-admin.php:343
+msgid "Uygun kampanyaları sayfa yüklenince otomatik değerlendir"
+msgstr "Evaluate matching campaigns automatically when the page loads"
+
+#: includes/class-pollido-admin.php:348
+msgid "Kullanıcı kapsamı"
+msgstr "Audience"
+
+#: includes/class-pollido-admin.php:351
+msgid "Tüm ziyaretçiler"
+msgstr "All visitors"
+
+#: includes/class-pollido-admin.php:352
+msgid "Giriş yapmış kullanıcılar"
+msgstr "Logged-in users"
+
+#: includes/class-pollido-admin.php:353
+msgid "Giriş yapmamış ziyaretçiler"
+msgstr "Logged-out visitors"
+
+#: includes/class-pollido-admin.php:358
+msgid "API adresi"
+msgstr "API address"
+
+#: includes/class-pollido-admin.php:361
+msgid "Varsayılan: https://api.pollido.com"
+msgstr "Default: https://api.pollido.com"
+
+#: includes/class-pollido-admin.php:365
+msgid "Public API anahtarı"
+msgstr "Public API key"
+
+#: includes/class-pollido-admin.php:372
+#, php-format
+#. translators: translators: 1: First characters of the API key, 2: Last characters of the API key.
+msgid "Kayıtlı anahtar: %1$s••••%2$s. Anahtar tarayıcıya gönderilmez; değiştirmek için yeni anahtar girin."
+msgstr "Stored key: %1$s••••%2$s. The key is never sent to the browser; enter a new key to replace it."
+
+#: includes/class-pollido-admin.php:380
+msgid "Kayıtlı API anahtarını temizle"
+msgstr "Clear the stored API key"
+
+#: includes/class-pollido-admin.php:386
+msgid "Yönetim paneli URL'si"
+msgstr "Dashboard URL"
+
+#: includes/class-pollido-admin.php:392
+msgid "Gösterim gecikmesi"
+msgstr "Display delay"
+
+#: includes/class-pollido-admin.php:395
+msgid "ms"
+msgstr "ms"
+
+#: includes/class-pollido-admin.php:399
+msgid "Tekrar gösterme süresi"
+msgstr "Snooze duration"
+
+#: includes/class-pollido-admin.php:402
+msgid "saat"
+msgstr "hours"
+
+#: includes/class-pollido-admin.php:406
+msgid "Hariç tutulacak yollar"
+msgstr "Excluded paths"
+
+#: includes/class-pollido-admin.php:409
+msgid "Her satıra bir yol yazın. * ve ? joker karakterleri kullanılabilir."
+msgstr "Enter one path per line. The * and ? wildcards are supported."
+
+#: includes/class-pollido-admin.php:413
+msgid "Güvenilir proxy CIDR listesi"
+msgstr "Trusted proxy CIDR list"
+
+#: includes/class-pollido-admin.php:416
+msgid "Yalnızca bu aralardaki reverse proxy adreslerinden gelen X-Forwarded-For veya Forwarded başlıkları güvenilir kabul edilir. Her satıra bir CIDR aralığı yazın."
+msgstr "Only X-Forwarded-For or Forwarded headers coming from these reverse proxy ranges are trusted. Enter one CIDR range per line."
+
+#: includes/class-pollido-admin.php:420
+msgid "CTA davranışı"
+msgstr "CTA behaviour"
+
+#: includes/class-pollido-admin.php:424
+msgid "CTA bağlantısını yeni sekmede aç"
+msgstr "Open CTA links in a new tab"
+
+#: includes/class-pollido-admin.php:429
+msgid "Hata ayıklama"
+msgstr "Debug"
+
+#: includes/class-pollido-admin.php:433
+msgid "Tarayıcı konsolunda ayrıntılı hata günlükleri göster"
+msgstr "Show detailed debug logs in the browser console"
+
+#: includes/class-pollido-admin.php:443
+msgid "Bağlantı testi"
+msgstr "Connection test"
+
+#: includes/class-pollido-admin.php:444
+msgid "Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır."
+msgstr "The key is validated using the stored API key and API address."
+
+#: includes/class-pollido-admin.php:448
+msgid "Bağlantıyı test et"
+msgstr "Test connection"
+
+#: includes/class-pollido-admin.php:462
+msgid "Bu işlem için yetkiniz yok."
+msgstr "You do not have permission to perform this action."
+
+#: includes/class-pollido-admin.php:474
+msgid "Önce bir public API anahtarı kaydedin."
+msgstr "Save a public API key first."
+
+#: includes/class-pollido-admin.php:479 includes/class-pollido-rest.php:1203
+msgid "Pollido API adresi geçersiz."
+msgstr "The Pollido API address is invalid."
+
+#: includes/class-pollido-admin.php:496 includes/class-pollido-rest.php:1234
+msgid "Pollido servisine ulaşılamadı."
+msgstr "The Pollido service could not be reached."
+
+#: includes/class-pollido-admin.php:504
+msgid "Pollido bağlantı testini reddetti."
+msgstr "Pollido rejected the connection test."
+
+#: includes/class-pollido-admin.php:513
+msgid "Pollido geçersiz bir yanıt döndürdü."
+msgstr "Pollido returned an invalid response."
+
+#: includes/class-pollido-admin.php:523
+#, php-format
+#. translators: translators: %s: Pollido environment name.
+msgid "Bağlantı başarılı. API anahtarı doğrulandı (%s ortamı)."
+msgstr "Connection successful. The API key was validated (%s environment)."
+
+#: includes/class-pollido-admin.php:526
+msgid "Bağlantı başarılı. API anahtarı doğrulandı."
+msgstr "Connection successful. The API key was validated."
+
+#: includes/class-pollido-plugin.php:621
+msgid "Kampanyayı göster"
+msgstr "Show campaign"
+
+#: includes/class-pollido-rest.php:302
+msgid "Geçersiz Pollido isteği."
+msgstr "Invalid Pollido request."
+
+#: includes/class-pollido-rest.php:326
+msgid "Pollido isteği çok büyük."
+msgstr "The Pollido request is too large."
+
+#: includes/class-pollido-rest.php:349 includes/class-pollido-rest.php:368
+msgid "Pollido isteği farklı bir origin'den gelemez."
+msgstr "The Pollido request cannot originate from a different origin."
+
+#: includes/class-pollido-rest.php:383
+msgid "Pollido isteği aynı origin üzerinden gönderilmelidir."
+msgstr "The Pollido request must be sent from the same origin."
+
+#: includes/class-pollido-rest.php:799 includes/class-pollido-rest.php:875
+msgid "Pollido API anahtarı tanımlı değil."
+msgstr "The Pollido API key is not configured."
+
+#: includes/class-pollido-rest.php:465
+msgid "Bağlam belirtilmemiş."
+msgstr "No context was provided."
+
+#: includes/class-pollido-rest.php:484 includes/class-pollido-rest.php:550
+msgid "Pollido sayfa bağlamı geçersiz."
+msgstr "The Pollido page context is invalid."
+
+#: includes/class-pollido-rest.php:616
+msgid "Bu sayfa bağlamının değerlendirmesi devam ediyor."
+msgstr "The evaluation for this page context is still running."
+
+#: includes/class-pollido-rest.php:637
+msgid "Pollido değerlendirme sonucu kaydedilemedi."
+msgstr "The Pollido evaluation result could not be stored."
+
+#: includes/class-pollido-rest.php:884
+msgid "event değeri click veya close olmalıdır."
+msgstr "The event value must be click or close."
+
+#: includes/class-pollido-rest.php:978 includes/class-pollido-rest.php:1007
+msgid "Geçersiz Pollido sayfa bağlamı."
+msgstr "Invalid Pollido page context."
+
+#: includes/class-pollido-rest.php:986
+msgid "Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor."
+msgstr "No Pollido campaign is targeted at this visitor or page."
+
+#: includes/class-pollido-rest.php:1022
+msgid "Pollido bağlamı ziyaretçi durumuyla eşleşmiyor."
+msgstr "The Pollido context does not match the visitor state."
+
+#: includes/class-pollido-rest.php:1089 includes/class-pollido-rest.php:1106
+msgid "Geçersiz Pollido takip bağlamı."
+msgstr "Invalid Pollido tracking context."
+
+#: includes/class-pollido-rest.php:1252
+msgid "Pollido servisi isteği reddetti."
+msgstr "The Pollido service rejected the request."
+
+#: includes/class-pollido-rest.php:1256
+msgid "Pollido API anahtarı reddedildi."
+msgstr "The Pollido API key was rejected."
+
+#: includes/class-pollido-rest.php:1258
+msgid "Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin."
+msgstr "The Pollido request limit was reached. Please try again later."
+
+#: includes/class-pollido-rest.php:1478
+msgid "Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin."
+msgstr "Too many Pollido requests were sent. Please try again in a moment."
+
+#: includes/class-pollido-security.php:77
+msgid "Geçersiz Pollido imza token'ı."
+msgstr "Invalid Pollido signed token."
+
+#: includes/class-pollido-security.php:94
+msgid "Pollido istek bağlamının süresi doldu."
+msgstr "The Pollido request context has expired."

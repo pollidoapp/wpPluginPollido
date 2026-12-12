@@ -142,20 +142,108 @@ composer test
 npm install
 npm run build
 npm run check
+
+# Eklenti ikonlarını yeniden üretir (headless Chrome gerekir).
+node tools/generate-icon.js
+
+# Çeviri kataloglarını üretir (msgfmt gerekir).
+php tools/build-translations.php
+msgfmt -o languages/pollido-en_US.mo languages/pollido-en_US.po
+msgfmt -o languages/pollido-tr_TR.mo languages/pollido-tr_TR.po
+
+# Kurulabilir ZIP üretir (üst klasör: pollido/).
+tools/build-package.sh
+
+# WordPress.org SVN dağıtım ağacını üretir (assets/, trunk/, tags/).
+tools/build-svn-release.sh
+
+# WordPress.org dizin başvurusu için İngilizce readme ile dağıtım ağacı.
+POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
 ```
 
-CI yapılandırması `.github/workflows/ci.yml` içindedir; PHP 7.4, 8.2 ve 8.3 sürümlerinde lint, PHPCS, uyumluluk ve birim testlerini, ayrıca JavaScript sözdizimi ve minify dosyaların güncelliğini kontrol eder.
+CI yapılandırması `.github/workflows/ci.yml` içindedir; PHP 7.4, 8.2 ve 8.3 sürümlerinde lint, PHPCS, uyumluluk ve birim testlerini, ayrıca JavaScript sözdizimi, minify dosyalarının ve ikonun güncelliğini kontrol eder.
+
+## Görseller
+
+| Dosya | Kullanım |
+|---|---|
+| `assets/images/pollido-mark.svg` | Marka dosyasının kendisi (uygulamadaki `fePollidoApp/public/pollido-mark.svg` ile aynı) |
+| `assets/images/icon-128x128.png` | WordPress.org eklenti ikonu (standart boyut) |
+| `assets/images/icon-256x256.png` | WordPress.org yüksek çözünürlüklü ikon (Retina) |
+| `assets/images/icon.svg` | WordPress.org vektör ikon (PNG yedek zorunludur) |
+| `assets/images/icon-32.png` | WordPress yönetim menüsü ikonu |
+| `assets/screenshots/screenshot-1.png` | Genel bakış paneli |
+| `assets/screenshots/screenshot-2.png` | Ayarlar ekranı |
+| `assets/screenshots/screenshot-3.png` | Eklentiler ekranı |
+
+İkonlar `tools/generate-icon.js` ile üretilir: marka, WordPress eklenti ikonu düzenine uygun koyu renkli yuvarlak köşeli bir zemine ortalanarak yerleştirilir ve PNG çıktıları headless Chrome ile vektör kaynaktan rasterleştirilir. Böylece SVG ve PNG dosyaları her zaman birbiriyle tutarlı kalır.
+
+Ekran görüntüleri headless Chrome üzerinden `tools/capture-screenshots.js` ile üretilir (CDP üzerinden 1200×900 @2x).
+
+## WordPress.org dağıtımı
+
+`tools/build-svn-release.sh` komutu, eklenti deposunun beklediği SVN düzenini üretir:
+
+```text
+build/svn/pollido/
+  assets/            <- depo seviyesi varlıklar (trunk'in yanında)
+    icon-128x128.png
+    icon-256x256.png
+    icon.svg
+    screenshot-1.png
+    screenshot-2.png
+    screenshot-3.png
+  trunk/             <- geliştirme sürümü
+  tags/0.2.3/        <- yayınlanan sürüm
+```
+
+WordPress.org ikonu ve ekran görüntülerini `trunk/assets` içinden değil, **depo kökündeki `assets/`** klasöründen okur. Bu nedenle ikon ve ekran görüntüleri trunk kopyasında `assets/images` ve `assets/screenshots` altında tutulur, dağıtım ağacına ise yukarıdaki adlarla kopyalanır.
+
+Yükleme sonrası MIME türleri bir kez tanımlanmalıdır:
+
+```bash
+svn propset svn:mime-type image/png assets/*.png
+svn propset svn:mime-type image/svg+xml assets/*.svg
+```
+
+Sürüm yayını:
+
+```bash
+POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
+svn import build/svn/pollido/trunk  https://plugins.svn.wordpress.org/pollido/trunk/ -m 'Pollido 0.2.3'
+svn import build/svn/pollido/assets  https://plugins.svn.wordpress.org/pollido/assets/ -m 'Pollido 0.2.3 assets'
+svn cp https://plugins.svn.wordpress.org/pollido/trunk \
+    https://plugins.svn.wordpress.org/pollido/tags/0.2.3 -m 'Tag 0.2.3'
+```
+
+### Plugin header kararları
+
+- **`Icon URI` eklenmedi.** WordPress.org ikonu depo kökündeki `assets/icon-256x256.png` ve `assets/icon.svg` dosyalarından sunar; uzak bir `Icon URI` eklemek kırık bağlantı riski taşır ve gereksizdir.
+- **`Update URI` eklenmedi.** Bu başlık, eklenti kendi güncelleme sunucusunu bildirmek için kullanılır. WordPress.org dizininde barındırılan eklentilerde tanımlanırsa dizin güncellemeleri devre dışı kalır.
+- **`Stable tag: 0.2.3`** `readme.txt` başlığında `pollido.php` içindeki `Version` değeriyle ve SVN `tags/0.2.3` etiketiyle eşleşir.
+
+### Readme dili
+
+Dizin başvurusu İngilizce `readme.txt` bekler. Depodaki `readme.txt` Türkçedir (ürünün birincil dili) ve Türkçe okuyucular için korunmuştur. İngilizce varyant `readme.en_US.txt` dosyasındadır ve dağıtım ağacı `POLLIDO_README=readme.en_US.txt` değişkeniyle üretilir.
+
+## Çeviriler
+
+Kaynak dil Türkçedir. `languages/pollido.pot` şablon dosyası, `pollido-tr_TR` ve `pollido-en_US` katalogları ise derlenmiş `.mo` dosyalarıdır. Yeni metin eklediğinizde:
+
+```bash
+xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-version=0.2.3 \
+  --add-comments=translators --keyword=__ --keyword=_e --keyword=esc_html__ \
+  --keyword=esc_html_e --keyword=esc_attr__ --keyword=esc_attr_e \
+  -o languages/pollido.pot pollido.php includes/*.php uninstall.php
+```
 
 ## Paketleme
 
 ```bash
-cd ..
-mkdir -p build/pollido
-cp -R wpPluginPollido/* build/pollido/
-cd build && zip -r ../pollido.zip pollido
+tools/build-package.sh
 ```
 
-Arşiv, üst düzeyde `pollido/` klasörü içermelidir; aksi halde WordPress klasörü ZIP dosya adından türetir ve eklenti klasörü yanlış adla kurulur. WordPress.org için ekran görüntüleri ve eklenti ikonu ayrıca hazırlanmalıdır; GPL-2.0 lisans metni pakete dahildir.
+Arşiv, üst düzeyde `pollido/` klasörü içermelidir; aksi halde WordPress klasörü ZIP dosya adından türetir ve eklenti klasörü yanlış adla kurulur. Paket yalnızca çalışma zamanı dosyalarını içerir (`tools/`, `vendor/` ve `node_modules/` dağıtıma dahil edilmez). WordPress.org için ekran görüntüleri ve eklenti ikonu ayrıca hazırlanmalıdır; GPL-2.0 lisans metni pakete dahildir.
 
 ## Gizlilik
 

@@ -1,0 +1,349 @@
+<?php
+/**
+ * Builds the translation catalogs from the POT template.
+ *
+ * Usage:
+ *   php tools/build-translations.php
+ *
+ * The English catalog contains hand written translations, the Turkish one
+ * mirrors the source strings because Turkish is the source language of the
+ * plugin. Both files are compiled to .mo with msgfmt.
+ *
+ * @package Pollido
+ */
+
+$root = dirname( __DIR__ );
+$pot  = $root . '/languages/pollido.pot';
+
+/**
+ * Unescapes a gettext string literal.
+ *
+ * @param string $value Escaped value.
+ * @return string
+ */
+function pollido_unescape( $value ) {
+	return strtr(
+		$value,
+		array(
+			'\\n'  => "\n",
+			'\\t'  => "\t",
+			'\\r'  => "\r",
+			'\\"'  => '"',
+			'\\\\' => '\\',
+		)
+	);
+}
+
+/**
+ * Escapes a string for a gettext catalog.
+ *
+ * @param string $value Raw value.
+ * @return string
+ */
+function pollido_escape( $value ) {
+	$value = str_replace( '\\', '\\\\', $value );
+	$value = str_replace( '"', '\\"', $value );
+	$value = str_replace( "\n", '\\n', $value );
+	$value = str_replace( "\t", '\\t', $value );
+
+	return $value;
+}
+
+/**
+ * Parses a POT file into catalog entries.
+ *
+ * @param string $path POT file path.
+ * @return array<int, array{references: string, flags: string, comments: string, msgid: string}>
+ */
+function pollido_parse_pot( $path ) {
+	$lines   = file( $path, FILE_IGNORE_NEW_LINES );
+	$entries = array();
+	$block   = array();
+
+	$flush = static function ( $block ) {
+		if ( ! $block ) {
+			return null;
+		}
+
+		$references = '';
+		$flags      = '';
+		$comments   = '';
+		$msgid      = '';
+		$mode       = '';
+		$id_parts   = array();
+
+		foreach ( $block as $line ) {
+			if ( '#:' === substr( $line, 0, 2 ) ) {
+				$references = trim( substr( $line, 2 ) );
+				continue;
+			}
+
+			if ( '#,' === substr( $line, 0, 2 ) ) {
+				$flags = trim( substr( $line, 2 ) );
+				continue;
+			}
+
+			if ( '#.' === substr( $line, 0, 2 ) ) {
+				$comments = trim( substr( $line, 2 ) );
+				continue;
+			}
+
+			if ( 0 === strpos( $line, 'msgid ' ) ) {
+				$mode     = 'id';
+				$id_parts = array( trim( substr( $line, 6 ) ) );
+				continue;
+			}
+
+			if ( 0 === strpos( $line, 'msgstr ' ) ) {
+				$mode = 'str';
+				continue;
+			}
+
+			if ( '"' === substr( $line, 0, 1 ) && 'id' === $mode ) {
+				$id_parts[] = trim( $line );
+				continue;
+			}
+		}
+
+		$msgid = '';
+		if ( $id_parts ) {
+			$decoded = array();
+
+			foreach ( $id_parts as $part ) {
+				$decoded[] = pollido_unescape( trim( $part, '"' ) );
+			}
+
+			$msgid = implode( '', $decoded );
+		}
+
+		if ( '' === $msgid ) {
+			return null;
+		}
+
+		return array(
+			'references' => $references,
+			'flags'      => $flags,
+			'comments'   => $comments,
+			'msgid'      => $msgid,
+		);
+	};
+
+	foreach ( $lines as $line ) {
+		if ( '' === trim( $line ) ) {
+			$entry = $flush( $block );
+			if ( $entry ) {
+				$entries[] = $entry;
+			}
+			$block = array();
+			continue;
+		}
+
+		$block[] = $line;
+	}
+
+	$entry = $flush( $block );
+	if ( $entry ) {
+		$entries[] = $entry;
+	}
+
+	return $entries;
+}
+
+/**
+ * English translations for every source string.
+ *
+ * @return array<string, string>
+ */
+function pollido_english_translations() {
+	return array(
+		'Pollido' => 'Pollido',
+		'Pollido Genel Bakış' => 'Pollido Overview',
+		'Genel Bakış' => 'Overview',
+		'Pollido Ayarları' => 'Pollido Settings',
+		'Ayarlar' => 'Settings',
+		'API adresi geçerli bir HTTPS adresi olmalıdır.' => 'The API address must be a valid HTTPS URL.',
+		'WordPress entegrasyonu için public (pk_) API anahtarı kullanılmalıdır.' => 'A public (pk_) API key is required for the WordPress integration.',
+		'Güvenilir proxy CIDR listesi geçersiz.' => 'The trusted proxy CIDR list is invalid.',
+		'Pollido entegrasyonu devre dışı bırakıldı.' => 'The Pollido integration is disabled.',
+		'Henüz bir public API anahtarı girilmedi.' => 'No public API key has been entered yet.',
+		'API anahtarı son bağlantı testinde doğrulandı.' => 'The API key was validated during the latest connection test.',
+		'API anahtarı kaydedildi. Bağlantı testi henüz çalıştırılmadı.' => 'The API key is saved. The connection test has not been run yet.',
+		'Kampanya yönetimi' => 'Campaign management',
+		'Pollido panelini aç' => 'Open Pollido dashboard',
+		'WordPress ayarları' => 'WordPress settings',
+		'Manuel kampanya tetikleyicisi' => 'Manual campaign trigger',
+		'Eklenti' => 'Plugin',
+		'Pollido entegrasyonunu etkinleştir' => 'Enable the Pollido integration',
+		'Otomatik gösterim' => 'Automatic display',
+		'Uygun kampanyaları sayfa yüklenince otomatik değerlendir' => 'Evaluate matching campaigns automatically when the page loads',
+		'Kullanıcı kapsamı' => 'Audience',
+		'Tüm ziyaretçiler' => 'All visitors',
+		'Giriş yapmış kullanıcılar' => 'Logged-in users',
+		'Giriş yapmamış ziyaretçiler' => 'Logged-out visitors',
+		'API adresi' => 'API address',
+		'Varsayılan: https://api.pollido.com' => 'Default: https://api.pollido.com',
+		'Public API anahtarı' => 'Public API key',
+		'Kayıtlı API anahtarını temizle' => 'Clear the stored API key',
+		'Yönetim paneli URL\'si' => 'Dashboard URL',
+		'Gösterim gecikmesi' => 'Display delay',
+		'ms' => 'ms',
+		'Tekrar gösterme süresi' => 'Snooze duration',
+		'saat' => 'hours',
+		'Hariç tutulacak yollar' => 'Excluded paths',
+		'Her satıra bir yol yazın. * ve ? joker karakterleri kullanılabilir.' => 'Enter one path per line. The * and ? wildcards are supported.',
+		'Güvenilir proxy CIDR listesi' => 'Trusted proxy CIDR list',
+		'CTA davranışı' => 'CTA behaviour',
+		'CTA bağlantısını yeni sekmede aç' => 'Open CTA links in a new tab',
+		'Hata ayıklama' => 'Debug',
+		'Tarayıcı konsolunda ayrıntılı hata günlükleri göster' => 'Show detailed debug logs in the browser console',
+		'Bağlantı testi' => 'Connection test',
+		'Bağlantıyı test et' => 'Test connection',
+		'Bu işlem için yetkiniz yok.' => 'You do not have permission to perform this action.',
+		'Önce bir public API anahtarı kaydedin.' => 'Save a public API key first.',
+		'Pollido API adresi geçersiz.' => 'The Pollido API address is invalid.',
+		'Pollido servisine ulaşılamadı.' => 'The Pollido service could not be reached.',
+		'Pollido bağlantı testini reddetti.' => 'Pollido rejected the connection test.',
+		'Pollido geçersiz bir yanıt döndürdü.' => 'Pollido returned an invalid response.',
+		'Bağlantı başarılı. API anahtarı doğrulandı (%s ortamı).' => 'Connection successful. The API key was validated (%s environment).',
+		'Bağlantı başarılı. API anahtarı doğrulandı.' => 'Connection successful. The API key was validated.',
+		'Kampanyayı göster' => 'Show campaign',
+		'Geçersiz Pollido isteği.' => 'Invalid Pollido request.',
+		'Pollido isteği çok büyük.' => 'The Pollido request is too large.',
+		"Pollido isteği farklı bir origin'den gelemez." => 'The Pollido request cannot originate from a different origin.',
+		'Pollido isteği aynı origin üzerinden gönderilmelidir.' => 'The Pollido request must be sent from the same origin.',
+		'Pollido API anahtarı tanımlı değil.' => 'The Pollido API key is not configured.',
+		'Bağlam belirtilmemiş.' => 'No context was provided.',
+		'Pollido sayfa bağlamı geçersiz.' => 'The Pollido page context is invalid.',
+		'Bu sayfa bağlamının değerlendirmesi devam ediyor.' => 'The evaluation for this page context is still running.',
+		'Pollido değerlendirme sonucu kaydedilemedi.' => 'The Pollido evaluation result could not be stored.',
+		'event değeri click veya close olmalıdır.' => 'The event value must be click or close.',
+		'Geçersiz Pollido sayfa bağlamı.' => 'Invalid Pollido page context.',
+		'Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor.' => 'No Pollido campaign is targeted at this visitor or page.',
+		'Pollido bağlamı ziyaretçi durumuyla eşleşmiyor.' => 'The Pollido context does not match the visitor state.',
+		'Geçersiz Pollido takip bağlamı.' => 'Invalid Pollido tracking context.',
+		'Pollido servisi isteği reddetti.' => 'The Pollido service rejected the request.',
+		'Pollido API anahtarı reddedildi.' => 'The Pollido API key was rejected.',
+		'Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin.' => 'The Pollido request limit was reached. Please try again later.',
+		'Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin.' => 'Too many Pollido requests were sent. Please try again in a moment.',
+		"Geçersiz Pollido imza token'ı." => 'Invalid Pollido signed token.',
+		"Pollido istek bağlamının süresi doldu." => 'The Pollido request context has expired.',
+		"Kayıtlı anahtar: %1\$s••••%2\$s. Anahtar tarayıcıya gönderilmez; değiştirmek için yeni anahtar girin." => 'Stored key: %1$s••••%2$s. The key is never sent to the browser; enter a new key to replace it.',
+		'Son bağlantı testi başarısız oldu. Ayarlar sayfasından ayrıntıları inceleyin.' => 'The latest connection test failed. Check the settings page for details.',
+		'Popup oluşturma, onaylama, yayınlama ve istatistikler mevcut Pollido yönetim panelinde yürütülür. WordPress eklentisi kampanyaları siteye bağlar ve etkileşimleri geri gönderir.' => 'Creating, approving and publishing campaigns and reviewing statistics are handled in the Pollido dashboard. This WordPress plugin connects the campaigns to your site and reports the interactions back.',
+		'İçeriğe aşağıdaki kısa kodu ekleyerek kampanyayı yalnızca butona basıldığında gösterebilirsiniz:' => 'Add the shortcode below to your content to show the campaign only when the button is clicked:',
+		'Tema butonlarına uyum sağlamak için shortcode sınıfına kendi CSS sınıfınızı da ekleyebilirsiniz:' => 'You can also add your own CSS class to the shortcode to match your theme buttons:',
+		"Bu ayarlar WordPress sitesinin Pollido backend'ine bağlanmasını ve uygun popup kampanyalarının gösterilmesini sağlar." => 'These settings connect your WordPress site to the Pollido backend and make matching popup campaigns display.',
+		'Yalnızca bu aralardaki reverse proxy adreslerinden gelen X-Forwarded-For veya Forwarded başlıkları güvenilir kabul edilir. Her satıra bir CIDR aralığı yazın.' => 'Only X-Forwarded-For or Forwarded headers coming from these reverse proxy ranges are trusted. Enter one CIDR range per line.',
+		'Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır.' => 'The key is validated using the stored API key and API address.',
+	);
+}
+
+/**
+ * Writes a catalog file.
+ *
+ * @param string $path     Output path.
+ * @param string $locale   Locale code.
+ * @param string $language Language name.
+ * @param array  $entries  Catalog entries.
+ * @param array  $map      Translation map.
+ * @return int Number of translated strings.
+ */
+function pollido_write_catalog( $path, $locale, $language, $entries, $map ) {
+	$output  = "# Pollido WordPress plugin translations.\n";
+	$output .= "# Copyright (C) 2026 Pollido\n";
+	$output .= "# This file is distributed under the GPL-2.0-or-later license.\n";
+	$output .= "#\n";
+	$output .= "msgid \"\"\n";
+	$output .= "msgstr \"\"\n";
+	$output .= "\"Project-Id-Version: Pollido 0.2.0\\n\"\n";
+	$output .= "\"Report-Msgid-Bugs-To: https://pollido.com\\n\"\n";
+	$output .= "\"POT-Creation-Date: 2026-11-28 20:34+0300\\n\"\n";
+	$output .= "\"PO-Revision-Date: 2026-11-28 20:34+0300\\n\"\n";
+	$output .= "\"Last-Translator: Pollido <info@pollido.com>\\n\"\n";
+	$output .= "\"Language-Team: Pollido <info@pollido.com>\\n\"\n";
+	$output .= "\"Language: " . $locale . "\\n\"\n";
+	$output .= "\"MIME-Version: 1.0\\n\"\n";
+	$output .= "\"Content-Type: text/plain; charset=UTF-8\\n\"\n";
+	$output .= "\"Content-Transfer-Encoding: 8bit\\n\"\n";
+	$output .= "\"X-Domain: pollido\\n\"\n";
+
+	$translated = 0;
+
+	foreach ( $entries as $entry ) {
+		$output .= "\n";
+
+		if ( '' !== $entry['references'] ) {
+			$output .= '#: ' . $entry['references'] . "\n";
+		}
+
+		if ( '' !== $entry['flags'] ) {
+			$output .= '#, ' . $entry['flags'] . "\n";
+		}
+
+		if ( '' !== $entry['comments'] ) {
+			$output .= '#. translators: ' . $entry['comments'] . "\n";
+		}
+
+		$output .= 'msgid "' . pollido_escape( $entry['msgid'] ) . "\"\n";
+
+		$translation = isset( $map[ $entry['msgid'] ] ) ? $map[ $entry['msgid'] ] : '';
+
+		if ( '' !== $translation ) {
+			$translated++;
+		}
+
+		$output .= 'msgstr "' . pollido_escape( $translation ) . "\"\n";
+	}
+
+	file_put_contents( $path, $output );
+
+	return $translated;
+}
+
+$entries = pollido_parse_pot( $pot );
+
+if ( ! $entries ) {
+	fwrite( STDERR, "POT dosyası okunamadı veya boş.\n" );
+	exit( 1 );
+}
+
+$english = pollido_english_translations();
+
+$missing = array();
+foreach ( $entries as $entry ) {
+	if ( ! isset( $english[ $entry['msgid'] ] ) ) {
+		$missing[] = $entry['msgid'];
+	}
+}
+
+if ( $missing ) {
+	fwrite( STDERR, "İngilizce çevirisi eksik:\n" );
+	foreach ( $missing as $msgid ) {
+		fwrite( STDERR, '  - ' . $msgid . "\n" );
+	}
+	exit( 1 );
+}
+
+$english_count = pollido_write_catalog(
+	$root . '/languages/pollido-en_US.po',
+	'en_US',
+	'English (United States)',
+	$entries,
+	$english
+);
+
+$turkish = array();
+foreach ( $entries as $entry ) {
+	$turkish[ $entry['msgid'] ] = $entry['msgid'];
+}
+
+$turkish_count = pollido_write_catalog(
+	$root . '/languages/pollido-tr_TR.po',
+	'tr_TR',
+	'Turkish',
+	$entries,
+	$turkish
+);
+
+echo 'en_US.po: ' . $english_count . ' / ' . count( $entries ) . " çeviri\n";
+echo 'tr_TR.po: ' . $turkish_count . ' / ' . count( $entries ) . " çeviri\n";
