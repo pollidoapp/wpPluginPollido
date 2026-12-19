@@ -19,8 +19,16 @@
     showTimer: null,
     impressionSent: false,
     previousFocus: null,
-    previousBodyOverflow: null
+    previousBodyOverflow: null,
+    userId: null,
+    hasNavigated: false,
+    lastPageUrl: null,
+    navigationTimer: null,
+    autoProductViewed: false,
+    autoProductTimer: null
   };
+
+  var USER_STORAGE_KEY = 'pollido_user_id';
 
   // Campaign HTML is rendered inside a sandboxed iframe with a strict CSP.
   // The allowlist is intentionally conservative: every element and attribute
@@ -34,6 +42,7 @@
     body: true,
     title: true,
     meta: true,
+    link: true,
     style: true,
     div: true,
     span: true,
@@ -122,6 +131,7 @@
     lang: true,
     dir: true,
     rel: true,
+    crossorigin: true,
     cite: true,
     datetime: true,
     colspan: true,
@@ -136,6 +146,62 @@
 
   if (!config.restUrl || !config.token || !config.pageToken) {
     return;
+  }
+
+  if (window.Pollido && window.Pollido.__pollido) {
+    return;
+  }
+
+  function readStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      if (value === null || value === undefined) {
+        window.localStorage.removeItem(key);
+      } else {
+        window.localStorage.setItem(key, value);
+      }
+    } catch (error) {}
+  }
+
+  function sanitizeUserId(value) {
+    if (value === null || value === undefined) {
+      return '';
+    }
+
+    var stringValue = String(value).replace(/[\u0000-\u001f\u007f]/g, '').trim();
+    return stringValue.slice(0, 128);
+  }
+
+  state.userId = sanitizeUserId(readStorage(USER_STORAGE_KEY)) || null;
+
+  function identifyUser(userId) {
+    var value = sanitizeUserId(userId);
+    state.userId = value || null;
+    state.contextData = null;
+    state.contextPromise = null;
+    state.evaluationResult = null;
+    state.hasEvaluated = false;
+    writeStorage(USER_STORAGE_KEY, state.userId);
+    return Promise.resolve();
+  }
+
+  function resetUser() {
+    return identifyUser(null);
+  }
+
+  function currentPagePath() {
+    return window.location.pathname || '/';
+  }
+
+  function currentPageQuery() {
+    return String(window.location.search || '').replace(/^\?/, '');
   }
 
   function debug() {
@@ -226,8 +292,9 @@
 
     state.contextPromise = apiRequest('context', {
       pageToken: config.pageToken,
-      path: window.location.pathname || '/',
-      title: document.title || ''
+      path: currentPagePath(),
+      title: document.title || '',
+      userId: state.userId || ''
     }).then(function (data) {
       state.contextPromise = null;
       state.contextData = data;
@@ -239,6 +306,21 @@
     });
 
     return state.contextPromise;
+  }
+
+  function requestNavigationContext() {
+    return apiRequest('page', {
+      path: currentPagePath(),
+      title: document.title || '',
+      query: currentPageQuery(),
+      userId: state.userId || ''
+    }).then(function (data) {
+      state.contextData = data;
+      return data;
+    }, function (error) {
+      warn('Sayfa bağlamı alınamadı:', error);
+      return null;
+    });
   }
 
   function delay(milliseconds) {
@@ -261,16 +343,36 @@
     });
   }
 
-  function evaluateCampaign() {
-    if (state.hasEvaluated) {
-      return Promise.resolve(state.evaluationResult);
+  function pickCampaign(data) {
+    var campaigns = Array.isArray(data && data.campaigns) ? data.campaigns : [];
+
+    for (var index = 0; index < campaigns.length; index += 1) {
+      if (campaigns[index] && campaigns[index].html && campaigns[index].trackingToken) {
+        return campaigns[index];
+      }
     }
 
-    if (state.evaluationPromise) {
-      return state.evaluationPromise;
-    }
+    return null;
+  }
 
-    state.evaluationPromise = requestPageContext().then(function (contextData) {
+  function resetPageState() {
+    state.contextPromise = null;
+    state.contextData = null;
+    state.evaluationPromise = null;
+    state.evaluationResult = null;
+    state.hasEvaluated = false;
+  }
+
+  function evaluatePage(useInitialToken) {
+    state.evaluationPromise = null;
+    state.contextPromise = null;
+    state.contextData = null;
+    state.evaluationResult = null;
+    state.hasEvaluated = false;
+
+    var contextPromise = useInitialToken ? requestPageContext() : requestNavigationContext();
+
+    state.evaluationPromise = contextPromise.then(function (contextData) {
       if (!contextData) {
         state.evaluationPromise = null;
         return null;
@@ -287,20 +389,7 @@
       return requestEvaluation(contextData.context, 2).then(function (data) {
         state.evaluationPromise = null;
         state.hasEvaluated = true;
-        var campaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
-        var campaign = null;
-
-        for (var index = 0; index < campaigns.length; index += 1) {
-          if (
-            campaigns[index] &&
-            campaigns[index].html &&
-            campaigns[index].trackingToken
-          ) {
-            campaign = campaigns[index];
-            break;
-          }
-        }
-
+        var campaign = pickCampaign(data);
         state.evaluationResult = campaign;
         if (!campaign) {
           debug('Bu ziyaretçi için uygun kampanya bulunamadı.');
@@ -315,6 +404,18 @@
     });
 
     return state.evaluationPromise;
+  }
+
+  function evaluateCampaign() {
+    if (state.hasEvaluated) {
+      return Promise.resolve(state.evaluationResult);
+    }
+
+    if (state.evaluationPromise) {
+      return state.evaluationPromise;
+    }
+
+    return evaluatePage(!state.hasNavigated);
   }
 
   function snoozeKey(campaignId) {
@@ -436,6 +537,21 @@
     }
   }
 
+  function isAllowedStylesheetLink(element) {
+    var rel = String(element.getAttribute('rel') || '').toLowerCase();
+    var href = String(element.getAttribute('href') || '');
+    if (rel.indexOf('stylesheet') === -1 || !href) {
+      return false;
+    }
+
+    try {
+      var parsed = new URL(href, window.location.href);
+      return parsed.protocol === 'https:' && parsed.hostname === 'fonts.googleapis.com';
+    } catch (error) {
+      return false;
+    }
+  }
+
   function sanitizeCss(value) {
     var css = String(value || '');
     css = css.replace(/@import[^;]*(?:;|$)/gi, '');
@@ -462,6 +578,13 @@
       var tagName = element.tagName.toLowerCase();
 
       if (!allowedTags[tagName]) {
+        if (element.parentNode) {
+          element.parentNode.removeChild(element);
+        }
+        continue;
+      }
+
+      if (tagName === 'link' && !isAllowedStylesheetLink(element)) {
         if (element.parentNode) {
           element.parentNode.removeChild(element);
         }
@@ -512,6 +635,11 @@
       output.head.appendChild(metadata[metadataIndex].cloneNode(true));
     }
 
+    var links = parsed.querySelectorAll('head link');
+    for (var linkIndex = 0; linkIndex < links.length; linkIndex += 1) {
+      output.head.appendChild(links[linkIndex].cloneNode(true));
+    }
+
     var styles = parsed.querySelectorAll('style');
     for (var styleIndex = 0; styleIndex < styles.length; styleIndex += 1) {
       output.head.appendChild(styles[styleIndex].cloneNode(true));
@@ -556,9 +684,9 @@
     var csp = [
       "default-src 'none'",
       'script-src ' + frameScriptSource,
-      "style-src 'unsafe-inline'",
+      "style-src 'unsafe-inline' https://fonts.googleapis.com",
       'img-src https: http: data:',
-      'font-src https: data:',
+      'font-src https://fonts.gstatic.com https: data:',
       "connect-src 'none'",
       "form-action 'none'",
       "base-uri 'none'",
@@ -754,6 +882,790 @@
     }
   }
 
+  function isValidEventName(name) {
+    if (typeof name !== 'string') {
+      return false;
+    }
+
+    var value = name.trim();
+    if (!value || value.length > 64 || /[\u0000-\u001f\u007f]/.test(value)) {
+      return false;
+    }
+
+    return value.charAt(0) !== '$' || value === '$purchase';
+  }
+
+  function sanitizeEventProperties(properties) {
+    if (properties === undefined || properties === null) {
+      return {};
+    }
+
+    if (typeof properties !== 'object' || Array.isArray(properties)) {
+      return null;
+    }
+
+    var keys = Object.keys(properties);
+    if (keys.length > 30) {
+      return null;
+    }
+
+    var clean = {};
+    for (var index = 0; index < keys.length; index += 1) {
+      var key = keys[index];
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(key)) {
+        return null;
+      }
+
+      var value = properties[key];
+      if (value === null || typeof value === 'boolean') {
+        clean[key] = value;
+      } else if (typeof value === 'number') {
+        if (!isFinite(value)) {
+          return null;
+        }
+        clean[key] = value;
+      } else if (typeof value === 'string') {
+        var text = value.replace(/[\u0000-\u001f\u007f]/g, '');
+        var maxLength = key === 'url' || key === 'path' || key === 'referrer' ? 2048 : 500;
+        clean[key] = text.slice(0, maxLength);
+      } else {
+        return null;
+      }
+    }
+
+    return clean;
+  }
+
+  function generateEventId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+    } catch (error) {}
+
+    return 'evt-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+
+  function trackEvent(name, properties, options) {
+    options = options || {};
+    var eventName = typeof name === 'string' ? name.trim() : '';
+    if (!isValidEventName(eventName)) {
+      warn('Geçersiz Pollido olay adı:', name);
+      return Promise.resolve(null);
+    }
+
+    var cleanProperties = sanitizeEventProperties(properties);
+    if (cleanProperties === null) {
+      warn('Geçersiz Pollido olay alanları:', name);
+      return Promise.resolve(null);
+    }
+
+    if (eventName === 'Product Viewed') {
+      state.autoProductViewed = true;
+    }
+
+    var payload = {
+      name: eventName,
+      properties: cleanProperties,
+      eventId: generateEventId(),
+      userId: state.userId || ''
+    };
+
+    return apiRequestWithRetry('event', payload, options.keepalive !== false, 2).catch(function (error) {
+      warn('Olay gönderilemedi:', error);
+      return null;
+    });
+  }
+
+  function purchaseEvent(properties) {
+    var props = properties && typeof properties === 'object' && !Array.isArray(properties) ? properties : {};
+    if (props.orderId === undefined || props.orderId === null || String(props.orderId).trim() === '') {
+      consoleWarn('purchase çağrısı için orderId gerekli.');
+      return Promise.resolve(null);
+    }
+
+    return trackEvent('$purchase', props, { keepalive: true });
+  }
+
+  function manualPage() {
+    var url = window.location.href;
+    if (state.hasEvaluated && url === state.lastPageUrl) {
+      return Promise.resolve(state.evaluationResult);
+    }
+
+    state.lastPageUrl = url;
+    state.hasNavigated = true;
+    resetAutoProductState();
+
+    return evaluatePage(false).then(function (campaign) {
+      if (campaign && config.autoEvaluate) {
+        scheduleCampaign(campaign, false);
+      }
+      scheduleAutoProductFallback();
+      return campaign;
+    });
+  }
+
+  function handlePageNavigation() {
+    if (state.navigationTimer) {
+      window.clearTimeout(state.navigationTimer);
+    }
+
+    state.navigationTimer = window.setTimeout(function () {
+      state.navigationTimer = null;
+      performPageNavigation();
+    }, 50);
+  }
+
+  function performPageNavigation() {
+    var url = window.location.href;
+    if (url === state.lastPageUrl) {
+      return;
+    }
+
+    state.lastPageUrl = url;
+    state.hasNavigated = true;
+    resetPageState();
+    resetAutoProductState();
+
+    if (config.trackPageViews) {
+      evaluatePage(false).then(function (campaign) {
+        if (campaign && config.autoEvaluate) {
+          scheduleCampaign(campaign, false);
+        }
+        scheduleAutoProductFallback();
+      });
+    } else if (config.autoTrack) {
+      scheduleAutoProductFallback();
+    }
+  }
+
+  function installSpaWatchers() {
+    ['pushState', 'replaceState'].forEach(function (method) {
+      var original = window.history[method];
+      if (typeof original !== 'function' || original.__pollidoWrapped) {
+        return;
+      }
+
+      var wrapped = function () {
+        var result = original.apply(this, arguments);
+        handlePageNavigation();
+        return result;
+      };
+      wrapped.__pollidoWrapped = true;
+
+      try {
+        window.history[method] = wrapped;
+      } catch (error) {}
+    });
+
+    window.addEventListener('popstate', handlePageNavigation);
+    window.addEventListener('hashchange', handlePageNavigation);
+  }
+
+  // --- Optional automatic tracking (GA4 / Meta Pixel / JSON-LD Product) ---
+
+  var autoTrackState = {
+    pending: {}
+  };
+
+  function consoleWarn() {
+    if (!window.console || typeof window.console.warn !== 'function') {
+      return;
+    }
+
+    var args = Array.prototype.slice.call(arguments);
+    args.unshift('[Pollido]');
+    window.console.warn.apply(window.console, args);
+  }
+
+  function autoText(value) {
+    if (value === null || value === undefined || typeof value === 'boolean') {
+      return null;
+    }
+
+    if (typeof value === 'number') {
+      return isFinite(value) ? String(value) : null;
+    }
+
+    if (typeof value !== 'string') {
+      return null;
+    }
+
+    var text = value.trim();
+    if (!text) {
+      return null;
+    }
+
+    var lower = text.toLowerCase();
+    if (lower === 'undefined' || lower === 'null' || /^\{\{.*\}\}$/.test(text)) {
+      return null;
+    }
+
+    return text;
+  }
+
+  function autoNumber(value) {
+    if (typeof value === 'number') {
+      return isFinite(value) ? value : null;
+    }
+
+    if (typeof value === 'string') {
+      var text = value.trim();
+      if (!text || /^\{\{.*\}\}$/.test(text)) {
+        return null;
+      }
+      var number = Number(text.replace(',', '.'));
+      return isFinite(number) ? number : null;
+    }
+
+    return null;
+  }
+
+  function compactProperties(source) {
+    var out = {};
+    var keys = Object.keys(source || {});
+    for (var index = 0; index < keys.length; index += 1) {
+      var key = keys[index];
+      if (source[key] !== null && source[key] !== undefined && source[key] !== '') {
+        out[key] = source[key];
+      }
+    }
+    return out;
+  }
+
+  function gaCategory(item) {
+    item = item || {};
+    var keys = ['item_category', 'item_category2', 'item_category3', 'item_category4', 'item_category5'];
+    var values = [];
+    for (var index = 0; index < keys.length; index += 1) {
+      var value = autoText(item[keys[index]]);
+      if (value) {
+        values.push(value);
+      }
+    }
+
+    return {
+      category: values.length ? values[values.length - 1] : null,
+      categoryPath: values.length > 1 ? values.join(' > ') : null
+    };
+  }
+
+  function gaProduct(item) {
+    item = item || {};
+    var productId = autoText(item.item_id !== undefined ? item.item_id : item.id);
+    var productName = autoText(item.item_name !== undefined ? item.item_name : item.name);
+    if (!productId && !productName) {
+      return null;
+    }
+
+    var category = gaCategory(item);
+    return compactProperties({
+      productId: productId,
+      productName: productName,
+      brand: autoText(item.item_brand !== undefined ? item.item_brand : item.brand),
+      category: category.category,
+      categoryPath: category.categoryPath,
+      price: autoNumber(item.price),
+      quantity: autoNumber(item.quantity)
+    });
+  }
+
+  function metaProduct(params) {
+    params = params || {};
+    var contents = Array.isArray(params.contents) && params.contents.length ? params.contents[0] : {};
+    contents = contents && typeof contents === 'object' ? contents : {};
+    var contentIds = Array.isArray(params.content_ids) ? params.content_ids : [];
+    var productId = autoText(contentIds.length ? contentIds[0] : (params.content_id !== undefined ? params.content_id : contents.id));
+    var productName = autoText(
+      params.content_name !== undefined
+        ? params.content_name
+        : (contents.title !== undefined ? contents.title : contents.name)
+    );
+    if (!productId && !productName) {
+      return null;
+    }
+
+    return compactProperties({
+      productId: productId,
+      productName: productName,
+      brand: autoText(params.content_brand !== undefined ? params.content_brand : contents.brand),
+      category: autoText(params.content_category !== undefined ? params.content_category : contents.category),
+      price: autoNumber(params.value !== undefined ? params.value : contents.price),
+      quantity: autoNumber(contents.quantity !== undefined ? contents.quantity : params.num_items)
+    });
+  }
+
+  function mapGa4Event(name, params) {
+    params = params && typeof params === 'object' ? params : {};
+    var items = Array.isArray(params.items) ? params.items : [];
+    var first = items.length && items[0] && typeof items[0] === 'object' ? items[0] : {};
+    var props = null;
+    var category = null;
+    var orderId = null;
+    var ids = [];
+    var index = 0;
+
+    switch (String(name || '').toLowerCase()) {
+      case 'view_item':
+        props = gaProduct(first);
+        return props ? { name: 'Product Viewed', properties: props } : null;
+
+      case 'view_item_list':
+        category = autoText(params.item_list_name) || gaCategory(first).category || autoText(params.item_list_id);
+        return category ? { name: 'Category Viewed', properties: { category: category } } : null;
+
+      case 'search':
+        var query = autoText(params.search_term);
+        if (!query) {
+          return null;
+        }
+        return {
+          name: 'Search',
+          properties: compactProperties({
+            query: query,
+            resultCount: autoNumber(params.resultCount !== undefined ? params.resultCount : params.results)
+          })
+        };
+
+      case 'add_to_cart':
+        props = gaProduct(first);
+        return props ? { name: 'Add To Cart', properties: props } : null;
+
+      case 'remove_from_cart':
+        props = gaProduct(first);
+        return props ? { name: 'Remove From Cart', properties: props } : null;
+
+      case 'begin_checkout':
+        if (!items.length) {
+          return null;
+        }
+        for (index = 0; index < items.length; index += 1) {
+          var checkoutId = autoText(items[index] && items[index].item_id);
+          if (checkoutId) {
+            ids.push(checkoutId);
+          }
+        }
+        return {
+          name: 'Begin Checkout',
+          properties: compactProperties({
+            itemCount: items.length,
+            productIds: ids.length ? ids.join(',') : null
+          })
+        };
+
+      case 'purchase':
+        orderId = autoText(params.transaction_id);
+        if (!orderId) {
+          consoleWarn('GA4 purchase olayında transaction_id yok; Pollido\'ya gönderilmedi.');
+          return null;
+        }
+        category = gaCategory(first);
+        return {
+          name: '$purchase',
+          properties: compactProperties({
+            orderId: orderId,
+            itemCount: items.length ? items.length : autoNumber(params.num_items),
+            brand: autoText(first.item_brand !== undefined ? first.item_brand : first.brand),
+            category: category.category
+          })
+        };
+
+      case 'add_to_wishlist':
+        props = gaProduct(first);
+        return props ? { name: 'Add To Wishlist', properties: props } : null;
+
+      case 'sign_up':
+        return { name: 'Sign Up', properties: { method: autoText(params.method) || 'website' } };
+
+      case 'login':
+        return { name: 'Login', properties: { method: autoText(params.method) || 'website' } };
+
+      default:
+        return null;
+    }
+  }
+
+  function mapMetaEvent(name, params, options) {
+    params = params && typeof params === 'object' ? params : {};
+    options = options && typeof options === 'object' ? options : {};
+    var contents = Array.isArray(params.contents) ? params.contents : [];
+    var firstContent = contents.length && contents[0] && typeof contents[0] === 'object' ? contents[0] : {};
+    var props = null;
+    var orderId = null;
+    var ids = [];
+    var index = 0;
+    var normalized = String(name || '').toLowerCase();
+
+    if (normalized === 'viewcontent') {
+      props = metaProduct(params);
+      return props ? { name: 'Product Viewed', properties: props } : null;
+    }
+
+    if (normalized === 'addtocart') {
+      props = metaProduct(params);
+      return props ? { name: 'Add To Cart', properties: props } : null;
+    }
+
+    if (normalized === 'initiatecheckout') {
+      var contentIds = Array.isArray(params.content_ids) ? params.content_ids : [];
+      for (index = 0; index < contentIds.length; index += 1) {
+        var contentId = autoText(contentIds[index]);
+        if (contentId) {
+          ids.push(contentId);
+        }
+      }
+      var itemCount = contents.length || autoNumber(params.num_items) || contentIds.length;
+      if (!itemCount && !ids.length) {
+        return null;
+      }
+      return {
+        name: 'Begin Checkout',
+        properties: compactProperties({
+          itemCount: itemCount || null,
+          productIds: ids.length ? ids.join(',') : null
+        })
+      };
+    }
+
+    if (normalized === 'purchase') {
+      orderId = autoText(params.order_id !== undefined ? params.order_id : options.eventID);
+      if (!orderId) {
+        consoleWarn('Meta Pixel Purchase olayında order_id/eventID yok; Pollido\'ya gönderilmedi.');
+        return null;
+      }
+      return {
+        name: '$purchase',
+        properties: compactProperties({
+          orderId: orderId,
+          itemCount: contents.length || autoNumber(params.num_items),
+          brand: autoText(params.content_brand !== undefined ? params.content_brand : firstContent.brand),
+          category: autoText(params.content_category !== undefined ? params.content_category : firstContent.category)
+        })
+      };
+    }
+
+    if (normalized === 'addtowishlist') {
+      props = metaProduct(params);
+      return props ? { name: 'Add To Wishlist', properties: props } : null;
+    }
+
+    if (normalized === 'search') {
+      var metaQuery = autoText(params.search_string !== undefined ? params.search_string : params.query);
+      return metaQuery ? { name: 'Search', properties: { query: metaQuery } } : null;
+    }
+
+    if (normalized === 'completeregistration') {
+      return { name: 'Sign Up', properties: { method: autoText(params.method) || 'meta' } };
+    }
+
+    return null;
+  }
+
+  function queueAutoEvent(mapped) {
+    if (!mapped || !mapped.name) {
+      return;
+    }
+
+    var name = mapped.name;
+    var props = mapped.properties && typeof mapped.properties === 'object' ? mapped.properties : {};
+    var key = name + '|' + String(props.productId || props.orderId || props.query || props.category || '');
+    var pending = autoTrackState.pending[key];
+    var propKey = '';
+
+    if (name === 'Product Viewed') {
+      state.autoProductViewed = true;
+    }
+
+    if (pending) {
+      for (propKey in props) {
+        if (
+          Object.prototype.hasOwnProperty.call(props, propKey) &&
+          (pending.properties[propKey] === undefined || pending.properties[propKey] === null || pending.properties[propKey] === '')
+        ) {
+          pending.properties[propKey] = props[propKey];
+        }
+      }
+      window.clearTimeout(pending.timer);
+    } else {
+      var copy = {};
+      for (propKey in props) {
+        if (Object.prototype.hasOwnProperty.call(props, propKey)) {
+          copy[propKey] = props[propKey];
+        }
+      }
+      pending = { properties: copy, timer: null };
+      autoTrackState.pending[key] = pending;
+    }
+
+    pending.timer = window.setTimeout(function () {
+      delete autoTrackState.pending[key];
+      if (name === '$purchase') {
+        if (!pending.properties.orderId) {
+          consoleWarn('Satış orderId olmadan gönderilemez.');
+          return;
+        }
+        trackEvent('$purchase', pending.properties, { keepalive: true });
+      } else {
+        trackEvent(name, pending.properties, { keepalive: false });
+      }
+    }, 450);
+  }
+
+  function processGaEntry(entry) {
+    if (!entry || typeof entry !== 'object') {
+      return;
+    }
+
+    if (typeof entry.length === 'number' && typeof entry[0] === 'string') {
+      if (entry[0] === 'event' && typeof entry[1] === 'string') {
+        var commandMapped = mapGa4Event(entry[1], entry[2] || {});
+        if (commandMapped) {
+          queueAutoEvent(commandMapped);
+        }
+      }
+      return;
+    }
+
+    if (typeof entry.event === 'string') {
+      var params = entry.ecommerce && typeof entry.ecommerce === 'object'
+        ? Object.assign({}, entry, entry.ecommerce)
+        : entry;
+      var mapped = mapGa4Event(entry.event, params);
+      if (mapped) {
+        queueAutoEvent(mapped);
+      }
+    }
+  }
+
+  function installGaAutoTrack() {
+    var dataLayer = Array.isArray(window.dataLayer) ? window.dataLayer : (window.dataLayer = []);
+    if (dataLayer.__pollidoWrapped) {
+      return;
+    }
+
+    for (var index = 0; index < dataLayer.length; index += 1) {
+      processGaEntry(dataLayer[index]);
+    }
+
+    var originalPush = dataLayer.push;
+    dataLayer.push = function () {
+      for (var argumentIndex = 0; argumentIndex < arguments.length; argumentIndex += 1) {
+        processGaEntry(arguments[argumentIndex]);
+      }
+      if (typeof originalPush === 'function') {
+        return originalPush.apply(this, arguments);
+      }
+      return Array.prototype.push.apply(this, arguments);
+    };
+    dataLayer.__pollidoWrapped = true;
+  }
+
+  function wrapFbq(fn) {
+    if (typeof fn !== 'function' || fn.__pollidoWrapped) {
+      return fn;
+    }
+
+    var wrapped = function () {
+      var args = arguments;
+      if (
+        typeof args[0] === 'string' &&
+        (args[0] === 'track' || args[0] === 'trackCustom') &&
+        typeof args[1] === 'string'
+      ) {
+        if (args[0] === 'track') {
+          var mapped = mapMetaEvent(args[1], args[2] || {}, args[3] || {});
+          if (mapped) {
+            queueAutoEvent(mapped);
+          }
+        }
+      }
+      return fn.apply(this, args);
+    };
+    wrapped.__pollidoWrapped = true;
+
+    try {
+      for (var key in fn) {
+        if (Object.prototype.hasOwnProperty.call(fn, key)) {
+          wrapped[key] = fn[key];
+        }
+      }
+    } catch (error) {}
+
+    if (fn.callMethod) {
+      wrapped.callMethod = fn.callMethod;
+    }
+    if (fn.queue) {
+      wrapped.queue = fn.queue;
+    }
+    if (fn.loaded !== undefined) {
+      wrapped.loaded = fn.loaded;
+    }
+    if (fn.version) {
+      wrapped.version = fn.version;
+    }
+
+    return wrapped;
+  }
+
+  function installMetaAutoTrack() {
+    var stored = typeof window.fbq === 'function' ? wrapFbq(window.fbq) : window.fbq;
+    try {
+      Object.defineProperty(window, 'fbq', {
+        configurable: true,
+        enumerable: true,
+        get: function () {
+          return stored;
+        },
+        set: function (value) {
+          stored = wrapFbq(value);
+        }
+      });
+      if (typeof stored === 'function') {
+        stored = wrapFbq(stored);
+      }
+    } catch (error) {
+      if (typeof window.fbq === 'function') {
+        window.fbq = wrapFbq(window.fbq);
+      }
+    }
+  }
+
+  function findJsonLdProduct(node) {
+    if (!node || typeof node !== 'object') {
+      return null;
+    }
+
+    if (Array.isArray(node)) {
+      for (var index = 0; index < node.length; index += 1) {
+        var arrayResult = findJsonLdProduct(node[index]);
+        if (arrayResult) {
+          return arrayResult;
+        }
+      }
+      return null;
+    }
+
+    var types = node['@type'];
+    var isProduct = typeof types === 'string'
+      ? types.toLowerCase() === 'product'
+      : Array.isArray(types) && types.some(function (type) { return String(type).toLowerCase() === 'product'; });
+    if (isProduct) {
+      return node;
+    }
+
+    if (node['@graph']) {
+      return findJsonLdProduct(node['@graph']);
+    }
+
+    return null;
+  }
+
+  function metaContent(name) {
+    var element = document.querySelector('meta[property="' + name + '"], meta[name="' + name + '"]');
+    return element ? element.getAttribute('content') : null;
+  }
+
+  function extractProductData() {
+    var scripts = document.querySelectorAll('script[type="application/ld+json"]');
+    for (var index = 0; index < scripts.length; index += 1) {
+      var parsed = null;
+      try {
+        parsed = JSON.parse(scripts[index].textContent || '');
+      } catch (error) {
+        continue;
+      }
+
+      var product = findJsonLdProduct(parsed);
+      if (!product) {
+        continue;
+      }
+
+      var brand = product.brand;
+      if (brand && typeof brand === 'object') {
+        brand = brand.name;
+      }
+
+      var offers = product.offers;
+      if (Array.isArray(offers)) {
+        offers = offers[0];
+      }
+      var price = offers && typeof offers === 'object'
+        ? (offers.price !== undefined ? offers.price : offers.lowPrice)
+        : product.price;
+      var category = Array.isArray(product.category) ? product.category.join(', ') : product.category;
+      var jsonLdProperties = compactProperties({
+        productId: autoText(
+          product.sku !== undefined
+            ? product.sku
+            : (product.productID !== undefined ? product.productID : product.mpn)
+        ),
+        productName: autoText(product.name),
+        brand: autoText(brand),
+        category: autoText(category),
+        price: autoNumber(price)
+      });
+      if (Object.keys(jsonLdProperties).length) {
+        return jsonLdProperties;
+      }
+    }
+
+    var metaProperties = compactProperties({
+      productId: autoText(metaContent('product:retailer_item_id') || metaContent('product:sku') || metaContent('product:product_id')),
+      productName: autoText(metaContent('og:title') || metaContent('product:title')),
+      brand: autoText(metaContent('product:brand')),
+      category: autoText(metaContent('product:category')),
+      price: autoNumber(metaContent('product:price:amount'))
+    });
+
+    return Object.keys(metaProperties).length ? metaProperties : null;
+  }
+
+  function resetAutoProductState() {
+    state.autoProductViewed = false;
+    if (state.autoProductTimer) {
+      window.clearTimeout(state.autoProductTimer);
+      state.autoProductTimer = null;
+    }
+  }
+
+  function scheduleAutoProductFallback() {
+    if (!config.autoTrack) {
+      return;
+    }
+
+    if (state.autoProductTimer) {
+      window.clearTimeout(state.autoProductTimer);
+    }
+
+    state.autoProductTimer = window.setTimeout(function () {
+      state.autoProductTimer = null;
+      if (state.autoProductViewed) {
+        return;
+      }
+
+      var key = '';
+      for (key in autoTrackState.pending) {
+        if (key.indexOf('Product Viewed|') === 0) {
+          return;
+        }
+      }
+
+      var product = extractProductData();
+      if (!product) {
+        return;
+      }
+
+      state.autoProductViewed = true;
+      trackEvent('Product Viewed', product, { keepalive: false });
+    }, 1200);
+  }
+
+  function installAutoTrack() {
+    installGaAutoTrack();
+    installMetaAutoTrack();
+  }
+
   function closestByAttribute(element, attribute) {
     while (element && element.nodeType === 1) {
       if (element.hasAttribute(attribute)) {
@@ -776,7 +1688,67 @@
     });
   }
 
+  function closeCampaign() {
+    if (state.campaign) {
+      trackInteraction('close');
+    }
+    removePopup();
+    return Promise.resolve();
+  }
+
+  function publicInit(options) {
+    if (options && typeof options === 'object') {
+      if (options.autoEvaluate !== undefined) {
+        config.autoEvaluate = !!options.autoEvaluate;
+      }
+      if (options.trackPageViews !== undefined) {
+        config.trackPageViews = !!options.trackPageViews;
+      }
+      if (options.autoTrack !== undefined) {
+        if (!!options.autoTrack && !config.autoTrack) {
+          config.autoTrack = true;
+          installAutoTrack();
+        } else if (!options.autoTrack) {
+          config.autoTrack = false;
+        }
+      }
+      if (options.debug !== undefined) {
+        config.debug = !!options.debug;
+      }
+    }
+    return Promise.resolve();
+  }
+
+  function exposePublicApi() {
+    var api = {
+      __pollido: true,
+      version: '1.0.0',
+      init: publicInit,
+      identify: identifyUser,
+      reset: resetUser,
+      track: trackEvent,
+      page: manualPage,
+      purchase: purchaseEvent,
+      close: closeCampaign
+    };
+
+    var queue = (window.Pollido && Array.isArray(window.Pollido._q)) ? window.Pollido._q : [];
+    window.Pollido = api;
+
+    for (var index = 0; index < queue.length; index += 1) {
+      var entry = queue[index];
+      if (!Array.isArray(entry) || !entry[0] || typeof api[entry[0]] !== 'function') {
+        continue;
+      }
+      try {
+        api[entry[0]].apply(api, Array.isArray(entry[1]) ? entry[1] : []);
+      } catch (error) {}
+    }
+  }
+
   function init() {
+    state.lastPageUrl = window.location.href;
+
     window.addEventListener('message', handleFrameMessage);
     document.addEventListener('click', handleTriggerClick, true);
     window.addEventListener('pollido:open', function () {
@@ -784,6 +1756,14 @@
         scheduleCampaign(campaign, true);
       });
     });
+
+    exposePublicApi();
+    installSpaWatchers();
+
+    if (config.autoTrack) {
+      installAutoTrack();
+      scheduleAutoProductFallback();
+    }
 
     if (config.autoEvaluate) {
       evaluateCampaign().then(function (campaign) {

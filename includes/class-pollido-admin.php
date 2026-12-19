@@ -184,6 +184,9 @@ class Pollido_Admin {
 			'enabled'             => ! empty( $input['enabled'] ) ? 1 : 0,
 			'auto_display'        => ! empty( $input['auto_display'] ) ? 1 : 0,
 			'open_in_new_tab'     => ! empty( $input['open_in_new_tab'] ) ? 1 : 0,
+			'auto_track'          => ! empty( $input['auto_track'] ) ? 1 : 0,
+			'track_page_views'    => ! empty( $input['track_page_views'] ) ? 1 : 0,
+			'woocommerce_tracking' => ! empty( $input['woocommerce_tracking'] ) ? 1 : 0,
 			'debug'               => ! empty( $input['debug'] ) ? 1 : 0,
 			'audience'            => 'all',
 			'api_base_url'        => $current['api_base_url'],
@@ -314,6 +317,9 @@ class Pollido_Admin {
 		$is_enabled    = ! empty( $settings['enabled'] );
 		$is_configured = ! empty( $settings['api_key'] );
 		$test_status   = is_array( $last_test ) && isset( $last_test['status'] ) ? $last_test['status'] : '';
+		$key_prefix    = substr( (string) $settings['api_key'], 0, 8 );
+		$is_test_key   = 0 === strpos( $key_prefix, 'pk_test_' );
+		$is_live_key   = 0 === strpos( $key_prefix, 'pk_live_' );
 
 		if ( ! $is_enabled ) {
 			$status_class = 'notice-warning';
@@ -342,11 +348,60 @@ class Pollido_Admin {
 				<p><?php echo esc_html( $status_text ); ?></p>
 			</div>
 
-			<div class="card" style="max-width: 760px; padding: 20px;">
-				<h2><?php esc_html_e( 'Kampanya yönetimi', 'pollido' ); ?></h2>
-				<p>
-					<?php esc_html_e( 'Popup oluşturma, onaylama, yayınlama ve istatistikler mevcut Pollido yönetim panelinde yürütülür. WordPress eklentisi kampanyaları siteye bağlar ve etkileşimleri geri gönderir.', 'pollido' ); ?>
-				</p>
+			<?php if ( $is_test_key || $is_live_key ) : ?>
+				<div class="notice notice-info inline">
+					<p>
+						<?php
+						if ( $is_test_key ) {
+							esc_html_e( 'Test ortamı anahtarı (pk_test_) kullanılıyor. Bu anahtarla yalnızca development ortamındaki kampanyalar gösterilir.', 'pollido' );
+						} else {
+							esc_html_e( 'Canlı ortam anahtarı (pk_live_) kullanılıyor. Yayın öncesi testlerinizi pk_test_ anahtarıyla yapmanız önerilir.', 'pollido' );
+						}
+						?>
+					</p>
+				</div>
+			<?php endif; ?>
+
+			<div class="card" style="max-width: 860px; padding: 20px;">
+				<h2><?php esc_html_e( 'Kurulum adımları', 'pollido' ); ?></h2>
+				<p><?php esc_html_e( 'Pollido paneli kampanyaları yönetir; bu eklenti siteyi bağlar, popup\'ları gösterir ve sayfa görüntüleme, olay, satış ve etkileşim verilerini Pollido\'ya iletir.', 'pollido' ); ?></p>
+				<ol class="pollido-setup-steps">
+					<li>
+						<strong><?php esc_html_e( 'Pollido panelinde Web uygulaması oluşturun.', 'pollido' ); ?></strong>
+						<?php esc_html_e( 'Settings > Projects altında Web uygulaması ekleyin, ardından API Keys sayfasından test (pk_test_) veya canlı (pk_live_) public anahtarı oluşturun.', 'pollido' ); ?>
+						<a href="https://developers.pollido.com/web/quickstart" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Web hızlı başlangıç', 'pollido' ); ?></a>
+					</li>
+					<li>
+						<strong><?php esc_html_e( 'Public API anahtarını ve API adresini kaydedin.', 'pollido' ); ?></strong>
+						<?php if ( $is_configured ) : ?>
+							<span class="pollido-step-done"><?php esc_html_e( 'Anahtar kayıtlı.', 'pollido' ); ?></span>
+						<?php else : ?>
+							<span class="pollido-step-todo"><?php esc_html_e( 'Henüz anahtar girilmedi.', 'pollido' ); ?></span>
+						<?php endif; ?>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarlara git', 'pollido' ); ?></a>
+					</li>
+					<li>
+						<strong><?php esc_html_e( 'Bağlantı testini çalıştırın.', 'pollido' ); ?></strong>
+						<?php if ( 'success' === $test_status ) : ?>
+							<span class="pollido-step-done"><?php esc_html_e( 'Bağlantı doğrulandı.', 'pollido' ); ?></span>
+						<?php elseif ( 'error' === $test_status ) : ?>
+							<span class="pollido-step-error"><?php esc_html_e( 'Son test başarısız oldu.', 'pollido' ); ?></span>
+						<?php else : ?>
+							<span class="pollido-step-todo"><?php esc_html_e( 'Bağlantı testi henüz çalıştırılmadı.', 'pollido' ); ?></span>
+						<?php endif; ?>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings#pollido-connection-test' ) ); ?>"><?php esc_html_e( 'Testi aç', 'pollido' ); ?></a>
+					</li>
+					<li>
+						<strong><?php esc_html_e( 'Test kampanyasını yayınlayıp sitenizde açın.', 'pollido' ); ?></strong>
+						<?php esc_html_e( 'Panelde development ortamında bir Web popup kampanyası oluşturup onaylayın; sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır.', 'pollido' ); ?>
+						<a href="https://developers.pollido.com/testing/verify" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Test rehberi', 'pollido' ); ?></a>
+					</li>
+					<li>
+						<strong><?php esc_html_e( 'Olay, satış ve kullanıcı takibini tamamlayın.', 'pollido' ); ?></strong>
+						<?php esc_html_e( 'Giriş yapan WordPress kullanıcıları otomatik olarak tanıtılır. Google Analytics 4 / Meta Pixel varsa otomatik takibi açın; WooCommerce siparişleri teşekkür sayfasında otomatik bildirilir. Diğer eylemler için Pollido.track ve Pollido.purchase kullanılabilir.', 'pollido' ); ?>
+						<a href="https://developers.pollido.com/getting-started/checklist" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Kurulum kontrol listesi', 'pollido' ); ?></a>
+					</li>
+				</ol>
 				<p>
 					<a class="button button-primary" href="<?php echo esc_url( $settings['dashboard_url'] ); ?>" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'Pollido panelini aç', 'pollido' ); ?>
@@ -354,15 +409,35 @@ class Pollido_Admin {
 					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>">
 						<?php esc_html_e( 'WordPress ayarları', 'pollido' ); ?>
 					</a>
+					<a class="button" href="https://developers.pollido.com/web/installation" target="_blank" rel="noopener noreferrer">
+						<?php esc_html_e( 'Geliştirici dokümanları', 'pollido' ); ?>
+					</a>
 				</p>
 			</div>
 
-			<div class="card" style="max-width: 760px; padding: 20px; margin-top: 16px;">
+			<div class="card" style="max-width: 860px; padding: 20px; margin-top: 16px;">
+				<h2><?php esc_html_e( 'Olay ve satış gönderme', 'pollido' ); ?></h2>
+				<p><?php esc_html_e( 'Tema veya eklenti kodunuzdan standart olay adlarıyla olay gönderebilirsiniz. Olay adları büyük/küçük harfe duyarlıdır; kişisel veri göndermeyin.', 'pollido' ); ?></p>
+				<p><code>Pollido.track("Add To Cart", { productId: "12345", price: 8999, quantity: 1 });</code></p>
+				<p><code>Pollido.purchase({ orderId: "ORDER-2026-000123", itemCount: 1 });</code></p>
+				<p><?php esc_html_e( 'Sipariş onay sayfasında sipariş numarasıyla purchase çağrısı yapmak zorunludur. WooCommerce kullanıyorsanız teşekkür sayfasında bu çağrı eklenti tarafından otomatik yapılır.', 'pollido' ); ?></p>
+				<p><?php esc_html_e( 'Standart olay adları ve alanları:', 'pollido' ); ?> <a href="https://developers.pollido.com/events/standard-events" target="_blank" rel="noopener noreferrer">developers.pollido.com/events/standard-events</a></p>
+			</div>
+
+			<div class="card" style="max-width: 860px; padding: 20px; margin-top: 16px;">
 				<h2><?php esc_html_e( 'Manuel kampanya tetikleyicisi', 'pollido' ); ?></h2>
 				<p><?php esc_html_e( 'İçeriğe aşağıdaki kısa kodu ekleyerek kampanyayı yalnızca butona basıldığında gösterebilirsiniz:', 'pollido' ); ?></p>
 				<p><code>[pollido_button text="Kampanyayı göster"]</code></p>
 				<p><?php esc_html_e( 'Tema butonlarına uyum sağlamak için shortcode sınıfına kendi CSS sınıfınızı da ekleyebilirsiniz:', 'pollido' ); ?></p>
 				<p><code>[pollido_button text="Fırsatı keşfet" class="my-button"]</code></p>
+				<p><?php esc_html_e( 'Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp izin verildiğinde şu olayı tetikleyebilirsiniz:', 'pollido' ); ?></p>
+				<p><code>window.dispatchEvent(new CustomEvent('pollido:open'));</code></p>
+			</div>
+
+			<div class="card" style="max-width: 860px; padding: 20px; margin-top: 16px;">
+				<h2><?php esc_html_e( 'Content Security Policy (CSP)', 'pollido' ); ?></h2>
+				<p><?php esc_html_e( 'Sitenizde CSP varsa popup\'ların çalışması için şu izinleri ekleyin: style-src \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: (veya kampanya görsellerinizin adresleri). Eklenti scriptleri sitenizin kendi adresinden yüklenir.', 'pollido' ); ?></p>
+				<p><a href="https://developers.pollido.com/web/csp" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'CSP rehberini aç', 'pollido' ); ?></a></p>
 			</div>
 		</div>
 		<?php
@@ -409,6 +484,36 @@ class Pollido_Admin {
 								<input type="checkbox" id="pollido-auto-display" name="pollido_settings[auto_display]" value="1" <?php checked( ! empty( $settings['auto_display'] ) ); ?> />
 								<?php esc_html_e( 'Uygun kampanyaları sayfa yüklenince otomatik değerlendir', 'pollido' ); ?>
 							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Sayfa görüntüleme takibi', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="pollido_settings[track_page_views]" value="1" <?php checked( ! empty( $settings['track_page_views'] ) ); ?> />
+								<?php esc_html_e( 'Sayfa görüntülemelerini otomatik gönder (ilk açılış ve SPA rota değişimleri)', 'pollido' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Sayfa hedefli kampanyalar ve sayfa hedefli dönüşümler için gereklidir. Kapatırsanız Pollido.page() fonksiyonunu kendiniz çağırmalısınız.', 'pollido' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Otomatik olay takibi', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="pollido_settings[auto_track]" value="1" <?php checked( ! empty( $settings['auto_track'] ) ); ?> />
+								<?php esc_html_e( 'Google Analytics 4 ve Meta Pixel olaylarını Pollido\'ya da gönder', 'pollido' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'view_item, add_to_cart, begin_checkout, purchase gibi GA4 ve Meta Pixel e-ticaret olayları standart Pollido olaylarına dönüştürülür. GA4 veya Meta Pixel yoksa JSON-LD Product verisinden Product Viewed gönderilir.', 'pollido' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'WooCommerce satış takibi', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="pollido_settings[woocommerce_tracking]" value="1" <?php checked( ! empty( $settings['woocommerce_tracking'] ) ); ?> />
+								<?php esc_html_e( 'WooCommerce siparişlerini teşekkür sayfasında otomatik bildir', 'pollido' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Sipariş numarası orderId olarak gönderilir; aynı sipariş iki kez sayılmaz. WooCommerce yoksa bu ayarın etkisi olmaz.', 'pollido' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -507,13 +612,41 @@ class Pollido_Admin {
 
 			<hr />
 
-			<h2><?php esc_html_e( 'Bağlantı testi', 'pollido' ); ?></h2>
-			<p><?php esc_html_e( 'Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır.', 'pollido' ); ?></p>
+			<h2 id="pollido-connection-test"><?php esc_html_e( 'Bağlantı testi', 'pollido' ); ?></h2>
+			<p><?php esc_html_e( 'Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır. Test sonucu başarılı olmadan canlıya geçmeyin.', 'pollido' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="pollido_test_connection" />
 				<?php wp_nonce_field( 'pollido_test_connection' ); ?>
 				<?php submit_button( __( 'Bağlantıyı test et', 'pollido' ), 'secondary', 'submit', false ); ?>
 			</form>
+
+			<hr />
+
+			<h2><?php esc_html_e( 'Geliştirici kullanımı', 'pollido' ); ?></h2>
+			<p><?php esc_html_e( 'Giriş yapan WordPress kullanıcıları wp_<id> sözde kimliğiyle otomatik tanıtılır; çıkış yapınca anonim ziyaretçiye dönülür. Kendi kullanıcı kimliğinizi kullanmak için pollido_wp_user_id filtresini veya JavaScript tarafında Pollido.identify("USER-123") çağrısını kullanabilirsiniz.', 'pollido' ); ?></p>
+			<pre><code>Pollido.track("Add To Cart", {
+  productId: "12345",
+  productName: "AirPods Pro",
+  brand: "Apple",
+  category: "Headphones",
+  price: 8999,
+  quantity: 1
+});
+
+Pollido.purchase({
+  orderId: "ORDER-2026-000123",
+  itemCount: 1
+});
+
+Pollido.identify("USER-123"); // girişten sonra
+Pollido.reset();              // çıkıştan sonra</code></pre>
+			<p>
+				<a href="https://developers.pollido.com/getting-started/checklist" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Kurulum kontrol listesi', 'pollido' ); ?></a>
+				&nbsp;|&nbsp;
+				<a href="https://developers.pollido.com/web/events" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Olay dokümanı', 'pollido' ); ?></a>
+				&nbsp;|&nbsp;
+				<a href="https://developers.pollido.com/web/purchase" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Satış takibi dokümanı', 'pollido' ); ?></a>
+			</p>
 		</div>
 		<?php
 	}

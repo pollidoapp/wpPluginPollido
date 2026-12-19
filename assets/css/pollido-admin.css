@@ -13,3 +13,27 @@
 	width: 20px;
 	height: 20px;
 }
+
+.pollido-setup-steps {
+	margin: 12px 1.5em;
+}
+
+.pollido-setup-steps li {
+	margin-bottom: 10px;
+	line-height: 1.5;
+}
+
+.pollido-step-done {
+	color: #008a20;
+	font-weight: 600;
+}
+
+.pollido-step-todo {
+	color: #996800;
+	font-weight: 600;
+}
+
+.pollido-step-error {
+	color: #d63638;
+	font-weight: 600;
+}

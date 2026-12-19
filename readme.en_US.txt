@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.4
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,10 @@ Features:
 * Stores the public API key securely on the WordPress server
 * Generates a fresh HMAC signed page context after the page has loaded
 * Reports page views, impressions, clicks and close events to the backend
+* `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page` and `Pollido.close` JavaScript API
+* Automatic page view tracking on SPA route changes
+* Automatic WooCommerce order reporting as a purchase event on the thank-you page
+* Optional Google Analytics 4 / Meta Pixel event bridge and JSON-LD Product Viewed fallback
 * Rate limiting and replay protection in an atomic database table
 * Client IP resolution with a trusted reverse proxy CIDR list
 * Renders campaign HTML inside a sandboxed iframe with a strict CSP, isolated from theme CSS
@@ -45,12 +49,14 @@ Features:
 5. Use the **Test connection** button to validate the API key.
 6. Save the automatic display and audience scope options.
 7. If your site runs behind a reverse proxy, add only the real proxy CIDR ranges to the trusted proxy list.
+8. In the Pollido dashboard (`https://pollido.com/app/dashboard`), create a web application and publish a test campaign in the development environment; visit a matching page to verify that the popup appears and the impression counter increases.
+9. Switch to the live `pk_live_` key after testing. Enable **Automatic event tracking** or **WooCommerce purchase tracking** if you need event and purchase attribution.
 
-Campaigns are created and published in the Pollido dashboard at `https://pollido.com/app/dashboard`.
+Campaigns are created and published in the Pollido dashboard at `https://pollido.com/app/dashboard`. Logged-in WordPress users are automatically identified with `wp_<id>`. From your own code you can call `Pollido.track("Add To Cart", { productId: "123" })`, `Pollido.purchase({ orderId: "ORDER-123" })`, `Pollido.identify("CUSTOMER-123")`, `Pollido.reset()` or `Pollido.page()`. Calls can be queued before the script loads through `window.Pollido._q`.
 
 == External Services ==
 
-This plugin connects to `https://api.pollido.com` by default. The connection test uses the `/sdk/v1/config` endpoint and does not generate analytics data. During campaign evaluation and interaction tracking, an anonymous visitor identifier, the page URL/path, the page language, the session state, campaign/experiment identifiers and the impression/click/close event type are sent to the Pollido backend. For logged-in users the WordPress user identity may be sent as `wp_<id>`. This data is used for campaign targeting, frequency capping and interaction analytics.
+This plugin connects to `https://api.pollido.com` by default. The connection test uses the `/sdk/v1/config` endpoint and does not generate analytics data. During campaign evaluation, event tracking and interaction tracking, an anonymous visitor identifier, the page URL/path, the page language, the session state, campaign/experiment identifiers, custom event names/properties, purchase order identifiers and the impression/click/close event type are sent to the Pollido backend. For logged-in users the WordPress user identity may be sent as `wp_<id>`, or the pseudonymous identifier you provide through `Pollido.identify()`. If automatic event tracking is enabled, e-commerce events from Google Analytics 4 or Meta Pixel (and JSON-LD product data) are also forwarded as Pollido events. This data is used for campaign targeting, frequency capping, attribution and interaction analytics.
 
 The site owner is responsible for obtaining valid consent, providing a privacy notice and applying appropriate cookie management when visitor data is shared with a third-party processor. Please review Pollido's current privacy and cookie policies for privacy and cookie practices.
 
@@ -80,9 +86,12 @@ A random, signed and `HttpOnly` anonymous identifier is created for visitors. Wh
 
 Campaign HTML is sanitized on the client side with an allowlist, and only listed tags and attributes are kept. Supported: text and heading tags (`p`, `h1`-`h6`, `strong`, `em`, `ul`, `ol`, `li`, `dl`, `blockquote`, `code`, `pre`, etc.), table tags (`table`, `thead`, `tbody`, `tr`, `th`, `td`), `figure`, `details`/`summary`, `img`, `a`, `button` and `time`. The `aria-*` and `data-pollido-*` / `data-mh-*` attributes are kept as well.
 
-Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` and `input`, `svg`, `video`, `audio`, `source` and the `srcset` attribute. These elements are not required for campaign images, so they are removed during sanitization to keep the attack surface small. Only `https`, `http` and `data:image/*` sources are accepted for images.
+Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` and `input`, `svg`, `video`, `audio`, `source` and the `srcset` attribute. These elements are not required for campaign images, so they are removed during sanitization to keep the attack surface small. Only `https`, `http` and `data:image/*` sources are accepted for images. Google Fonts stylesheets (`https://fonts.googleapis.com`) are supported via `<link rel="stylesheet">`.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+Events, purchases, user identification and SPA page tracking were added. Review the **Pollido > Settings** screen for the new options.
 
 = 0.2.4 =
 `http`/`https` image `url()` values in `style` attributes and `<style>` tags are now preserved; popup images are visible.
@@ -100,6 +109,16 @@ Plugin icon refreshed with the Pollido mark (transparent background + light glyp
 Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
 
 == Changelog ==
+
+= 0.3.0 =
+* Added the `Pollido` JavaScript API: `init`, `identify`, `reset`, `track`, `purchase`, `page` and `close`; calls made before the script loads are queued.
+* Added `/page` and `/event` endpoints to the public REST proxy; event names and properties are validated against backend SDK limits.
+* `$purchase` events are sent with `orderId`; WooCommerce orders are reported automatically on the thank-you page.
+* Page views and campaign evaluation run on SPA route changes and can be disabled with the `track_page_views` setting.
+* Google Analytics 4 / Meta Pixel event bridge and JSON-LD Product Viewed fallback can be enabled with the `auto_track` setting.
+* Added custom user identification via `Pollido.identify()` alongside the automatic `wp_<id>` identity for logged-in WordPress users.
+* Google Fonts stylesheet links are safely preserved inside the popup iframe.
+* Added a docs-aligned step-by-step setup guide, test/live key notice, event/purchase examples and CSP guidance to the admin screens.
 
 = 0.2.4 =
 * Fixed popup images: CSS `url()` sanitization now allows `http`, `https` and safe `data:image/*` sources.

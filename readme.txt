@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.4
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,10 @@ Kampanya içeriği, A/B testleri, onay ve yayınlama süreçleri mevcut Pollido 
 * Public API anahtarını WordPress sunucusunda güvenli biçimde saklama
 * Sayfa yüklendikten sonra taze HMAC imzalı sayfa bağlamı üretme
 * Sayfa görüntüleme, impression, click ve close olaylarını backend'e gönderme
+* `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page` ve `Pollido.close` JavaScript API'si
+* SPA rota değişimlerinde otomatik sayfa görüntüleme takibi
+* WooCommerce siparişlerini teşekkür sayfasında otomatik satış olayı olarak bildirme
+* Google Analytics 4 / Meta Pixel olay köprüsü ve JSON-LD Product Viewed yedeği (isteğe bağlı)
 * Atomik veritabanı tablosunda hız sınırı ve tekrar oynatma kontrolleri
 * Güvenilir reverse proxy CIDR listesiyle istemci IP çözümlemesi
 * Kampanya HTML'sini sandboxed iframe ve katı CSP içinde, tema CSS'inden yalıtarak gösterme
@@ -45,12 +49,14 @@ Kampanya içeriği, A/B testleri, onay ve yayınlama süreçleri mevcut Pollido 
 5. **Bağlantıyı test et** düğmesini kullanarak API anahtarını doğrulayın.
 6. Otomatik gösterim ve kullanıcı kapsamı seçeneklerini kaydedin.
 7. Site reverse proxy arkasındaysa yalnızca gerçek proxy CIDR aralıklarını güvenilir proxy listesine ekleyin.
+8. Pollido panelinde (`https://pollido.com/app/dashboard`) Web uygulaması oluşturup development ortamında bir test kampanyası yayınlayın; sayfa kuralına uyan sayfayı ziyaret ederek popup'ı ve gösterim sayacını doğrulayın.
+9. Test tamamlandıktan sonra canlı `pk_live_` anahtarına geçin. Olay, satış ve kullanıcı takibi için gerekirse **Otomatik olay takibi** veya **WooCommerce satış takibi** seçeneklerini açın.
 
-Kampanya oluşturma ve yayınlama işlemleri `https://pollido.com/app/dashboard` adresindeki Pollido panelinde yapılır.
+Kampanya oluşturma ve yayınlama işlemleri `https://pollido.com/app/dashboard` adresindeki Pollido panelinde yapılır. Giriş yapan WordPress kullanıcıları `wp_<id>` kimliğiyle otomatik tanıtılır. Kendi kodunuzdan `Pollido.track("Add To Cart", { productId: "123" })`, `Pollido.purchase({ orderId: "SIPARIS-123" })`, `Pollido.identify("MUSTERI-123")`, `Pollido.reset()` veya `Pollido.page()` çağrılarını kullanabilirsiniz. Çağrılar `window.Pollido._q` kuyruğu üzerinden script yüklenmeden önce de yapılabilir.
 
 == External Services ==
 
-Bu eklenti, varsayılan olarak `https://api.pollido.com` adresine bağlanır. Bağlantı testi `/sdk/v1/config` uç noktasını kullanır ve analytics verisi üretmez. Kampanya değerlendirme ve etkileşim takibi sırasında anonim ziyaretçi kimliği, sayfa URL'si/yolu, sayfa dili, oturum durumu, kampanya/deneyim kimlikleri ve impression/click/close olay türü Pollido backend'ine gönderilir. Giriş yapmış kullanıcılarda WordPress kullanıcı kimliği `wp_<id>` biçiminde gönderilebilir. Bu veriler kampanya hedefleme, sıklık sınırı ve etkileşim analitiği için kullanılır.
+Bu eklenti, varsayılan olarak `https://api.pollido.com` adresine bağlanır. Bağlantı testi `/sdk/v1/config` uç noktasını kullanır ve analytics verisi üretmez. Kampanya değerlendirme, olay ve etkileşim takibi sırasında anonim ziyaretçi kimliği, sayfa URL'si/yolu, sayfa dili, oturum durumu, kampanya/deneyim kimlikleri, özel olay adları/alanları, satış sipariş kimlikleri ve impression/click/close olay türü Pollido backend'ine gönderilir. Giriş yapmış kullanıcılarda WordPress kullanıcı kimliği `wp_<id>` biçiminde veya `Pollido.identify()` ile verdiğiniz sözde kimlik gönderilebilir. Otomatik olay takibi açıksa Google Analytics 4 veya Meta Pixel e-ticaret olayları (ve JSON-LD ürün verisi) Pollido olayları olarak iletilir. Bu veriler kampanya hedefleme, sıklık sınırı, atıf ve etkileşim analitiği için kullanılır.
 
 Verilerin üçüncü taraf bir işlemciye aktarılması için site sahibi geçerli rıza, gizlilik bildirimi ve uygun çerez yönetimi sağlamaktan sorumludur. Gizlilik ve çerez uygulamaları için Pollido'nun güncel gizlilik ve çerez politikaları incelenmelidir.
 
@@ -89,9 +95,12 @@ Bilinçli olarak **desteklenmeyenler**: `script`, `iframe`, `object`, `embed`,
 `form` ve `input`, `svg`, `video`, `audio`, `source` ile `srcset` özniteliği.
 Bu etiketler kampanya görselleri için gerekli olmadığından saldırı yüzeyini
 küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için yalnızca
-`https`, `http` ve `data:image/*` kaynakları kabul edilir.
+`https`, `http` ve `data:image/*` kaynakları kabul edilir. Google Fonts stil dosyaları (`https://fonts.googleapis.com`) `<link rel="stylesheet">` etiketiyle kullanılabilir.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+Olay, satış, kullanıcı tanımlama ve SPA sayfa takibi eklendi. Yeni ayarlar için **Pollido > Ayarlar** ekranını kontrol edin.
 
 = 0.2.4 =
 Kampanya içeriğindeki `style` özniteliklerinde ve `<style>` etiketlerinde `http`/`https` görsel `url()` değerleri artık korunuyor; popup görselleri görünür.
@@ -109,6 +118,16 @@ Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + parlak glif), m
 Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
 
 == Changelog ==
+
+= 0.3.0 =
+* `Pollido` JavaScript API'si eklendi: `init`, `identify`, `reset`, `track`, `purchase`, `page`, `close`; script yüklenmeden önce çağrılar kuyruğa alınır.
+* Public REST proxy'ye `/page` ve `/event` uç noktaları eklendi; olay adı ve alanları backend SDK sınırlarına göre doğrulanır.
+* `$purchase` olayı `orderId` ile gönderilir; WooCommerce teşekkür sayfasında sipariş otomatik bildirilir.
+* SPA rota değişimlerinde sayfa görüntüleme ve kampanya değerlendirmesi yapılır; `track_page_views` ayarıyla kapatılabilir.
+* Google Analytics 4 / Meta Pixel olay köprüsü ve JSON-LD Product Viewed yedeği `auto_track` ayarıyla etkinleştirilir.
+* Giriş yapan WordPress kullanıcıları için `wp_<id>` kimliği yanı sıra `Pollido.identify()` ile özel kullanıcı kimliği desteği eklendi.
+* Google Fonts stil bağlantıları popup iframe'inde güvenli biçimde korunur.
+* Yönetim panelinde dokümanlarla uyumlu adım adım kurulum rehberi, test/canlı anahtar uyarısı, olay/satış kullanım örnekleri ve CSP rehberi eklendi.
 
 = 0.2.4 =
 * Popup görselleri düzeltildi: CSS `url()` temizleme artık `http`, `https` ve güvenli `data:image/*` kaynaklarına izin veriyor.

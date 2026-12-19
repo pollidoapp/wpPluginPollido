@@ -8,6 +8,11 @@ Pollido kampanyalarını WordPress sitelerinde göstermek için hazırlanmış h
 - Aynı origin üzerinden çalışan `pollido/v1` REST proxy uçları
 - Sayfa yüklendikten sonra taze HMAC imzalı bağlam üreten `context` akışı
 - `evaluate`, `impression`, `click` ve `close` akışları
+- `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page`, `Pollido.close` JavaScript API'si ve çağrı kuyruğu (`window.Pollido._q`)
+- SPA rota değişimlerinde otomatik sayfa görüntüleme ve kampanya değerlendirmesi
+- WooCommerce teşekkür sayfasında otomatik `$purchase` bildirimi
+- GA4 / Meta Pixel olay köprüsü ve JSON-LD Product Viewed yedeği (isteğe bağlı `auto_track`)
+- `/pollido/v1/page` ve `/pollido/v1/event` REST proxy uç noktaları
 - Atomik veritabanı tablosunda hız sınırı, tekrar oynatma ve idempotency kontrolleri
 - Güvenilir reverse proxy CIDR listesiyle doğru istemci IP çözümlemesi
 - Otomatik kampanya değerlendirme ve gösterim
@@ -38,6 +43,27 @@ Pollido kampanyalarını WordPress sitelerinde göstermek için hazırlanmış h
 ```text
 [pollido_button text="Kampanyayı göster"]
 ```
+
+### Olay, satış ve kullanıcı takibi
+
+```js
+Pollido.track("Add To Cart", {
+  productId: "12345",
+  productName: "AirPods Pro",
+  brand: "Apple",
+  category: "Headphones",
+  price: 8999,
+  quantity: 1
+});
+
+Pollido.purchase({ orderId: "ORDER-2026-000123", itemCount: 1 });
+
+Pollido.identify("USER-123"); // girişten sonra
+Pollido.reset();              // çıkıştan sonra
+Pollido.page();               // SPA rota değişiminde veya track_page_views kapalıyken
+```
+
+Tüm çağrılar `window.Pollido` üzerinden yapılabilir ve script yüklenmeden önce `window.Pollido._q` kuyruğuna alınır. WooCommerce kullanılıyorsa teşekkür sayfasında sipariş otomatik olarak `orderId` ile bildirilir. Giriş yapan WordPress kullanıcıları `wp_<id>` kimliğiyle otomatik tanıtılır.
 
 ### Cookie consent ile kullanım
 
@@ -194,7 +220,7 @@ build/svn/pollido/
     screenshot-2.png
     screenshot-3.png
   trunk/             <- geliştirme sürümü
-  tags/0.2.4/        <- yayınlanan sürüm
+  tags/0.3.0/        <- yayınlanan sürüm
 ```
 
 WordPress.org ikonu ve ekran görüntülerini `trunk/assets` içinden değil, **depo kökündeki `assets/`** klasöründen okur. Bu nedenle ikon ve ekran görüntüleri trunk kopyasında `assets/images` ve `assets/screenshots` altında tutulur, dağıtım ağacına ise yukarıdaki adlarla kopyalanır.
@@ -210,17 +236,17 @@ Sürüm yayını:
 
 ```bash
 POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
-svn import build/svn/pollido/trunk  https://plugins.svn.wordpress.org/pollido/trunk/ -m 'Pollido 0.2.4'
-svn import build/svn/pollido/assets  https://plugins.svn.wordpress.org/pollido/assets/ -m 'Pollido 0.2.4 assets'
+svn import build/svn/pollido/trunk  https://plugins.svn.wordpress.org/pollido/trunk/ -m 'Pollido 0.3.0'
+svn import build/svn/pollido/assets  https://plugins.svn.wordpress.org/pollido/assets/ -m 'Pollido 0.3.0 assets'
 svn cp https://plugins.svn.wordpress.org/pollido/trunk \
-    https://plugins.svn.wordpress.org/pollido/tags/0.2.4 -m 'Tag 0.2.4'
+    https://plugins.svn.wordpress.org/pollido/tags/0.3.0 -m 'Tag 0.3.0'
 ```
 
 ### Plugin header kararları
 
 - **`Icon URI` eklenmedi.** WordPress.org ikonu depo kökündeki `assets/icon-256x256.png` ve `assets/icon.svg` dosyalarından sunar; uzak bir `Icon URI` eklemek kırık bağlantı riski taşır ve gereksizdir.
 - **`Update URI` eklenmedi.** Bu başlık, eklenti kendi güncelleme sunucusunu bildirmek için kullanılır. WordPress.org dizininde barındırılan eklentilerde tanımlanırsa dizin güncellemeleri devre dışı kalır.
-- **`Stable tag: 0.2.4`** `readme.txt` başlığında `pollido.php` içindeki `Version` değeriyle ve SVN `tags/0.2.4` etiketiyle eşleşir.
+- **`Stable tag: 0.3.0`** `readme.txt` başlığında `pollido.php` içindeki `Version` değeriyle ve SVN `tags/0.3.0` etiketiyle eşleşir.
 
 ### Readme dili
 
@@ -231,7 +257,7 @@ Dizin başvurusu İngilizce `readme.txt` bekler. Depodaki `readme.txt` Türkçed
 Kaynak dil Türkçedir. `languages/pollido.pot` şablon dosyası, `pollido-tr_TR` ve `pollido-en_US` katalogları ise derlenmiş `.mo` dosyalarıdır. Yeni metin eklediğinizde:
 
 ```bash
-xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-version=0.2.4 \
+xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-version=0.3.0 \
   --add-comments=translators --keyword=__ --keyword=_e --keyword=esc_html__ \
   --keyword=esc_html_e --keyword=esc_attr__ --keyword=esc_attr_e \
   -o languages/pollido.pot pollido.php includes/*.php uninstall.php

@@ -356,3 +356,211 @@ msgstr ""
 #: includes/class-pollido-security.php:94
 msgid "Pollido istek bağlamının süresi doldu."
 msgstr ""
+
+#: includes/class-pollido-admin.php:356
+msgid "Test ortamı anahtarı (pk_test_) kullanılıyor. Bu anahtarla yalnızca development ortamındaki kampanyalar gösterilir."
+msgstr ""
+
+#: includes/class-pollido-admin.php:358
+msgid "Canlı ortam anahtarı (pk_live_) kullanılıyor. Yayın öncesi testlerinizi pk_test_ anahtarıyla yapmanız önerilir."
+msgstr ""
+
+#: includes/class-pollido-admin.php:366
+msgid "Kurulum adımları"
+msgstr ""
+
+#: includes/class-pollido-admin.php:367
+msgid "Pollido paneli kampanyaları yönetir; bu eklenti siteyi bağlar, popup'ları gösterir ve sayfa görüntüleme, olay, satış ve etkileşim verilerini Pollido'ya iletir."
+msgstr ""
+
+#: includes/class-pollido-admin.php:370
+msgid "Pollido panelinde Web uygulaması oluşturun."
+msgstr ""
+
+#: includes/class-pollido-admin.php:371
+msgid "Settings > Projects altında Web uygulaması ekleyin, ardından API Keys sayfasından test (pk_test_) veya canlı (pk_live_) public anahtarı oluşturun."
+msgstr ""
+
+#: includes/class-pollido-admin.php:372
+msgid "Web hızlı başlangıç"
+msgstr ""
+
+#: includes/class-pollido-admin.php:375
+msgid "Public API anahtarını ve API adresini kaydedin."
+msgstr ""
+
+#: includes/class-pollido-admin.php:377
+msgid "Anahtar kayıtlı."
+msgstr ""
+
+#: includes/class-pollido-admin.php:379
+msgid "Henüz anahtar girilmedi."
+msgstr ""
+
+#: includes/class-pollido-admin.php:381
+msgid "Ayarlara git"
+msgstr ""
+
+#: includes/class-pollido-admin.php:384
+msgid "Bağlantı testini çalıştırın."
+msgstr ""
+
+#: includes/class-pollido-admin.php:386
+msgid "Bağlantı doğrulandı."
+msgstr ""
+
+#: includes/class-pollido-admin.php:388
+msgid "Son test başarısız oldu."
+msgstr ""
+
+#: includes/class-pollido-admin.php:390
+msgid "Bağlantı testi henüz çalıştırılmadı."
+msgstr ""
+
+#: includes/class-pollido-admin.php:392
+msgid "Testi aç"
+msgstr ""
+
+#: includes/class-pollido-admin.php:395
+msgid "Test kampanyasını yayınlayıp sitenizde açın."
+msgstr ""
+
+#: includes/class-pollido-admin.php:396
+msgid "Panelde development ortamında bir Web popup kampanyası oluşturup onaylayın; sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır."
+msgstr ""
+
+#: includes/class-pollido-admin.php:397
+msgid "Test rehberi"
+msgstr ""
+
+#: includes/class-pollido-admin.php:400
+msgid "Olay, satış ve kullanıcı takibini tamamlayın."
+msgstr ""
+
+#: includes/class-pollido-admin.php:401
+msgid "Giriş yapan WordPress kullanıcıları otomatik olarak tanıtılır. Google Analytics 4 / Meta Pixel varsa otomatik takibi açın; WooCommerce siparişleri teşekkür sayfasında otomatik bildirilir. Diğer eylemler için Pollido.track ve Pollido.purchase kullanılabilir."
+msgstr ""
+
+#: includes/class-pollido-admin.php:402
+msgid "Kurulum kontrol listesi"
+msgstr ""
+
+#: includes/class-pollido-admin.php:413
+msgid "Geliştirici dokümanları"
+msgstr ""
+
+#: includes/class-pollido-admin.php:419
+msgid "Olay ve satış gönderme"
+msgstr ""
+
+#: includes/class-pollido-admin.php:420
+msgid "Tema veya eklenti kodunuzdan standart olay adlarıyla olay gönderebilirsiniz. Olay adları büyük/küçük harfe duyarlıdır; kişisel veri göndermeyin."
+msgstr ""
+
+#: includes/class-pollido-admin.php:423
+msgid "Sipariş onay sayfasında sipariş numarasıyla purchase çağrısı yapmak zorunludur. WooCommerce kullanıyorsanız teşekkür sayfasında bu çağrı eklenti tarafından otomatik yapılır."
+msgstr ""
+
+#: includes/class-pollido-admin.php:424
+msgid "Standart olay adları ve alanları:"
+msgstr ""
+
+#: includes/class-pollido-admin.php:433
+msgid "Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp izin verildiğinde şu olayı tetikleyebilirsiniz:"
+msgstr ""
+
+#: includes/class-pollido-admin.php:438
+msgid "Content Security Policy (CSP)"
+msgstr ""
+
+#: includes/class-pollido-admin.php:439
+msgid "Sitenizde CSP varsa popup'ların çalışması için şu izinleri ekleyin: style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: (veya kampanya görsellerinizin adresleri). Eklenti scriptleri sitenizin kendi adresinden yüklenir."
+msgstr ""
+
+#: includes/class-pollido-admin.php:440
+msgid "CSP rehberini aç"
+msgstr ""
+
+#: includes/class-pollido-admin.php:490
+msgid "Sayfa görüntüleme takibi"
+msgstr ""
+
+#: includes/class-pollido-admin.php:494
+msgid "Sayfa görüntülemelerini otomatik gönder (ilk açılış ve SPA rota değişimleri)"
+msgstr ""
+
+#: includes/class-pollido-admin.php:496
+msgid "Sayfa hedefli kampanyalar ve sayfa hedefli dönüşümler için gereklidir. Kapatırsanız Pollido.page() fonksiyonunu kendiniz çağırmalısınız."
+msgstr ""
+
+#: includes/class-pollido-admin.php:500
+msgid "Otomatik olay takibi"
+msgstr ""
+
+#: includes/class-pollido-admin.php:504
+msgid "Google Analytics 4 ve Meta Pixel olaylarını Pollido'ya da gönder"
+msgstr ""
+
+#: includes/class-pollido-admin.php:506
+msgid "view_item, add_to_cart, begin_checkout, purchase gibi GA4 ve Meta Pixel e-ticaret olayları standart Pollido olaylarına dönüştürülür. GA4 veya Meta Pixel yoksa JSON-LD Product verisinden Product Viewed gönderilir."
+msgstr ""
+
+#: includes/class-pollido-admin.php:510
+msgid "WooCommerce satış takibi"
+msgstr ""
+
+#: includes/class-pollido-admin.php:514
+msgid "WooCommerce siparişlerini teşekkür sayfasında otomatik bildir"
+msgstr ""
+
+#: includes/class-pollido-admin.php:516
+msgid "Sipariş numarası orderId olarak gönderilir; aynı sipariş iki kez sayılmaz. WooCommerce yoksa bu ayarın etkisi olmaz."
+msgstr ""
+
+#: includes/class-pollido-admin.php:616
+msgid "Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır. Test sonucu başarılı olmadan canlıya geçmeyin."
+msgstr ""
+
+#: includes/class-pollido-admin.php:625
+msgid "Geliştirici kullanımı"
+msgstr ""
+
+#: includes/class-pollido-admin.php:626
+msgid "Giriş yapan WordPress kullanıcıları wp_<id> sözde kimliğiyle otomatik tanıtılır; çıkış yapınca anonim ziyaretçiye dönülür. Kendi kullanıcı kimliğinizi kullanmak için pollido_wp_user_id filtresini veya JavaScript tarafında Pollido.identify(\"USER-123\") çağrısını kullanabilirsiniz."
+msgstr ""
+
+#: includes/class-pollido-admin.php:646
+msgid "Olay dokümanı"
+msgstr ""
+
+#: includes/class-pollido-admin.php:648
+msgid "Satış takibi dokümanı"
+msgstr ""
+
+#: includes/class-pollido-rest.php:633
+msgid "Pollido sayfa yolu geçersiz."
+msgstr ""
+
+#: includes/class-pollido-rest.php:696
+msgid "Pollido olay adı geçersiz."
+msgstr ""
+
+#: includes/class-pollido-rest.php:800
+msgid "Pollido olay alanları bir nesne olmalıdır."
+msgstr ""
+
+#: includes/class-pollido-rest.php:808
+msgid "Pollido olayı en fazla 30 alan içerebilir."
+msgstr ""
+
+#: includes/class-pollido-rest.php:818
+msgid "Pollido olay alan adı geçersiz."
+msgstr ""
+
+#: includes/class-pollido-rest.php:837
+msgid "Pollido olay alan değeri geçersiz."
+msgstr ""
+
+#: includes/class-pollido-rest.php:857
+msgid "Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir."
+msgstr ""

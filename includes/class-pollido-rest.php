@@ -135,6 +135,74 @@ class Pollido_REST {
 						'sanitize_callback' => 'sanitize_text_field',
 						'validate_callback' => array( $this, 'validate_title_argument' ),
 					),
+					'userId'    => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			Pollido_Plugin::REST_NAMESPACE,
+			'/page',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'page' ),
+				'permission_callback' => array( $this, 'check_request' ),
+				'args'                => array(
+					'path'   => array(
+						'type'              => 'string',
+						'required'          => true,
+						'sanitize_callback' => array( $this, 'sanitize_path_argument' ),
+						'validate_callback' => array( $this, 'validate_path_argument' ),
+					),
+					'title'  => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_text_field',
+						'validate_callback' => array( $this, 'validate_title_argument' ),
+					),
+					'query'  => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => array( $this, 'sanitize_query_argument' ),
+					),
+					'userId' => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			Pollido_Plugin::REST_NAMESPACE,
+			'/event',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'event' ),
+				'permission_callback' => array( $this, 'check_request' ),
+				'args'                => array(
+					'name'       => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'properties' => array(
+						'required' => false,
+					),
+					'eventId'    => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => array( $this, 'sanitize_token_argument' ),
+					),
+					'userId'     => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
 				),
 			)
 		);
@@ -232,6 +300,22 @@ class Pollido_REST {
 	 */
 	public function validate_event_argument( $value ) {
 		return is_string( $value ) && in_array( $value, array( 'click', 'close' ), true );
+	}
+
+	/**
+	 * Sanitizes an optional page query string argument.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	public function sanitize_query_argument( $value ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		$value = preg_replace( '/[\x00-\x1F\x7F]/u', '', ltrim( $value, '?' ) );
+
+		return is_string( $value ) ? substr( $value, 0, 2048 ) : '';
 	}
 
 	/**
@@ -502,11 +586,14 @@ class Pollido_REST {
 			return $rate_error;
 		}
 
+		$user_id = $this->plugin->sanitize_user_id( $this->request_text( $request, 'userId' ) );
+
 		$context_data = $this->plugin->create_page_context(
 			$path,
 			$title,
 			$anonymous_id,
-			$query
+			$query,
+			$user_id
 		);
 
 		$response = new WP_REST_Response(
@@ -522,6 +609,257 @@ class Pollido_REST {
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
 
 		return $response;
+	}
+
+	/**
+	 * Creates a signed context for a client-side (SPA) page navigation.
+	 *
+	 * @param WP_REST_Request $request REST request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function page( $request ) {
+		if ( ! $this->plugin->is_configured() ) {
+			return new WP_Error(
+				'pollido_not_configured',
+				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				array( 'status' => 503 )
+			);
+		}
+
+		$path = $this->request_text( $request, 'path' );
+		if ( ! $this->validate_path_argument( $path ) ) {
+			return new WP_Error(
+				'pollido_invalid_path',
+				__( 'Pollido sayfa yolu geçersiz.', 'pollido' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$anonymous_id = $this->get_anonymous_id();
+
+		$rate_error = $this->check_rate_limit( 'page_ip', $this->get_request_ip(), 300, MINUTE_IN_SECONDS );
+		if ( is_wp_error( $rate_error ) ) {
+			return $rate_error;
+		}
+
+		$rate_error = $this->check_rate_limit( 'page_visitor', $anonymous_id, 60, MINUTE_IN_SECONDS );
+		if ( is_wp_error( $rate_error ) ) {
+			return $rate_error;
+		}
+
+		$title   = $this->request_text( $request, 'title' );
+		$query   = $this->sanitize_query_argument( $request->get_param( 'query' ) );
+		$user_id = $this->plugin->sanitize_user_id( $this->request_text( $request, 'userId' ) );
+
+		$context_data = $this->plugin->create_page_context(
+			$path,
+			$title,
+			$anonymous_id,
+			$query,
+			$user_id
+		);
+
+		$response = new WP_REST_Response(
+			array(
+				'success'  => true,
+				'context'  => $context_data['token'],
+				'eligible' => $context_data['eligible'],
+			),
+			200
+		);
+
+		$response->header( 'Set-Cookie', $this->anonymous_cookie_header( $anonymous_id ) );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+
+		return $response;
+	}
+
+	/**
+	 * Forwards a custom event or purchase to the Pollido backend.
+	 *
+	 * @param WP_REST_Request $request REST request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function event( $request ) {
+		if ( ! $this->plugin->is_configured() ) {
+			return new WP_Error(
+				'pollido_not_configured',
+				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				array( 'status' => 503 )
+			);
+		}
+
+		$name = $this->sanitize_event_name( $request->get_param( 'name' ) );
+		if ( '' === $name ) {
+			return new WP_Error(
+				'pollido_invalid_event_name',
+				__( 'Pollido olay adı geçersiz.', 'pollido' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$properties = $this->sanitize_event_properties( $request->get_param( 'properties' ) );
+		if ( is_wp_error( $properties ) ) {
+			return $properties;
+		}
+
+		$anonymous_id = $this->get_anonymous_id();
+
+		$rate_error = $this->check_rate_limit( 'event_ip', $this->get_request_ip(), 600, MINUTE_IN_SECONDS );
+		if ( is_wp_error( $rate_error ) ) {
+			return $rate_error;
+		}
+
+		$rate_error = $this->check_rate_limit( 'event_visitor', $anonymous_id, 120, MINUTE_IN_SECONDS );
+		if ( is_wp_error( $rate_error ) ) {
+			return $rate_error;
+		}
+
+		$user_id = $this->plugin->sanitize_user_id( $this->request_text( $request, 'userId' ) );
+		if ( '' === $user_id && is_user_logged_in() ) {
+			$user_id = $this->plugin->get_pollido_user_id();
+		}
+
+		$payload = array(
+			'anonymousId' => $anonymous_id,
+			'platform'    => 'web',
+			'sdkVersion'  => POLLIDO_WP_VERSION,
+			'event'       => array(
+				'name'       => $name,
+				'properties' => $properties,
+			),
+		);
+
+		if ( '' !== $user_id ) {
+			$payload['userId'] = $user_id;
+		}
+
+		$event_id = $this->request_text( $request, 'eventId' );
+		$key      = preg_match( '/^[a-zA-Z0-9._:-]{1,128}$/', $event_id ) ? 'pollido-event-' . $event_id : '';
+
+		$result = $this->request_backend(
+			'/sdk/v1/campaigns/evaluate',
+			'POST',
+			$payload,
+			$key
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		if ( $result['status'] < 200 || $result['status'] >= 300 ) {
+			return $this->upstream_error( $result );
+		}
+
+		$response = new WP_REST_Response( array( 'success' => true ), 200 );
+		$response->header( 'Set-Cookie', $this->anonymous_cookie_header( $anonymous_id ) );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+
+		return $response;
+	}
+
+	/**
+	 * Validates and normalizes an event name.
+	 *
+	 * @param mixed $value Raw event name.
+	 * @return string
+	 */
+	private function sanitize_event_name( $value ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		$value = trim( $value );
+		if (
+			'' === $value ||
+			strlen( $value ) > 64 ||
+			preg_match( '/[\x00-\x1F\x7F]/', $value ) ||
+			( 0 === strpos( $value, '$' ) && '$purchase' !== $value )
+		) {
+			return '';
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Validates event properties against the Pollido SDK data limits.
+	 *
+	 * @param mixed $value Raw properties.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function sanitize_event_properties( $value ) {
+		if ( null === $value || '' === $value || array() === $value ) {
+			return array();
+		}
+
+		if ( ! is_array( $value ) || $this->is_list_array( $value ) ) {
+			return new WP_Error(
+				'pollido_invalid_event_properties',
+				__( 'Pollido olay alanları bir nesne olmalıdır.', 'pollido' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( count( $value ) > 30 ) {
+			return new WP_Error(
+				'pollido_invalid_event_properties',
+				__( 'Pollido olayı en fazla 30 alan içerebilir.', 'pollido' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$clean = array();
+		foreach ( $value as $key => $item ) {
+			if ( ! is_string( $key ) || ! preg_match( '/^[A-Za-z0-9_-]{1,40}$/', $key ) ) {
+				return new WP_Error(
+					'pollido_invalid_event_properties',
+					__( 'Pollido olay alan adı geçersiz.', 'pollido' ),
+					array( 'status' => 400 )
+				);
+			}
+
+			if ( null === $item || is_bool( $item ) ) {
+				$clean[ $key ] = $item;
+				continue;
+			}
+
+			if ( is_int( $item ) ) {
+				$clean[ $key ] = $item;
+				continue;
+			}
+
+			if ( is_float( $item ) ) {
+				if ( ! is_finite( $item ) ) {
+					return new WP_Error(
+						'pollido_invalid_event_properties',
+						__( 'Pollido olay alan değeri geçersiz.', 'pollido' ),
+						array( 'status' => 400 )
+					);
+				}
+				$clean[ $key ] = $item;
+				continue;
+			}
+
+			if ( is_string( $item ) ) {
+				$item = preg_replace( '/[\x00-\x1F\x7F]/u', '', $item );
+				if ( ! is_string( $item ) ) {
+					$item = '';
+				}
+				$max_length    = in_array( $key, array( 'url', 'path', 'referrer' ), true ) ? 2048 : 500;
+				$clean[ $key ] = substr( $item, 0, $max_length );
+				continue;
+			}
+
+			return new WP_Error(
+				'pollido_invalid_event_properties',
+				__( 'Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir.', 'pollido' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return $clean;
 	}
 
 	/**
@@ -659,7 +997,10 @@ class Pollido_REST {
 			),
 		);
 
-		$user_id = $this->get_pollido_user_id();
+		$user_id = isset( $context['userId'] ) ? $this->plugin->sanitize_user_id( $context['userId'] ) : '';
+		if ( '' === $user_id && is_user_logged_in() ) {
+			$user_id = $this->plugin->get_pollido_user_id();
+		}
 		if ( '' !== $user_id ) {
 			$payload['userId'] = $user_id;
 		}
@@ -833,8 +1174,12 @@ class Pollido_REST {
 			$payload['experienceId'] = $capability['experienceId'];
 		}
 
-		if ( ! empty( $capability['loginState'] ) && is_user_logged_in() ) {
-			$payload['userId'] = $this->get_pollido_user_id();
+		$user_id = isset( $capability['userId'] ) ? $this->plugin->sanitize_user_id( $capability['userId'] ) : '';
+		if ( '' === $user_id && ! empty( $capability['loginState'] ) && is_user_logged_in() ) {
+			$user_id = $this->plugin->get_pollido_user_id();
+		}
+		if ( '' !== $user_id ) {
+			$payload['userId'] = $user_id;
 		}
 
 		$result = $this->request_backend(
@@ -918,8 +1263,12 @@ class Pollido_REST {
 			$payload['experienceId'] = $capability['experienceId'];
 		}
 
-		if ( ! empty( $capability['loginState'] ) && is_user_logged_in() ) {
-			$payload['userId'] = $this->get_pollido_user_id();
+		$user_id = isset( $capability['userId'] ) ? $this->plugin->sanitize_user_id( $capability['userId'] ) : '';
+		if ( '' === $user_id && ! empty( $capability['loginState'] ) && is_user_logged_in() ) {
+			$user_id = $this->plugin->get_pollido_user_id();
+		}
+		if ( '' !== $user_id ) {
+			$payload['userId'] = $user_id;
 		}
 
 		$result = $this->request_backend(
@@ -992,9 +1341,13 @@ class Pollido_REST {
 		$anonymous_id  = isset( $context['anonymousId'] ) ? sanitize_text_field( (string) $context['anonymousId'] ) : '';
 		$path          = isset( $context['path'] ) ? (string) $context['path'] : '';
 
+		$context_user_id = isset( $context['userId'] ) ? (string) $context['userId'] : '';
+
 		if (
 			! preg_match( '/^[a-zA-Z0-9._:-]{8,128}$/', $context_nonce ) ||
 			! preg_match( '/^[a-zA-Z0-9._:-]{8,128}$/', $anonymous_id ) ||
+			strlen( $context_user_id ) > 128 ||
+			preg_match( '/[\x00-\x1F\x7F]/', $context_user_id ) ||
 			'' === $path ||
 			'/' !== substr( $path, 0, 1 ) ||
 			strlen( $path ) > 2048 ||
@@ -1049,6 +1402,7 @@ class Pollido_REST {
 				'campaignId'   => $campaign['id'],
 				'experienceId' => $campaign['experienceId'],
 				'anonymousId'  => $anonymous_id,
+				'userId'       => isset( $context['userId'] ) ? $this->plugin->sanitize_user_id( $context['userId'] ) : '',
 				'loginState'   => is_user_logged_in() ? 1 : 0,
 				'contextNonce' => $context_nonce,
 				'nonce'        => $event_seed,
@@ -1098,6 +1452,7 @@ class Pollido_REST {
 			? substr( sanitize_text_field( (string) $capability['experienceId'] ), 0, 128 )
 			: '';
 		$capability['loginState']   = ! empty( $capability['loginState'] ) ? 1 : 0;
+		$capability['userId']       = isset( $capability['userId'] ) ? $this->plugin->sanitize_user_id( $capability['userId'] ) : '';
 		$capability['event']        = in_array( $event, array( 'impression', 'click', 'close' ), true ) ? $event : '';
 
 		if ( ( is_user_logged_in() ? 1 : 0 ) !== $capability['loginState'] ) {
@@ -1431,17 +1786,6 @@ class Pollido_REST {
 		}
 
 		return implode( '; ', $parts );
-	}
-
-	/**
-	 * Returns a stable pseudonymous identifier for authenticated users.
-	 *
-	 * @return string
-	 */
-	private function get_pollido_user_id() {
-		$user_id = get_current_user_id();
-
-		return $user_id > 0 ? 'wp_' . $user_id : '';
 	}
 
 	/**

@@ -71,6 +71,7 @@ class Pollido_Plugin {
 			'plugin_action_links_' . plugin_basename( POLLIDO_WP_FILE ),
 			array( $this, 'add_plugin_action_links' )
 		);
+		add_action( 'woocommerce_thankyou', array( $this, 'render_woocommerce_purchase' ), 10, 1 );
 
 		if ( is_admin() ) {
 			$this->admin = new Pollido_Admin( $this );
@@ -167,6 +168,9 @@ class Pollido_Plugin {
 			'excluded_paths'      => '',
 			'trusted_proxy_cidrs' => '',
 			'open_in_new_tab'     => 1,
+			'auto_track'          => 0,
+			'track_page_views'    => 1,
+			'woocommerce_tracking' => 1,
 			'debug'               => 0,
 		);
 	}
@@ -279,14 +283,20 @@ class Pollido_Plugin {
 	 * @param string $title        Page title.
 	 * @param string $anonymous_id Stable anonymous visitor ID.
 	 * @param string $query        Optional page query string.
+	 * @param string $user_id      Optional externally identified user ID.
 	 * @return array<string, mixed>
 	 */
-	public function create_page_context( $path, $title, $anonymous_id, $query = '' ) {
+	public function create_page_context( $path, $title, $anonymous_id, $query = '', $user_id = '' ) {
 		$settings  = $this->get_settings();
 		$audience  = isset( $settings['audience'] ) ? $settings['audience'] : 'all';
 		$logged_in = is_user_logged_in();
 		$path      = $this->normalize_context_path( $path );
 		$eligible  = $this->is_context_eligible( $path );
+		$user_id   = $this->sanitize_user_id( $user_id );
+
+		if ( '' === $user_id && $logged_in ) {
+			$user_id = $this->get_pollido_user_id();
+		}
 
 		$payload = array(
 			'v'           => 1,
@@ -298,6 +308,7 @@ class Pollido_Plugin {
 			'loginState'  => $logged_in ? 1 : 0,
 			'eligible'    => $eligible,
 			'anonymousId' => (string) $anonymous_id,
+			'userId'      => $user_id,
 			'siteId'      => get_current_blog_id(),
 			'networkId'   => $this->get_network_id(),
 			'exp'         => time() + 15 * MINUTE_IN_SECONDS,
@@ -382,6 +393,47 @@ class Pollido_Plugin {
 		}
 
 		return esc_url_raw( $url );
+	}
+
+	/**
+	 * Sanitizes an analytics user identifier.
+	 *
+	 * Personal data such as e-mail addresses must never be sent here.
+	 *
+	 * @param mixed $value Raw user identifier.
+	 * @return string
+	 */
+	public function sanitize_user_id( $value ) {
+		if ( ! is_string( $value ) && ! is_int( $value ) && ! is_float( $value ) ) {
+			return '';
+		}
+
+		$value = preg_replace( '/[\x00-\x1F\x7F]/u', '', (string) $value );
+
+		return is_string( $value ) ? substr( trim( $value ), 0, 128 ) : '';
+	}
+
+	/**
+	 * Returns the Pollido user identifier for the current WordPress user.
+	 *
+	 * Uses a non-personal pseudonym (wp_<id>) by default. Sites that have their
+	 * own customer identifiers can override it with the pollido_wp_user_id filter.
+	 *
+	 * @return string
+	 */
+	public function get_pollido_user_id() {
+		$user_id   = get_current_user_id();
+		$pollido_id = $user_id > 0 ? 'wp_' . $user_id : '';
+
+		/**
+		 * Filters the Pollido user identifier sent for a WordPress user.
+		 *
+		 * @param string $pollido_id Pseudonymous identifier.
+		 * @param int    $user_id    WordPress user ID.
+		 */
+		$pollido_id = apply_filters( 'pollido_wp_user_id', $pollido_id, $user_id );
+
+		return $this->sanitize_user_id( $pollido_id );
 	}
 
 	/**
@@ -600,9 +652,87 @@ class Pollido_Plugin {
 				'delayMs'        => isset( $settings['delay_ms'] ) ? absint( $settings['delay_ms'] ) : 1200,
 				'snoozeHours'    => isset( $settings['snooze_hours'] ) ? absint( $settings['snooze_hours'] ) : 24,
 				'autoEvaluate'   => $this->can_auto_display(),
+				'trackPageViews' => ! empty( $settings['track_page_views'] ),
+				'autoTrack'      => ! empty( $settings['auto_track'] ),
 				'openInNewTab'   => ! empty( $settings['open_in_new_tab'] ),
 				'debug'          => ! empty( $settings['debug'] ),
 			)
+		);
+
+		wp_add_inline_script(
+			'pollido-wordpress',
+			'window.Pollido=window.Pollido||{_q:[]};window.Pollido._q=window.Pollido._q||[];'
+			. '["init","identify","reset","track","page","purchase","close"].forEach(function(m){'
+			. 'if(typeof window.Pollido[m]!=="function"){window.Pollido[m]=function(){window.Pollido._q.push([m,Array.prototype.slice.call(arguments)]);};}'
+			. '});',
+			'before'
+		);
+	}
+
+	/**
+	 * Reports a completed WooCommerce order to Pollido on the thank-you page.
+	 *
+	 * @param int $order_id WooCommerce order ID.
+	 * @return void
+	 */
+	public function render_woocommerce_purchase( $order_id ) {
+		if ( ! $this->is_configured() || ! function_exists( 'wc_get_order' ) ) {
+			return;
+		}
+
+		$settings = $this->get_settings();
+		if ( empty( $settings['woocommerce_tracking'] ) ) {
+			return;
+		}
+
+		$order = wc_get_order( $order_id );
+		if ( ! $order || ! is_object( $order ) ) {
+			return;
+		}
+
+		$order_number = method_exists( $order, 'get_order_number' ) ? $order->get_order_number() : $order_id;
+		$properties   = array(
+			'orderId' => sanitize_text_field( (string) $order_number ),
+		);
+
+		if ( method_exists( $order, 'get_item_count' ) ) {
+			$properties['itemCount'] = (int) $order->get_item_count();
+		}
+
+		if ( method_exists( $order, 'get_items' ) ) {
+			foreach ( $order->get_items() as $item ) {
+				if ( ! is_object( $item ) || ! method_exists( $item, 'get_product' ) ) {
+					continue;
+				}
+
+				$product = $item->get_product();
+				if ( ! $product || ! is_object( $product ) ) {
+					continue;
+				}
+
+				$product_id = method_exists( $product, 'get_id' ) ? (int) $product->get_id() : 0;
+				if ( $product_id > 0 ) {
+					$terms = get_the_terms( $product_id, 'product_cat' );
+					if ( is_array( $terms ) && ! empty( $terms ) && isset( $terms[0]->name ) ) {
+						$properties['category'] = sanitize_text_field( (string) $terms[0]->name );
+					}
+				}
+
+				if ( method_exists( $product, 'get_attribute' ) ) {
+					$brand = $product->get_attribute( 'brand' );
+					if ( is_string( $brand ) && '' !== trim( $brand ) ) {
+						$properties['brand'] = sanitize_text_field( $brand );
+					}
+				}
+
+				break;
+			}
+		}
+
+		wp_add_inline_script(
+			'pollido-wordpress',
+			'window.Pollido&&typeof window.Pollido.purchase==="function"&&window.Pollido.purchase(' . wp_json_encode( $properties ) . ');',
+			'after'
 		);
 	}
 
