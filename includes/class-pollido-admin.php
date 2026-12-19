@@ -36,6 +36,13 @@ class Pollido_Admin {
 	private $screen_hooks = array();
 
 	/**
+	 * Admin page to return to after a connection test.
+	 *
+	 * @var string
+	 */
+	private $test_return = 'settings';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Pollido_Plugin $plugin Main plugin controller.
@@ -118,6 +125,14 @@ class Pollido_Admin {
 			POLLIDO_WP_URL . 'assets/css/pollido-admin.css',
 			array(),
 			POLLIDO_WP_VERSION
+		);
+
+		wp_enqueue_script(
+			'pollido-admin',
+			POLLIDO_WP_URL . 'assets/js/pollido-admin.js',
+			array(),
+			POLLIDO_WP_VERSION,
+			true
 		);
 	}
 
@@ -303,6 +318,465 @@ class Pollido_Admin {
 	}
 
 	/**
+	 * Builds the onboarding state shown on the overview screen.
+	 *
+	 * @param array<string, mixed> $settings  Plugin settings.
+	 * @param mixed                $last_test Last connection test result.
+	 * @return array<string, mixed>
+	 */
+	private function get_overview_state( $settings, $last_test ) {
+		$api_key      = isset( $settings['api_key'] ) ? trim( (string) $settings['api_key'] ) : '';
+		$test_status  = is_array( $last_test ) && isset( $last_test['status'] ) ? sanitize_key( (string) $last_test['status'] ) : '';
+		$test_message = is_array( $last_test ) && isset( $last_test['message'] ) ? sanitize_text_field( (string) $last_test['message'] ) : '';
+		$test_time    = is_array( $last_test ) && isset( $last_test['timestamp'] ) ? (int) $last_test['timestamp'] : 0;
+
+		$configured      = '' !== $api_key;
+		$connected       = $configured && 'success' === $test_status;
+		$page_views      = ! empty( $settings['track_page_views'] );
+		$monitoring_ready = $connected && $page_views;
+
+		$checks    = array( $configured, $connected, $monitoring_ready );
+		$completed = 0;
+		foreach ( $checks as $check ) {
+			if ( $check ) {
+				++$completed;
+			}
+		}
+
+		return array(
+			'enabled'              => ! empty( $settings['enabled'] ),
+			'configured'           => $configured,
+			'connected'            => $connected,
+			'test_status'          => $test_status,
+			'test_message'         => $test_message,
+			'test_time'            => $test_time,
+			'api_prefix'           => $configured ? substr( $api_key, 0, 8 ) : '',
+			'is_test_key'          => 0 === strpos( $api_key, 'pk_test_' ),
+			'is_live_key'          => 0 === strpos( $api_key, 'pk_live_' ),
+			'page_views'           => $page_views,
+			'monitoring_ready'     => $monitoring_ready,
+			'auto_track'           => ! empty( $settings['auto_track'] ),
+			'woocommerce_active'   => class_exists( 'WooCommerce' ),
+			'woocommerce_tracking' => class_exists( 'WooCommerce' ) && ! empty( $settings['woocommerce_tracking'] ),
+			'dashboard_url'        => isset( $settings['dashboard_url'] ) ? (string) $settings['dashboard_url'] : '',
+			'completed'            => $completed,
+			'total'                => count( $checks ),
+			'progress'             => (int) round( $completed / max( 1, count( $checks ) ) * 100 ),
+		);
+	}
+
+	/**
+	 * Renders the environment badge for the configured key.
+	 *
+	 * @param array<string, mixed> $state Overview state.
+	 * @return void
+	 */
+	private function render_overview_environment_badge( $state ) {
+		if ( $state['is_test_key'] ) {
+			echo '<span class="pollido-badge pollido-badge--warning">' . esc_html__( 'Test ortamı', 'pollido' ) . '</span>';
+			return;
+		}
+
+		if ( $state['is_live_key'] ) {
+			echo '<span class="pollido-badge pollido-badge--success">' . esc_html__( 'Canlı ortam', 'pollido' ) . '</span>';
+		}
+	}
+
+	/**
+	 * Renders a connection-test form.
+	 *
+	 * @param string $label  Button label.
+	 * @param string $class  Button CSS classes.
+	 * @param string $return Admin page to return to after the test.
+	 * @return void
+	 */
+	private function render_test_form( $label, $class = 'button', $return = 'overview' ) {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="pollido-inline-form">
+			<input type="hidden" name="action" value="pollido_test_connection" />
+			<input type="hidden" name="pollido_return" value="<?php echo esc_attr( $return ); ?>" />
+			<?php wp_nonce_field( 'pollido_test_connection' ); ?>
+			<button type="submit" class="<?php echo esc_attr( $class ); ?>"><?php echo esc_html( $label ); ?></button>
+		</form>
+		<?php
+	}
+
+	/**
+	 * Renders the overview status hero.
+	 *
+	 * @param array<string, mixed> $state Overview state.
+	 * @return void
+	 */
+	private function render_overview_hero( $state ) {
+		$tone        = 'info';
+		$title       = __( 'Pollido kurulumu', 'pollido' );
+		$description = __( 'Kurulum durumunuzu buradan takip edebilirsiniz.', 'pollido' );
+
+		if ( ! $state['enabled'] ) {
+			$tone        = 'warning';
+			$title       = __( 'Pollido entegrasyonu kapalı', 'pollido' );
+			$description = __( 'Eklenti etkin görünüyor ancak entegrasyon ayarlardan devre dışı bırakılmış. Popup\'ları göstermeye başlamak için entegrasyonu etkinleştirin.', 'pollido' );
+		} elseif ( ! $state['configured'] ) {
+			$tone        = 'warning';
+			$title       = __( 'İlk adım: API anahtarı', 'pollido' );
+			$description = __( 'Pollido panelinde bir Web uygulaması oluşturup public API anahtarını (pk_test_ veya pk_live_) ayarlara ekleyin.', 'pollido' );
+		} elseif ( 'error' === $state['test_status'] ) {
+			$tone        = 'error';
+			$title       = __( 'Bağlantı doğrulanamadı', 'pollido' );
+			$description = '' !== $state['test_message'] ? $state['test_message'] : __( 'Son bağlantı testi başarısız oldu. Anahtarı ve API adresini kontrol edip yeniden deneyin.', 'pollido' );
+		} elseif ( ! $state['connected'] ) {
+			$tone        = 'warning';
+			$title       = __( 'Bağlantıyı doğrulayın', 'pollido' );
+			$description = __( 'API anahtarı kayıtlı. Kuruluma devam etmek için bağlantı testini çalıştırın.', 'pollido' );
+		} elseif ( $state['is_test_key'] ) {
+			$tone        = 'success';
+			$title       = __( 'Test ortamına bağlısınız', 'pollido' );
+			$description = __( 'Bağlantı doğrulandı. Şimdi panelde development ortamında bir test kampanyası yayınlayıp sitenizde doğrulayın. Test bittikten sonra canlı anahtara geçin.', 'pollido' );
+		} elseif ( $state['is_live_key'] ) {
+			$tone        = 'success';
+			$title       = __( 'Canlıya hazırsınız', 'pollido' );
+			$description = __( 'Canlı API anahtarı doğrulandı. Pollido panelinden kampanya yayınlayabilir, sonuçları bu bağlantı üzerinden takip edebilirsiniz.', 'pollido' );
+		} else {
+			$tone        = 'success';
+			$title       = __( 'Bağlantı hazır', 'pollido' );
+			$description = __( 'API bağlantısı doğrulandı. Panelden kampanya yayınlayarak devam edebilirsiniz.', 'pollido' );
+		}
+		?>
+		<div class="pollido-overview-hero pollido-overview-hero--<?php echo esc_attr( $tone ); ?>">
+			<div class="pollido-overview-hero__copy">
+				<span class="pollido-eyebrow"><?php esc_html_e( 'Kurulum durumu', 'pollido' ); ?></span>
+				<?php if ( $state['configured'] ) : ?>
+					<?php echo ' '; ?>
+					<?php $this->render_overview_environment_badge( $state ); ?>
+				<?php endif; ?>
+				<h2><?php echo esc_html( $title ); ?></h2>
+				<p><?php echo esc_html( $description ); ?></p>
+				<div class="pollido-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $state['progress'] ); ?>">
+					<span style="width: <?php echo esc_attr( (string) $state['progress'] ); ?>%;"></span>
+				</div>
+				<p class="pollido-progress-label">
+					<?php
+					printf(
+						/* translators: 1: Completed setup steps, 2: Total setup steps. */
+						esc_html__( '%1$d / %2$d adım tamam', 'pollido' ),
+						(int) $state['completed'],
+						(int) $state['total']
+					);
+					?>
+				</p>
+			</div>
+			<div class="pollido-overview-hero__actions">
+				<?php if ( ! $state['enabled'] || ! $state['configured'] ) : ?>
+					<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>">
+						<?php echo esc_html( ! $state['enabled'] ? __( 'Entegrasyonu etkinleştir', 'pollido' ) : __( 'API anahtarı ekle', 'pollido' ) ); ?>
+					</a>
+				<?php elseif ( ! $state['connected'] ) : ?>
+					<?php $this->render_test_form( __( 'Bağlantıyı test et', 'pollido' ), 'button button-primary', 'overview' ); ?>
+				<?php else : ?>
+					<a class="button button-primary" href="<?php echo esc_url( $state['dashboard_url'] ); ?>" target="_blank" rel="noopener noreferrer">
+						<?php esc_html_e( 'Pollido panelini aç', 'pollido' ); ?>
+					</a>
+				<?php endif; ?>
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarlar', 'pollido' ); ?></a>
+				<a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Sitemi aç', 'pollido' ); ?></a>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the setup checklist.
+	 *
+	 * @param array<string, mixed> $state Overview state.
+	 * @return void
+	 */
+	private function render_overview_checklist( $state ) {
+		$connection_class = 'is-current';
+		$connection_text  = __( 'Henüz test edilmedi.', 'pollido' );
+
+		if ( 'success' === $state['test_status'] ) {
+			$connection_class = 'is-done';
+			$connection_text  = __( 'Bağlantı doğrulandı.', 'pollido' );
+			if ( $state['test_time'] > 0 ) {
+				$connection_text = sprintf(
+					/* translators: %s: Date and time of the latest connection test. */
+					__( 'Bağlantı doğrulandı: %s', 'pollido' ),
+					wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $state['test_time'] )
+				);
+			}
+		} elseif ( 'error' === $state['test_status'] ) {
+			$connection_class = 'is-error';
+			$connection_text  = '' !== $state['test_message'] ? $state['test_message'] : __( 'Son test başarısız oldu.', 'pollido' );
+		}
+		?>
+		<div class="card pollido-overview-card">
+			<h2><?php esc_html_e( 'Kurulum kontrol listesi', 'pollido' ); ?></h2>
+			<p><?php esc_html_e( 'Yeşil işaretli adımlar tamamlandı. Mavi adım şu anda üzerinde çalışmanız gereken adımdır.', 'pollido' ); ?></p>
+			<ol class="pollido-checklist">
+				<li class="<?php echo $state['configured'] ? 'is-done' : 'is-current'; ?>">
+					<span class="pollido-checklist__marker" aria-hidden="true"><?php echo $state['configured'] ? '&#10003;' : '1'; ?></span>
+					<div class="pollido-checklist__body">
+						<h3><?php esc_html_e( 'API anahtarı', 'pollido' ); ?></h3>
+						<span class="pollido-checklist__status">
+							<?php if ( $state['configured'] ) : ?>
+								<?php
+								printf(
+									/* translators: %s: First characters of the stored API key. */
+									esc_html__( '%s… anahtarı kayıtlı.', 'pollido' ),
+									esc_html( $state['api_prefix'] )
+								);
+								?>
+							<?php else : ?>
+								<?php esc_html_e( 'Anahtar bekleniyor.', 'pollido' ); ?>
+							<?php endif; ?>
+						</span>
+						<p><?php esc_html_e( 'Pollido panelindeki API Keys sayfasından public anahtarınızı oluşturun ve ayarlara kaydedin.', 'pollido' ); ?></p>
+					</div>
+					<div class="pollido-checklist__action">
+						<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarlara git', 'pollido' ); ?></a>
+					</div>
+				</li>
+				<li class="<?php echo esc_attr( $connection_class ); ?>">
+					<span class="pollido-checklist__marker" aria-hidden="true"><?php echo 'is-done' === $connection_class ? '&#10003;' : '2'; ?></span>
+					<div class="pollido-checklist__body">
+						<h3><?php esc_html_e( 'Bağlantı testi', 'pollido' ); ?></h3>
+						<span class="pollido-checklist__status"><?php echo esc_html( $connection_text ); ?></span>
+						<p><?php esc_html_e( 'Anahtarın Pollido servisi tarafından kabul edildiğini doğrular. Test başarılı olmadan canlıya geçmeyin.', 'pollido' ); ?></p>
+					</div>
+					<div class="pollido-checklist__action">
+						<?php if ( $state['configured'] ) : ?>
+							<?php $this->render_test_form( __( 'Testi çalıştır', 'pollido' ), 'button button-small', 'overview' ); ?>
+						<?php else : ?>
+							<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Önce anahtar ekle', 'pollido' ); ?></a>
+						<?php endif; ?>
+					</div>
+				</li>
+				<li class="<?php echo $state['monitoring_ready'] ? 'is-done' : 'is-current'; ?>">
+					<span class="pollido-checklist__marker" aria-hidden="true"><?php echo $state['monitoring_ready'] ? '&#10003;' : '3'; ?></span>
+					<div class="pollido-checklist__body">
+						<h3><?php esc_html_e( 'İzleme hazırlığı', 'pollido' ); ?></h3>
+						<span class="pollido-checklist__status">
+							<?php
+							if ( $state['monitoring_ready'] ) {
+								esc_html_e( 'Sayfa görüntüleme takibi hazır.', 'pollido' );
+							} elseif ( $state['page_views'] ) {
+								esc_html_e( 'Bağlantı tamamlanınca hazır olacak.', 'pollido' );
+							} else {
+								esc_html_e( 'Sayfa görüntüleme takibi kapalı.', 'pollido' );
+							}
+							?>
+						</span>
+						<div class="pollido-status-chips">
+							<span class="pollido-badge <?php echo $state['page_views'] ? 'pollido-badge--success' : 'pollido-badge--warning'; ?>"><?php esc_html_e( 'Sayfa takibi', 'pollido' ); ?></span>
+							<span class="pollido-badge <?php echo $state['woocommerce_tracking'] ? 'pollido-badge--success' : 'pollido-badge--info'; ?>"><?php esc_html_e( 'WooCommerce', 'pollido' ); ?></span>
+							<span class="pollido-badge <?php echo $state['auto_track'] ? 'pollido-badge--success' : 'pollido-badge--info'; ?>"><?php esc_html_e( 'GA4 / Meta', 'pollido' ); ?></span>
+						</div>
+						<p><?php esc_html_e( 'Sayfa hedefli kampanyalar için sayfa takibi gereklidir. Satış ve reklam olayları isteğe bağlı olarak açılabilir.', 'pollido' ); ?></p>
+					</div>
+					<div class="pollido-checklist__action">
+						<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'İzlemeyi ayarla', 'pollido' ); ?></a>
+					</div>
+				</li>
+			</ol>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the dynamic next-step guidance.
+	 *
+	 * @param array<string, mixed> $state Overview state.
+	 * @return void
+	 */
+	private function render_overview_next_step( $state ) {
+		$dashboard_url = $state['dashboard_url'];
+		$title         = __( 'Sıradaki adım', 'pollido' );
+		?>
+		<div class="pollido-next-step">
+			<h2><?php echo esc_html( $title ); ?></h2>
+			<?php if ( ! $state['enabled'] ) : ?>
+				<p><?php esc_html_e( 'Ayarlar sayfasında “Pollido entegrasyonunu etkinleştir” seçeneğini işaretleyip kaydedin. Bu seçenek kapalıyken popup\'lar ve olaylar gönderilmez.', 'pollido' ); ?></p>
+				<div class="pollido-next-step__actions">
+					<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarları aç', 'pollido' ); ?></a>
+				</div>
+			<?php elseif ( ! $state['configured'] ) : ?>
+				<p><?php esc_html_e( 'Pollido panelinde Web uygulaması oluşturun, API Keys sayfasından public anahtarı kopyalayın ve ayarlara yapıştırın. Test ortamında başlamak için pk_test_ anahtarını kullanın.', 'pollido' ); ?></p>
+				<div class="pollido-next-step__actions">
+					<a class="button button-primary" href="<?php echo esc_url( $dashboard_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Panele git', 'pollido' ); ?></a>
+					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'API anahtarı ekle', 'pollido' ); ?></a>
+				</div>
+			<?php elseif ( ! $state['connected'] ) : ?>
+				<p><?php esc_html_e( 'Anahtar kayıtlı. Şimdi bağlantı testini çalıştırın; test başarılı olduğunda kurulumun temel adımları tamamlanır.', 'pollido' ); ?></p>
+				<div class="pollido-next-step__actions">
+					<?php $this->render_test_form( __( 'Bağlantıyı test et', 'pollido' ), 'button button-primary', 'overview' ); ?>
+					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarları kontrol et', 'pollido' ); ?></a>
+				</div>
+			<?php elseif ( $state['is_test_key'] ) : ?>
+				<p><?php esc_html_e( 'Test ortamı hazır. Pollido panelinde development ortamında bir Web popup kampanyası oluşturup onaylayın. Sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır. Test bittikten sonra canlı anahtara geçin.', 'pollido' ); ?></p>
+				<div class="pollido-next-step__actions">
+					<a class="button button-primary" href="<?php echo esc_url( $dashboard_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Test kampanyası oluştur', 'pollido' ); ?></a>
+					<a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Sitede doğrula', 'pollido' ); ?></a>
+					<a class="button" href="https://developers.pollido.com/testing/verify" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Test rehberi', 'pollido' ); ?></a>
+				</div>
+			<?php else : ?>
+				<p><?php esc_html_e( 'Bağlantı hazır. Pollido panelinden kampanya oluşturup yayınlayabilirsiniz. Yayınlanan kampanyalar sayfa kurallarına uyan ziyaretçilere otomatik gösterilir.', 'pollido' ); ?></p>
+				<div class="pollido-next-step__actions">
+					<a class="button button-primary" href="<?php echo esc_url( $dashboard_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Kampanya oluştur', 'pollido' ); ?></a>
+					<a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Sitemi aç', 'pollido' ); ?></a>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the optional integration status cards.
+	 *
+	 * @param array<string, mixed> $state Overview state.
+	 * @return void
+	 */
+	private function render_overview_integrations( $state ) {
+		?>
+		<div class="card pollido-overview-card">
+			<h2><?php esc_html_e( 'İzleme ve entegrasyonlar', 'pollido' ); ?></h2>
+			<p><?php esc_html_e( 'Temel kurulum tamamlandıktan sonra hangi verilerin otomatik gönderileceğini buradan kontrol edebilirsiniz.', 'pollido' ); ?></p>
+			<div class="pollido-integration-grid">
+				<div class="pollido-integration-item">
+					<h3>
+						<?php esc_html_e( 'Sayfa görüntüleme', 'pollido' ); ?>
+						<span class="pollido-badge <?php echo $state['page_views'] ? 'pollido-badge--success' : 'pollido-badge--warning'; ?>">
+							<?php echo $state['page_views'] ? esc_html__( 'Otomatik', 'pollido' ) : esc_html__( 'Manuel', 'pollido' ); ?>
+						</span>
+					</h3>
+					<p><?php esc_html_e( 'İlk açılış ve SPA rota değişimleri otomatik gönderilir. Kapalıysa Pollido.page() çağrısı gerekir.', 'pollido' ); ?></p>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarları düzenle', 'pollido' ); ?></a>
+				</div>
+				<div class="pollido-integration-item">
+					<h3>
+						<?php esc_html_e( 'WooCommerce satışları', 'pollido' ); ?>
+						<span class="pollido-badge <?php echo $state['woocommerce_tracking'] ? 'pollido-badge--success' : 'pollido-badge--info'; ?>">
+							<?php
+							if ( ! $state['woocommerce_active'] ) {
+								esc_html_e( 'WooCommerce yok', 'pollido' );
+							} elseif ( $state['woocommerce_tracking'] ) {
+								esc_html_e( 'Otomatik', 'pollido' );
+							} else {
+								esc_html_e( 'Kapalı', 'pollido' );
+							}
+							?>
+						</span>
+					</h3>
+					<p><?php esc_html_e( 'WooCommerce etkinse siparişler teşekkür sayfasında orderId ile otomatik bildirilir; aynı sipariş iki kez sayılmaz.', 'pollido' ); ?></p>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarları düzenle', 'pollido' ); ?></a>
+				</div>
+				<div class="pollido-integration-item">
+					<h3>
+						<?php esc_html_e( 'GA4 / Meta Pixel köprüsü', 'pollido' ); ?>
+						<span class="pollido-badge <?php echo $state['auto_track'] ? 'pollido-badge--success' : 'pollido-badge--info'; ?>">
+							<?php echo $state['auto_track'] ? esc_html__( 'Açık', 'pollido' ) : esc_html__( 'Kapalı', 'pollido' ); ?>
+						</span>
+					</h3>
+					<p><?php esc_html_e( 'Açıksa GA4 ve Meta Pixel e-ticaret olayları Pollido olaylarına çevrilir. GA4/Meta yoksa JSON-LD ürün verisinden Product Viewed gönderilir.', 'pollido' ); ?></p>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarları düzenle', 'pollido' ); ?></a>
+				</div>
+				<div class="pollido-integration-item">
+					<h3>
+						<?php esc_html_e( 'Kullanıcı tanımlama', 'pollido' ); ?>
+						<span class="pollido-badge pollido-badge--success"><?php esc_html_e( 'Otomatik', 'pollido' ); ?></span>
+					</h3>
+					<p><?php esc_html_e( 'Giriş yapan WordPress kullanıcıları wp_<id> kimliğiyle tanıtılır. Kendi kimliğiniz için Pollido.identify() veya pollido_wp_user_id filtresini kullanın.', 'pollido' ); ?></p>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings#pollido-connection-test' ) ); ?>"><?php esc_html_e( 'Geliştirici kullanımı', 'pollido' ); ?></a>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders copyable code examples and advanced guidance.
+	 *
+	 * @return void
+	 */
+	private function render_overview_usage() {
+		?>
+		<div class="card pollido-overview-card">
+			<h2><?php esc_html_e( 'Kod örnekleri ve ileri düzey', 'pollido' ); ?></h2>
+			<p><?php esc_html_e( 'Temel kurulum için kod yazmanız gerekmez. Tema veya eklenti geliştiriyorsanız aşağıdaki örnekleri kullanabilirsiniz.', 'pollido' ); ?></p>
+
+			<details class="pollido-details">
+				<summary><?php esc_html_e( 'Olay ve satış gönderme', 'pollido' ); ?></summary>
+				<p><?php esc_html_e( 'Olay adları büyük/küçük harfe duyarlıdır. E-posta, ad veya telefon gibi kişisel verileri göndermeyin.', 'pollido' ); ?></p>
+				<div class="pollido-code-block">
+					<pre><code id="pollido-snippet-track">Pollido.track("Add To Cart", {
+  productId: "12345",
+  productName: "AirPods Pro",
+  brand: "Apple",
+  category: "Headphones",
+  price: 8999,
+  quantity: 1
+});</code></pre>
+					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-track"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
+				</div>
+				<div class="pollido-code-block">
+					<pre><code id="pollido-snippet-purchase">Pollido.purchase({
+  orderId: "ORDER-2026-000123",
+  itemCount: 1
+});</code></pre>
+					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-purchase"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
+				</div>
+				<div class="pollido-code-block">
+					<pre><code id="pollido-snippet-identify">Pollido.identify("USER-123"); // girişten sonra
+Pollido.reset();              // çıkıştan sonra
+Pollido.page();               // SPA rota değişiminde</code></pre>
+					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-identify"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
+				</div>
+				<p>
+					<a href="https://developers.pollido.com/events/standard-events" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Standart olaylar', 'pollido' ); ?></a>
+					&nbsp;|&nbsp;
+					<a href="https://developers.pollido.com/web/purchase" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Satış takibi dokümanı', 'pollido' ); ?></a>
+				</p>
+			</details>
+
+			<details class="pollido-details">
+				<summary><?php esc_html_e( 'Manuel kampanya gösterimi', 'pollido' ); ?></summary>
+				<p><?php esc_html_e( 'Kampanyayı yalnızca butona basıldığında göstermek için shortcode kullanın:', 'pollido' ); ?></p>
+				<div class="pollido-code-block">
+					<pre><code id="pollido-snippet-shortcode">[pollido_button text="Kampanyayı göster"]</code></pre>
+					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-shortcode"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
+				</div>
+				<p><?php esc_html_e( 'Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp onay verildiğinde şu olayı tetikleyin:', 'pollido' ); ?></p>
+				<div class="pollido-code-block">
+					<pre><code id="pollido-snippet-consent">window.dispatchEvent(new CustomEvent('pollido:open'));</code></pre>
+					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-consent"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
+				</div>
+			</details>
+
+			<details class="pollido-details">
+				<summary><?php esc_html_e( 'Content Security Policy (CSP)', 'pollido' ); ?></summary>
+				<p><?php esc_html_e( 'Sitenizde CSP varsa popup\'ların çalışması için şu izinleri ekleyin:', 'pollido' ); ?></p>
+				<div class="pollido-code-block">
+					<pre><code id="pollido-snippet-csp">style-src 'unsafe-inline' https://fonts.googleapis.com;
+font-src https://fonts.gstatic.com https: data:;
+img-src https: http: data:;</code></pre>
+					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-csp"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
+				</div>
+				<p><?php esc_html_e( 'Eklenti scriptleri sitenizin kendi adresinden yüklenir. Görsel kaynakları kampanya içeriğinize göre daraltabilirsiniz.', 'pollido' ); ?></p>
+				<p><a href="https://developers.pollido.com/web/csp" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'CSP rehberini aç', 'pollido' ); ?></a></p>
+			</details>
+
+			<p class="pollido-muted">
+				<?php esc_html_e( 'Dokümantasyon:', 'pollido' ); ?>
+				<a href="https://developers.pollido.com/web/quickstart" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Web hızlı başlangıç', 'pollido' ); ?></a>
+				&nbsp;|&nbsp;
+				<a href="https://developers.pollido.com/getting-started/checklist" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Kurulum kontrol listesi', 'pollido' ); ?></a>
+				&nbsp;|&nbsp;
+				<a href="https://developers.pollido.com/web/installation" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Geliştirici dokümanları', 'pollido' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Renders the hybrid dashboard.
 	 *
 	 * @return void
@@ -312,31 +786,9 @@ class Pollido_Admin {
 			return;
 		}
 
-		$settings      = $this->plugin->get_settings();
-		$last_test     = get_option( Pollido_Plugin::TEST_OPTION, array() );
-		$is_enabled    = ! empty( $settings['enabled'] );
-		$is_configured = ! empty( $settings['api_key'] );
-		$test_status   = is_array( $last_test ) && isset( $last_test['status'] ) ? $last_test['status'] : '';
-		$key_prefix    = substr( (string) $settings['api_key'], 0, 8 );
-		$is_test_key   = 0 === strpos( $key_prefix, 'pk_test_' );
-		$is_live_key   = 0 === strpos( $key_prefix, 'pk_live_' );
-
-		if ( ! $is_enabled ) {
-			$status_class = 'notice-warning';
-			$status_text  = __( 'Pollido entegrasyonu devre dışı bırakıldı.', 'pollido' );
-		} elseif ( ! $is_configured ) {
-			$status_class = 'notice-warning';
-			$status_text  = __( 'Henüz bir public API anahtarı girilmedi.', 'pollido' );
-		} elseif ( 'success' === $test_status ) {
-			$status_class = 'notice-success';
-			$status_text  = __( 'API anahtarı son bağlantı testinde doğrulandı.', 'pollido' );
-		} elseif ( 'error' === $test_status ) {
-			$status_class = 'notice-error';
-			$status_text  = __( 'Son bağlantı testi başarısız oldu. Ayarlar sayfasından ayrıntıları inceleyin.', 'pollido' );
-		} else {
-			$status_class = 'notice-info';
-			$status_text  = __( 'API anahtarı kaydedildi. Bağlantı testi henüz çalıştırılmadı.', 'pollido' );
-		}
+		$settings  = $this->plugin->get_settings();
+		$last_test = get_option( Pollido_Plugin::TEST_OPTION, array() );
+		$state     = $this->get_overview_state( $settings, $last_test );
 		?>
 		<div class="wrap">
 			<h1 class="pollido-admin-title">
@@ -344,101 +796,11 @@ class Pollido_Admin {
 				<?php esc_html_e( 'Pollido', 'pollido' ); ?>
 			</h1>
 
-			<div class="notice <?php echo esc_attr( $status_class ); ?> inline">
-				<p><?php echo esc_html( $status_text ); ?></p>
-			</div>
-
-			<?php if ( $is_test_key || $is_live_key ) : ?>
-				<div class="notice notice-info inline">
-					<p>
-						<?php
-						if ( $is_test_key ) {
-							esc_html_e( 'Test ortamı anahtarı (pk_test_) kullanılıyor. Bu anahtarla yalnızca development ortamındaki kampanyalar gösterilir.', 'pollido' );
-						} else {
-							esc_html_e( 'Canlı ortam anahtarı (pk_live_) kullanılıyor. Yayın öncesi testlerinizi pk_test_ anahtarıyla yapmanız önerilir.', 'pollido' );
-						}
-						?>
-					</p>
-				</div>
-			<?php endif; ?>
-
-			<div class="card" style="max-width: 860px; padding: 20px;">
-				<h2><?php esc_html_e( 'Kurulum adımları', 'pollido' ); ?></h2>
-				<p><?php esc_html_e( 'Pollido paneli kampanyaları yönetir; bu eklenti siteyi bağlar, popup\'ları gösterir ve sayfa görüntüleme, olay, satış ve etkileşim verilerini Pollido\'ya iletir.', 'pollido' ); ?></p>
-				<ol class="pollido-setup-steps">
-					<li>
-						<strong><?php esc_html_e( 'Pollido panelinde Web uygulaması oluşturun.', 'pollido' ); ?></strong>
-						<?php esc_html_e( 'Settings > Projects altında Web uygulaması ekleyin, ardından API Keys sayfasından test (pk_test_) veya canlı (pk_live_) public anahtarı oluşturun.', 'pollido' ); ?>
-						<a href="https://developers.pollido.com/web/quickstart" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Web hızlı başlangıç', 'pollido' ); ?></a>
-					</li>
-					<li>
-						<strong><?php esc_html_e( 'Public API anahtarını ve API adresini kaydedin.', 'pollido' ); ?></strong>
-						<?php if ( $is_configured ) : ?>
-							<span class="pollido-step-done"><?php esc_html_e( 'Anahtar kayıtlı.', 'pollido' ); ?></span>
-						<?php else : ?>
-							<span class="pollido-step-todo"><?php esc_html_e( 'Henüz anahtar girilmedi.', 'pollido' ); ?></span>
-						<?php endif; ?>
-						<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>"><?php esc_html_e( 'Ayarlara git', 'pollido' ); ?></a>
-					</li>
-					<li>
-						<strong><?php esc_html_e( 'Bağlantı testini çalıştırın.', 'pollido' ); ?></strong>
-						<?php if ( 'success' === $test_status ) : ?>
-							<span class="pollido-step-done"><?php esc_html_e( 'Bağlantı doğrulandı.', 'pollido' ); ?></span>
-						<?php elseif ( 'error' === $test_status ) : ?>
-							<span class="pollido-step-error"><?php esc_html_e( 'Son test başarısız oldu.', 'pollido' ); ?></span>
-						<?php else : ?>
-							<span class="pollido-step-todo"><?php esc_html_e( 'Bağlantı testi henüz çalıştırılmadı.', 'pollido' ); ?></span>
-						<?php endif; ?>
-						<a href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings#pollido-connection-test' ) ); ?>"><?php esc_html_e( 'Testi aç', 'pollido' ); ?></a>
-					</li>
-					<li>
-						<strong><?php esc_html_e( 'Test kampanyasını yayınlayıp sitenizde açın.', 'pollido' ); ?></strong>
-						<?php esc_html_e( 'Panelde development ortamında bir Web popup kampanyası oluşturup onaylayın; sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır.', 'pollido' ); ?>
-						<a href="https://developers.pollido.com/testing/verify" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Test rehberi', 'pollido' ); ?></a>
-					</li>
-					<li>
-						<strong><?php esc_html_e( 'Olay, satış ve kullanıcı takibini tamamlayın.', 'pollido' ); ?></strong>
-						<?php esc_html_e( 'Giriş yapan WordPress kullanıcıları otomatik olarak tanıtılır. Google Analytics 4 / Meta Pixel varsa otomatik takibi açın; WooCommerce siparişleri teşekkür sayfasında otomatik bildirilir. Diğer eylemler için Pollido.track ve Pollido.purchase kullanılabilir.', 'pollido' ); ?>
-						<a href="https://developers.pollido.com/getting-started/checklist" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Kurulum kontrol listesi', 'pollido' ); ?></a>
-					</li>
-				</ol>
-				<p>
-					<a class="button button-primary" href="<?php echo esc_url( $settings['dashboard_url'] ); ?>" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e( 'Pollido panelini aç', 'pollido' ); ?>
-					</a>
-					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pollido-settings' ) ); ?>">
-						<?php esc_html_e( 'WordPress ayarları', 'pollido' ); ?>
-					</a>
-					<a class="button" href="https://developers.pollido.com/web/installation" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e( 'Geliştirici dokümanları', 'pollido' ); ?>
-					</a>
-				</p>
-			</div>
-
-			<div class="card" style="max-width: 860px; padding: 20px; margin-top: 16px;">
-				<h2><?php esc_html_e( 'Olay ve satış gönderme', 'pollido' ); ?></h2>
-				<p><?php esc_html_e( 'Tema veya eklenti kodunuzdan standart olay adlarıyla olay gönderebilirsiniz. Olay adları büyük/küçük harfe duyarlıdır; kişisel veri göndermeyin.', 'pollido' ); ?></p>
-				<p><code>Pollido.track("Add To Cart", { productId: "12345", price: 8999, quantity: 1 });</code></p>
-				<p><code>Pollido.purchase({ orderId: "ORDER-2026-000123", itemCount: 1 });</code></p>
-				<p><?php esc_html_e( 'Sipariş onay sayfasında sipariş numarasıyla purchase çağrısı yapmak zorunludur. WooCommerce kullanıyorsanız teşekkür sayfasında bu çağrı eklenti tarafından otomatik yapılır.', 'pollido' ); ?></p>
-				<p><?php esc_html_e( 'Standart olay adları ve alanları:', 'pollido' ); ?> <a href="https://developers.pollido.com/events/standard-events" target="_blank" rel="noopener noreferrer">developers.pollido.com/events/standard-events</a></p>
-			</div>
-
-			<div class="card" style="max-width: 860px; padding: 20px; margin-top: 16px;">
-				<h2><?php esc_html_e( 'Manuel kampanya tetikleyicisi', 'pollido' ); ?></h2>
-				<p><?php esc_html_e( 'İçeriğe aşağıdaki kısa kodu ekleyerek kampanyayı yalnızca butona basıldığında gösterebilirsiniz:', 'pollido' ); ?></p>
-				<p><code>[pollido_button text="Kampanyayı göster"]</code></p>
-				<p><?php esc_html_e( 'Tema butonlarına uyum sağlamak için shortcode sınıfına kendi CSS sınıfınızı da ekleyebilirsiniz:', 'pollido' ); ?></p>
-				<p><code>[pollido_button text="Fırsatı keşfet" class="my-button"]</code></p>
-				<p><?php esc_html_e( 'Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp izin verildiğinde şu olayı tetikleyebilirsiniz:', 'pollido' ); ?></p>
-				<p><code>window.dispatchEvent(new CustomEvent('pollido:open'));</code></p>
-			</div>
-
-			<div class="card" style="max-width: 860px; padding: 20px; margin-top: 16px;">
-				<h2><?php esc_html_e( 'Content Security Policy (CSP)', 'pollido' ); ?></h2>
-				<p><?php esc_html_e( 'Sitenizde CSP varsa popup\'ların çalışması için şu izinleri ekleyin: style-src \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: (veya kampanya görsellerinizin adresleri). Eklenti scriptleri sitenizin kendi adresinden yüklenir.', 'pollido' ); ?></p>
-				<p><a href="https://developers.pollido.com/web/csp" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'CSP rehberini aç', 'pollido' ); ?></a></p>
-			</div>
+			<?php $this->render_overview_hero( $state ); ?>
+			<?php $this->render_overview_checklist( $state ); ?>
+			<?php $this->render_overview_next_step( $state ); ?>
+			<?php $this->render_overview_integrations( $state ); ?>
+			<?php $this->render_overview_usage(); ?>
 		</div>
 		<?php
 	}
@@ -616,6 +978,7 @@ class Pollido_Admin {
 			<p><?php esc_html_e( 'Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır. Test sonucu başarılı olmadan canlıya geçmeyin.', 'pollido' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="pollido_test_connection" />
+				<input type="hidden" name="pollido_return" value="settings" />
 				<?php wp_nonce_field( 'pollido_test_connection' ); ?>
 				<?php submit_button( __( 'Bağlantıyı test et', 'pollido' ), 'secondary', 'submit', false ); ?>
 			</form>
@@ -666,6 +1029,11 @@ Pollido.reset();              // çıkıştan sonra</code></pre>
 		}
 
 		check_admin_referer( 'pollido_test_connection' );
+
+		$return = isset( $_POST['pollido_return'] ) ? sanitize_key( wp_unslash( (string) $_POST['pollido_return'] ) ) : 'settings';
+		if ( in_array( $return, array( 'overview', 'settings' ), true ) ) {
+			$this->test_return = $return;
+		}
 
 		$settings = $this->plugin->get_settings();
 		$api_key  = trim( (string) $settings['api_key'] );
@@ -759,10 +1127,14 @@ Pollido.reset();              // çıkıştan sonra</code></pre>
 
 		$url = add_query_arg(
 			array(
-				'page' => 'pollido-settings',
+				'page' => 'overview' === $this->test_return ? 'pollido' : 'pollido-settings',
 			),
 			admin_url( 'admin.php' )
 		);
+
+		if ( 'settings' === $this->test_return ) {
+			$url .= '#pollido-connection-test';
+		}
 
 		wp_safe_redirect( $url );
 		exit;

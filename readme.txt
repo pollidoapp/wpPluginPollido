@@ -127,7 +127,8 @@ Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod s
 * Google Analytics 4 / Meta Pixel olay köprüsü ve JSON-LD Product Viewed yedeği `auto_track` ayarıyla etkinleştirilir.
 * Giriş yapan WordPress kullanıcıları için `wp_<id>` kimliği yanı sıra `Pollido.identify()` ile özel kullanıcı kimliği desteği eklendi.
 * Google Fonts stil bağlantıları popup iframe'inde güvenli biçimde korunur.
-* Yönetim panelinde dokümanlarla uyumlu adım adım kurulum rehberi, test/canlı anahtar uyarısı, olay/satış kullanım örnekleri ve CSP rehberi eklendi.
+* Genel Bakış ekranı yenilendi: durum özeti, kurulum ilerlemesi, adım adım kontrol listesi, dinamik "Sıradaki adım" yönlendirmesi ve entegrasyon durum kartları eklendi.
+* Yönetim panelinde dokümanlarla uyumlu test/canlı anahtar uyarısı, kopyalanabilir olay/satış örnekleri ve CSP rehberi eklendi.
 
 = 0.2.4 =
 * Popup görselleri düzeltildi: CSS `url()` temizleme artık `http`, `https` ve güvenli `data:image/*` kaynaklarına izin veriyor.

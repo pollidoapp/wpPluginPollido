@@ -118,7 +118,8 @@ Security and reliability improvements, translation support and WordPress coding 
 * Google Analytics 4 / Meta Pixel event bridge and JSON-LD Product Viewed fallback can be enabled with the `auto_track` setting.
 * Added custom user identification via `Pollido.identify()` alongside the automatic `wp_<id>` identity for logged-in WordPress users.
 * Google Fonts stylesheet links are safely preserved inside the popup iframe.
-* Added a docs-aligned step-by-step setup guide, test/live key notice, event/purchase examples and CSP guidance to the admin screens.
+* Redesigned the Overview screen with a status summary, setup progress, step-by-step checklist, dynamic "Next step" guidance and integration status cards.
+* Added a docs-aligned test/live key notice, copyable event/purchase examples and CSP guidance to the admin screens.
 
 = 0.2.4 =
 * Fixed popup images: CSS `url()` sanitization now allows `http`, `https` and safe `data:image/*` sources.

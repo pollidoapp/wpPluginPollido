@@ -543,3 +543,327 @@ msgstr "Pollido olay alan değeri geçersiz."
 #: includes/class-pollido-rest.php:857
 msgid "Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir."
 msgstr "Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir."
+
+#: includes/class-pollido-admin.php:376
+msgid "Test ortamı"
+msgstr "Test ortamı"
+
+#: includes/class-pollido-admin.php:381
+msgid "Canlı ortam"
+msgstr "Canlı ortam"
+
+#: includes/class-pollido-admin.php:412
+msgid "Pollido kurulumu"
+msgstr "Pollido kurulumu"
+
+#: includes/class-pollido-admin.php:413
+msgid "Kurulum durumunuzu buradan takip edebilirsiniz."
+msgstr "Kurulum durumunuzu buradan takip edebilirsiniz."
+
+#: includes/class-pollido-admin.php:417
+msgid "Pollido entegrasyonu kapalı"
+msgstr "Pollido entegrasyonu kapalı"
+
+#: includes/class-pollido-admin.php:418
+msgid "Eklenti etkin görünüyor ancak entegrasyon ayarlardan devre dışı bırakılmış. Popup'ları göstermeye başlamak için entegrasyonu etkinleştirin."
+msgstr "Eklenti etkin görünüyor ancak entegrasyon ayarlardan devre dışı bırakılmış. Popup'ları göstermeye başlamak için entegrasyonu etkinleştirin."
+
+#: includes/class-pollido-admin.php:421
+msgid "İlk adım: API anahtarı"
+msgstr "İlk adım: API anahtarı"
+
+#: includes/class-pollido-admin.php:422
+msgid "Pollido panelinde bir Web uygulaması oluşturup public API anahtarını (pk_test_ veya pk_live_) ayarlara ekleyin."
+msgstr "Pollido panelinde bir Web uygulaması oluşturup public API anahtarını (pk_test_ veya pk_live_) ayarlara ekleyin."
+
+#: includes/class-pollido-admin.php:425
+msgid "Bağlantı doğrulanamadı"
+msgstr "Bağlantı doğrulanamadı"
+
+#: includes/class-pollido-admin.php:426
+msgid "Son bağlantı testi başarısız oldu. Anahtarı ve API adresini kontrol edip yeniden deneyin."
+msgstr "Son bağlantı testi başarısız oldu. Anahtarı ve API adresini kontrol edip yeniden deneyin."
+
+#: includes/class-pollido-admin.php:429
+msgid "Bağlantıyı doğrulayın"
+msgstr "Bağlantıyı doğrulayın"
+
+#: includes/class-pollido-admin.php:430
+msgid "API anahtarı kayıtlı. Kuruluma devam etmek için bağlantı testini çalıştırın."
+msgstr "API anahtarı kayıtlı. Kuruluma devam etmek için bağlantı testini çalıştırın."
+
+#: includes/class-pollido-admin.php:433
+msgid "Test ortamına bağlısınız"
+msgstr "Test ortamına bağlısınız"
+
+#: includes/class-pollido-admin.php:434
+msgid "Bağlantı doğrulandı. Şimdi panelde development ortamında bir test kampanyası yayınlayıp sitenizde doğrulayın. Test bittikten sonra canlı anahtara geçin."
+msgstr "Bağlantı doğrulandı. Şimdi panelde development ortamında bir test kampanyası yayınlayıp sitenizde doğrulayın. Test bittikten sonra canlı anahtara geçin."
+
+#: includes/class-pollido-admin.php:437
+msgid "Canlıya hazırsınız"
+msgstr "Canlıya hazırsınız"
+
+#: includes/class-pollido-admin.php:438
+msgid "Canlı API anahtarı doğrulandı. Pollido panelinden kampanya yayınlayabilir, sonuçları bu bağlantı üzerinden takip edebilirsiniz."
+msgstr "Canlı API anahtarı doğrulandı. Pollido panelinden kampanya yayınlayabilir, sonuçları bu bağlantı üzerinden takip edebilirsiniz."
+
+#: includes/class-pollido-admin.php:441
+msgid "Bağlantı hazır"
+msgstr "Bağlantı hazır"
+
+#: includes/class-pollido-admin.php:442
+msgid "API bağlantısı doğrulandı. Panelden kampanya yayınlayarak devam edebilirsiniz."
+msgstr "API bağlantısı doğrulandı. Panelden kampanya yayınlayarak devam edebilirsiniz."
+
+#: includes/class-pollido-admin.php:447
+msgid "Kurulum durumu"
+msgstr "Kurulum durumu"
+
+#: includes/class-pollido-admin.php:461
+msgid "%1$d / %2$d adım tamam"
+msgstr "%1$d / %2$d adım tamam"
+
+#: includes/class-pollido-admin.php:471
+msgid "Entegrasyonu etkinleştir"
+msgstr "Entegrasyonu etkinleştir"
+
+#: includes/class-pollido-admin.php:471
+msgid "API anahtarı ekle"
+msgstr "API anahtarı ekle"
+
+#: includes/class-pollido-admin.php:481
+msgid "Sitemi aç"
+msgstr "Sitemi aç"
+
+#: includes/class-pollido-admin.php:495
+msgid "Henüz test edilmedi."
+msgstr "Henüz test edilmedi."
+
+#: includes/class-pollido-admin.php:503
+msgid "Bağlantı doğrulandı: %s"
+msgstr "Bağlantı doğrulandı: %s"
+
+#: includes/class-pollido-admin.php:514
+msgid "Yeşil işaretli adımlar tamamlandı. Mavi adım şu anda üzerinde çalışmanız gereken adımdır."
+msgstr "Yeşil işaretli adımlar tamamlandı. Mavi adım şu anda üzerinde çalışmanız gereken adımdır."
+
+#: includes/class-pollido-admin.php:519
+msgid "API anahtarı"
+msgstr "API anahtarı"
+
+#: includes/class-pollido-admin.php:525
+msgid "%s… anahtarı kayıtlı."
+msgstr "%s… anahtarı kayıtlı."
+
+#: includes/class-pollido-admin.php:530
+msgid "Anahtar bekleniyor."
+msgstr "Anahtar bekleniyor."
+
+#: includes/class-pollido-admin.php:533
+msgid "Pollido panelindeki API Keys sayfasından public anahtarınızı oluşturun ve ayarlara kaydedin."
+msgstr "Pollido panelindeki API Keys sayfasından public anahtarınızı oluşturun ve ayarlara kaydedin."
+
+#: includes/class-pollido-admin.php:544
+msgid "Anahtarın Pollido servisi tarafından kabul edildiğini doğrular. Test başarılı olmadan canlıya geçmeyin."
+msgstr "Anahtarın Pollido servisi tarafından kabul edildiğini doğrular. Test başarılı olmadan canlıya geçmeyin."
+
+#: includes/class-pollido-admin.php:548
+msgid "Testi çalıştır"
+msgstr "Testi çalıştır"
+
+#: includes/class-pollido-admin.php:550
+msgid "Önce anahtar ekle"
+msgstr "Önce anahtar ekle"
+
+#: includes/class-pollido-admin.php:557
+msgid "İzleme hazırlığı"
+msgstr "İzleme hazırlığı"
+
+#: includes/class-pollido-admin.php:561
+msgid "Sayfa görüntüleme takibi hazır."
+msgstr "Sayfa görüntüleme takibi hazır."
+
+#: includes/class-pollido-admin.php:563
+msgid "Bağlantı tamamlanınca hazır olacak."
+msgstr "Bağlantı tamamlanınca hazır olacak."
+
+#: includes/class-pollido-admin.php:565
+msgid "Sayfa görüntüleme takibi kapalı."
+msgstr "Sayfa görüntüleme takibi kapalı."
+
+#: includes/class-pollido-admin.php:570
+msgid "Sayfa takibi"
+msgstr "Sayfa takibi"
+
+#: includes/class-pollido-admin.php:571
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+#: includes/class-pollido-admin.php:572
+msgid "GA4 / Meta"
+msgstr "GA4 / Meta"
+
+#: includes/class-pollido-admin.php:574
+msgid "Sayfa hedefli kampanyalar için sayfa takibi gereklidir. Satış ve reklam olayları isteğe bağlı olarak açılabilir."
+msgstr "Sayfa hedefli kampanyalar için sayfa takibi gereklidir. Satış ve reklam olayları isteğe bağlı olarak açılabilir."
+
+#: includes/class-pollido-admin.php:577
+msgid "İzlemeyi ayarla"
+msgstr "İzlemeyi ayarla"
+
+#: includes/class-pollido-admin.php:593
+msgid "Sıradaki adım"
+msgstr "Sıradaki adım"
+
+#: includes/class-pollido-admin.php:598
+msgid "Ayarlar sayfasında “Pollido entegrasyonunu etkinleştir” seçeneğini işaretleyip kaydedin. Bu seçenek kapalıyken popup'lar ve olaylar gönderilmez."
+msgstr "Ayarlar sayfasında “Pollido entegrasyonunu etkinleştir” seçeneğini işaretleyip kaydedin. Bu seçenek kapalıyken popup'lar ve olaylar gönderilmez."
+
+#: includes/class-pollido-admin.php:600
+msgid "Ayarları aç"
+msgstr "Ayarları aç"
+
+#: includes/class-pollido-admin.php:603
+msgid "Pollido panelinde Web uygulaması oluşturun, API Keys sayfasından public anahtarı kopyalayın ve ayarlara yapıştırın. Test ortamında başlamak için pk_test_ anahtarını kullanın."
+msgstr "Pollido panelinde Web uygulaması oluşturun, API Keys sayfasından public anahtarı kopyalayın ve ayarlara yapıştırın. Test ortamında başlamak için pk_test_ anahtarını kullanın."
+
+#: includes/class-pollido-admin.php:605
+msgid "Panele git"
+msgstr "Panele git"
+
+#: includes/class-pollido-admin.php:609
+msgid "Anahtar kayıtlı. Şimdi bağlantı testini çalıştırın; test başarılı olduğunda kurulumun temel adımları tamamlanır."
+msgstr "Anahtar kayıtlı. Şimdi bağlantı testini çalıştırın; test başarılı olduğunda kurulumun temel adımları tamamlanır."
+
+#: includes/class-pollido-admin.php:612
+msgid "Ayarları kontrol et"
+msgstr "Ayarları kontrol et"
+
+#: includes/class-pollido-admin.php:615
+msgid "Test ortamı hazır. Pollido panelinde development ortamında bir Web popup kampanyası oluşturup onaylayın. Sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır. Test bittikten sonra canlı anahtara geçin."
+msgstr "Test ortamı hazır. Pollido panelinde development ortamında bir Web popup kampanyası oluşturup onaylayın. Sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır. Test bittikten sonra canlı anahtara geçin."
+
+#: includes/class-pollido-admin.php:617
+msgid "Test kampanyası oluştur"
+msgstr "Test kampanyası oluştur"
+
+#: includes/class-pollido-admin.php:618
+msgid "Sitede doğrula"
+msgstr "Sitede doğrula"
+
+#: includes/class-pollido-admin.php:622
+msgid "Bağlantı hazır. Pollido panelinden kampanya oluşturup yayınlayabilirsiniz. Yayınlanan kampanyalar sayfa kurallarına uyan ziyaretçilere otomatik gösterilir."
+msgstr "Bağlantı hazır. Pollido panelinden kampanya oluşturup yayınlayabilirsiniz. Yayınlanan kampanyalar sayfa kurallarına uyan ziyaretçilere otomatik gösterilir."
+
+#: includes/class-pollido-admin.php:624
+msgid "Kampanya oluştur"
+msgstr "Kampanya oluştur"
+
+#: includes/class-pollido-admin.php:641
+msgid "İzleme ve entegrasyonlar"
+msgstr "İzleme ve entegrasyonlar"
+
+#: includes/class-pollido-admin.php:642
+msgid "Temel kurulum tamamlandıktan sonra hangi verilerin otomatik gönderileceğini buradan kontrol edebilirsiniz."
+msgstr "Temel kurulum tamamlandıktan sonra hangi verilerin otomatik gönderileceğini buradan kontrol edebilirsiniz."
+
+#: includes/class-pollido-admin.php:646
+msgid "Sayfa görüntüleme"
+msgstr "Sayfa görüntüleme"
+
+#: includes/class-pollido-admin.php:648
+msgid "Otomatik"
+msgstr "Otomatik"
+
+#: includes/class-pollido-admin.php:648
+msgid "Manuel"
+msgstr "Manuel"
+
+#: includes/class-pollido-admin.php:651
+msgid "İlk açılış ve SPA rota değişimleri otomatik gönderilir. Kapalıysa Pollido.page() çağrısı gerekir."
+msgstr "İlk açılış ve SPA rota değişimleri otomatik gönderilir. Kapalıysa Pollido.page() çağrısı gerekir."
+
+#: includes/class-pollido-admin.php:652
+msgid "Ayarları düzenle"
+msgstr "Ayarları düzenle"
+
+#: includes/class-pollido-admin.php:656
+msgid "WooCommerce satışları"
+msgstr "WooCommerce satışları"
+
+#: includes/class-pollido-admin.php:660
+msgid "WooCommerce yok"
+msgstr "WooCommerce yok"
+
+#: includes/class-pollido-admin.php:664
+msgid "Kapalı"
+msgstr "Kapalı"
+
+#: includes/class-pollido-admin.php:669
+msgid "WooCommerce etkinse siparişler teşekkür sayfasında orderId ile otomatik bildirilir; aynı sipariş iki kez sayılmaz."
+msgstr "WooCommerce etkinse siparişler teşekkür sayfasında orderId ile otomatik bildirilir; aynı sipariş iki kez sayılmaz."
+
+#: includes/class-pollido-admin.php:674
+msgid "GA4 / Meta Pixel köprüsü"
+msgstr "GA4 / Meta Pixel köprüsü"
+
+#: includes/class-pollido-admin.php:676
+msgid "Açık"
+msgstr "Açık"
+
+#: includes/class-pollido-admin.php:679
+msgid "Açıksa GA4 ve Meta Pixel e-ticaret olayları Pollido olaylarına çevrilir. GA4/Meta yoksa JSON-LD ürün verisinden Product Viewed gönderilir."
+msgstr "Açıksa GA4 ve Meta Pixel e-ticaret olayları Pollido olaylarına çevrilir. GA4/Meta yoksa JSON-LD ürün verisinden Product Viewed gönderilir."
+
+#: includes/class-pollido-admin.php:684
+msgid "Kullanıcı tanımlama"
+msgstr "Kullanıcı tanımlama"
+
+#: includes/class-pollido-admin.php:687
+msgid "Giriş yapan WordPress kullanıcıları wp_<id> kimliğiyle tanıtılır. Kendi kimliğiniz için Pollido.identify() veya pollido_wp_user_id filtresini kullanın."
+msgstr "Giriş yapan WordPress kullanıcıları wp_<id> kimliğiyle tanıtılır. Kendi kimliğiniz için Pollido.identify() veya pollido_wp_user_id filtresini kullanın."
+
+#: includes/class-pollido-admin.php:703
+msgid "Kod örnekleri ve ileri düzey"
+msgstr "Kod örnekleri ve ileri düzey"
+
+#: includes/class-pollido-admin.php:704
+msgid "Temel kurulum için kod yazmanız gerekmez. Tema veya eklenti geliştiriyorsanız aşağıdaki örnekleri kullanabilirsiniz."
+msgstr "Temel kurulum için kod yazmanız gerekmez. Tema veya eklenti geliştiriyorsanız aşağıdaki örnekleri kullanabilirsiniz."
+
+#: includes/class-pollido-admin.php:708
+msgid "Olay adları büyük/küçük harfe duyarlıdır. E-posta, ad veya telefon gibi kişisel verileri göndermeyin."
+msgstr "Olay adları büyük/küçük harfe duyarlıdır. E-posta, ad veya telefon gibi kişisel verileri göndermeyin."
+
+#: includes/class-pollido-admin.php:718
+msgid "Kopyala"
+msgstr "Kopyala"
+
+#: includes/class-pollido-admin.php:734
+msgid "Standart olaylar"
+msgstr "Standart olaylar"
+
+#: includes/class-pollido-admin.php:741
+msgid "Manuel kampanya gösterimi"
+msgstr "Manuel kampanya gösterimi"
+
+#: includes/class-pollido-admin.php:742
+msgid "Kampanyayı yalnızca butona basıldığında göstermek için shortcode kullanın:"
+msgstr "Kampanyayı yalnızca butona basıldığında göstermek için shortcode kullanın:"
+
+#: includes/class-pollido-admin.php:747
+msgid "Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp onay verildiğinde şu olayı tetikleyin:"
+msgstr "Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp onay verildiğinde şu olayı tetikleyin:"
+
+#: includes/class-pollido-admin.php:756
+msgid "Sitenizde CSP varsa popup'ların çalışması için şu izinleri ekleyin:"
+msgstr "Sitenizde CSP varsa popup'ların çalışması için şu izinleri ekleyin:"
+
+#: includes/class-pollido-admin.php:763
+msgid "Eklenti scriptleri sitenizin kendi adresinden yüklenir. Görsel kaynakları kampanya içeriğinize göre daraltabilirsiniz."
+msgstr "Eklenti scriptleri sitenizin kendi adresinden yüklenir. Görsel kaynakları kampanya içeriğinize göre daraltabilirsiniz."
+
+#: includes/class-pollido-admin.php:768
+msgid "Dokümantasyon:"
+msgstr "Dokümantasyon:"
