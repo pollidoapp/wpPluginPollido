@@ -1,6 +1,6 @@
 {
 	"name": "pollido-wordpress",
-	"version": "0.2.0",
+	"version": "0.2.3",
 	"private": true,
 	"description": "Build tooling for the Pollido WordPress plugin assets.",
 	"license": "GPL-2.0-or-later",
