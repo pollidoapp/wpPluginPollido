@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.3
+Stable tag: 0.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,9 @@ küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için 
 
 == Upgrade Notice ==
 
+= 0.2.4 =
+Kampanya içeriğindeki `style` özniteliklerinde ve `<style>` etiketlerinde `http`/`https` görsel `url()` değerleri artık korunuyor; popup görselleri görünür.
+
 = 0.2.3 =
 Admin menü ikonu artık **her admin sayfasında** tam opak (inline style via `admin_head`). Önceki versiyonda CSS sadece plugin sayfalarında yükleniyordu.
 
@@ -106,6 +109,10 @@ Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + parlak glif), m
 Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
 
 == Changelog ==
+
+= 0.2.4 =
+* Popup görselleri düzeltildi: CSS `url()` temizleme artık `http`, `https` ve güvenli `data:image/*` kaynaklarına izin veriyor.
+* Önceki sürümde HTTPS görsel URL'leri `none` ile değiştirildiği için arka plan görselleri gösterilmiyordu.
 
 = 0.2.3 =
 * Admin menü ikonu opacity fix — inline style via `admin_head` (her admin sayfasında çalışır).

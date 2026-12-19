@@ -423,12 +423,25 @@
     }
   }
 
+  function isSafeCssUrl(value) {
+    if (isSafeDataImage(value)) {
+      return true;
+    }
+
+    try {
+      var parsed = new URL(value, window.location.href);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (error) {
+      return false;
+    }
+  }
+
   function sanitizeCss(value) {
     var css = String(value || '');
     css = css.replace(/@import[^;]*(?:;|$)/gi, '');
     css = css.replace(/expression\s*\([^)]*\)/gi, '');
     css = css.replace(/url\(\s*(["']?)(.*?)\1\s*\)/gi, function (match, quote, url) {
-      return isSafeDataImage(url) ? match : 'none';
+      return isSafeCssUrl(url) ? match : 'none';
     });
     return css;
   }
