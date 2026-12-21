@@ -716,7 +716,10 @@ class Pollido_REST {
 		}
 
 		$user_id = $this->plugin->sanitize_user_id( $this->request_text( $request, 'userId' ) );
-		if ( '' === $user_id && is_user_logged_in() ) {
+		if ( is_user_logged_in() ) {
+			// Logged-in users are always attributed to their server-known
+			// identity; the browser-sent userId is honoured only for anonymous
+			// visitors.
 			$user_id = $this->plugin->get_pollido_user_id();
 		}
 

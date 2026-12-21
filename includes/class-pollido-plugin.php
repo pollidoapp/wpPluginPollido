@@ -313,7 +313,10 @@ class Pollido_Plugin {
 		$eligible  = $this->is_context_eligible( $path );
 		$user_id   = $this->sanitize_user_id( $user_id );
 
-		if ( '' === $user_id && $logged_in ) {
+		if ( $logged_in ) {
+			// Server-preferred identity for logged-in users: a browser-sent
+			// userId is only honoured for anonymous visitors so that events are
+			// never attributed to an identity the server did not compute.
 			$user_id = $this->get_pollido_user_id();
 		}
 
