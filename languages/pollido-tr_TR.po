@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Pollido 0.3.3\n"
+"Project-Id-Version: Pollido 0.3.4\n"
 "Report-Msgid-Bugs-To: https://pollido.com\n"
 "POT-Creation-Date: 2026-11-28 20:34+0300\n"
 "PO-Revision-Date: 2026-11-28 20:34+0300\n"
@@ -32,7 +32,7 @@ msgstr "Genel Bakış"
 msgid "Pollido Ayarları"
 msgstr "Pollido Ayarları"
 
-#: includes/class-pollido-plugin.php:859
+#: includes/class-pollido-plugin.php:862
 msgid "Ayarlar"
 msgstr "Ayarlar"
 
@@ -612,11 +612,11 @@ msgstr "Bu işlem için yetkiniz yok."
 msgid "Önce bir public API anahtarı kaydedin."
 msgstr "Önce bir public API anahtarı kaydedin."
 
-#: includes/class-pollido-admin.php:1060 includes/class-pollido-rest.php:1558
+#: includes/class-pollido-admin.php:1060 includes/class-pollido-rest.php:1561
 msgid "Pollido API adresi geçersiz."
 msgstr "Pollido API adresi geçersiz."
 
-#: includes/class-pollido-admin.php:1077 includes/class-pollido-rest.php:1589
+#: includes/class-pollido-admin.php:1077 includes/class-pollido-rest.php:1592
 msgid "Pollido servisine ulaşılamadı."
 msgstr "Pollido servisine ulaşılamadı."
 
@@ -638,7 +638,7 @@ msgstr "Bağlantı başarılı. API anahtarı doğrulandı (%s ortamı)."
 msgid "Bağlantı başarılı. API anahtarı doğrulandı."
 msgstr "Bağlantı başarılı. API anahtarı doğrulandı."
 
-#: includes/class-pollido-plugin.php:832
+#: includes/class-pollido-plugin.php:835
 msgid "Kampanyayı göster"
 msgstr "Kampanyayı göster"
 
@@ -658,7 +658,7 @@ msgstr "Pollido isteği farklı bir origin'den gelemez."
 msgid "Pollido isteği aynı origin üzerinden gönderilmelidir."
 msgstr "Pollido isteği aynı origin üzerinden gönderilmelidir."
 
-#: includes/class-pollido-rest.php:1140 includes/class-pollido-rest.php:1220
+#: includes/class-pollido-rest.php:1143 includes/class-pollido-rest.php:1223
 msgid "Pollido API anahtarı tanımlı değil."
 msgstr "Pollido API anahtarı tanımlı değil."
 
@@ -666,7 +666,7 @@ msgstr "Pollido API anahtarı tanımlı değil."
 msgid "Bağlam belirtilmemiş."
 msgstr "Bağlam belirtilmemiş."
 
-#: includes/class-pollido-rest.php:568 includes/class-pollido-rest.php:888
+#: includes/class-pollido-rest.php:568 includes/class-pollido-rest.php:891
 msgid "Pollido sayfa bağlamı geçersiz."
 msgstr "Pollido sayfa bağlamı geçersiz."
 
@@ -678,67 +678,67 @@ msgstr "Pollido sayfa yolu geçersiz."
 msgid "Pollido olay adı geçersiz."
 msgstr "Pollido olay adı geçersiz."
 
-#: includes/class-pollido-rest.php:800
+#: includes/class-pollido-rest.php:803
 msgid "Pollido olay alanları bir nesne olmalıdır."
 msgstr "Pollido olay alanları bir nesne olmalıdır."
 
-#: includes/class-pollido-rest.php:808
+#: includes/class-pollido-rest.php:811
 msgid "Pollido olayı en fazla 30 alan içerebilir."
 msgstr "Pollido olayı en fazla 30 alan içerebilir."
 
-#: includes/class-pollido-rest.php:818
+#: includes/class-pollido-rest.php:821
 msgid "Pollido olay alan adı geçersiz."
 msgstr "Pollido olay alan adı geçersiz."
 
-#: includes/class-pollido-rest.php:837
+#: includes/class-pollido-rest.php:840
 msgid "Pollido olay alan değeri geçersiz."
 msgstr "Pollido olay alan değeri geçersiz."
 
-#: includes/class-pollido-rest.php:857
+#: includes/class-pollido-rest.php:860
 msgid "Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir."
 msgstr "Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir."
 
-#: includes/class-pollido-rest.php:954
+#: includes/class-pollido-rest.php:957
 msgid "Bu sayfa bağlamının değerlendirmesi devam ediyor."
 msgstr "Bu sayfa bağlamının değerlendirmesi devam ediyor."
 
-#: includes/class-pollido-rest.php:975
+#: includes/class-pollido-rest.php:978
 msgid "Pollido değerlendirme sonucu kaydedilemedi."
 msgstr "Pollido değerlendirme sonucu kaydedilemedi."
 
-#: includes/class-pollido-rest.php:1229
+#: includes/class-pollido-rest.php:1232
 msgid "event değeri click veya close olmalıdır."
 msgstr "event değeri click veya close olmalıdır."
 
-#: includes/class-pollido-rest.php:1327 includes/class-pollido-rest.php:1360
+#: includes/class-pollido-rest.php:1330 includes/class-pollido-rest.php:1363
 msgid "Geçersiz Pollido sayfa bağlamı."
 msgstr "Geçersiz Pollido sayfa bağlamı."
 
-#: includes/class-pollido-rest.php:1335
+#: includes/class-pollido-rest.php:1338
 msgid "Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor."
 msgstr "Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor."
 
-#: includes/class-pollido-rest.php:1375
+#: includes/class-pollido-rest.php:1378
 msgid "Pollido bağlamı ziyaretçi durumuyla eşleşmiyor."
 msgstr "Pollido bağlamı ziyaretçi durumuyla eşleşmiyor."
 
-#: includes/class-pollido-rest.php:1443 includes/class-pollido-rest.php:1461
+#: includes/class-pollido-rest.php:1446 includes/class-pollido-rest.php:1464
 msgid "Geçersiz Pollido takip bağlamı."
 msgstr "Geçersiz Pollido takip bağlamı."
 
-#: includes/class-pollido-rest.php:1607
+#: includes/class-pollido-rest.php:1610
 msgid "Pollido servisi isteği reddetti."
 msgstr "Pollido servisi isteği reddetti."
 
-#: includes/class-pollido-rest.php:1611
+#: includes/class-pollido-rest.php:1614
 msgid "Pollido API anahtarı reddedildi."
 msgstr "Pollido API anahtarı reddedildi."
 
-#: includes/class-pollido-rest.php:1613
+#: includes/class-pollido-rest.php:1616
 msgid "Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin."
 msgstr "Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin."
 
-#: includes/class-pollido-rest.php:1822
+#: includes/class-pollido-rest.php:1825
 msgid "Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin."
 msgstr "Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin."
 

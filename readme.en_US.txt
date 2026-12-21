@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.3
+Stable tag: 0.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,9 @@ Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` an
 
 == Upgrade Notice ==
 
+= 0.3.4 =
+For logged-in users, events are now always attributed to the server-computed identity (wp_<id>); the browser-sent userId is ignored.
+
 = 0.3.3 =
 On classic checkout, the purchase event is now sent exactly once. The event queue was synchronized so events queued within the same request are not lost.
 
@@ -118,6 +121,10 @@ Plugin icon refreshed with the Pollido mark (transparent background + light glyp
 Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
 
 == Changelog ==
+
+= 0.3.4 =
+* Security: for logged-in users, the server-computed `userId` is preferred in `create_page_context()` and the REST `event()` endpoint. The browser-sent `userId` is only honoured for anonymous visitors (the manual `Pollido.identify()` flow), so events can never be attributed to an identity the server did not compute.
+* Added unit tests for the `create_page_context()` identity rules (`tests/UserIdentityTest.php`).
 
 = 0.3.3 =
 * On classic checkout, `purchase` is now sent exactly once: `render_woocommerce_purchase` is skipped once flagged by the `maybe_render_order_received_purchase` fallback and the `woocommerce_thankyou` hook.

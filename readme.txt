@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.3
+Stable tag: 0.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,9 @@ küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için 
 
 == Upgrade Notice ==
 
+= 0.3.4 =
+Giriş yapmış kullanıcılarda olaylar artık yalnızca sunucunun hesapladığı kimlikle (wp_<id>) işaretlenir; tarayıcının gönderdiği userId yok sayılır.
+
 = 0.3.3 =
 Klasik checkout'ta sipariş satışı artık tek sefer gönderilir. Olay kuyruğu, aynı istekte alınan olayları silmeyeceğinde senkronize edildi.
 
@@ -127,6 +130,10 @@ Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + parlak glif), m
 Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
 
 == Changelog ==
+
+= 0.3.4 =
+* Güvenlik: Giriş yapmış kullanıcılarda `create_page_context()` ve REST `event()` uçlarında sunucu tarafı `userId` tercih edilir. İstemcinin gönderdiği `userId` yalnızca anonim ziyaretçilerde (manuel `Pollido.identify()` akışı) geçerlidir; böylece olaylar sunucunun hesaplamadığı bir kimliğe atanamaz.
+* `create_page_context()` kimlik davranışı için birim testleri eklendi (`tests/UserIdentityTest.php`).
 
 = 0.3.3 =
 * Klasik checkout'ta `purchase` artık tek sefer gönderiliyor: teslim paketi `maybe_render_order_received_purchase` ve `woocommerce_thankyou` çakıştığında `render_woocommerce_purchase` zaten işaretlediği için atlanır.
