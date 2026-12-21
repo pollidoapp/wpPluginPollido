@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,9 @@ küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için 
 
 == Upgrade Notice ==
 
+= 0.3.3 =
+Klasik checkout'ta sipariş satışı artık tek sefer gönderilir. Olay kuyruğu, aynı istekte alınan olayları silmeyeceğinde senkronize edildi.
+
 = 0.3.2 =
 Alınan olaylarda WooCommerce hataları düzeltildi ve blok ödeme onay sayfasında sipariş satışı artık gönderiliyor. Kullanıcı tanımlama (identify) ve çıkış (reset) akışı artık sunucu kimliğiyle senkronize çalışıyor.
 
@@ -124,6 +127,10 @@ Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + parlak glif), m
 Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
 
 == Changelog ==
+
+= 0.3.3 =
+* Klasik checkout'ta `purchase` artık tek sefer gönderiliyor: teslim paketi `maybe_render_order_received_purchase` ve `woocommerce_thankyou` çakıştığında `render_woocommerce_purchase` zaten işaretlediği için atlanır.
+* Olay kuyruğu, aynı istekte `setcookie` ile güncellenen çerez değerinin takip edilmesini sağlayan `$_COOKIE` senkronizasyonu ile düzeltildi.
 
 = 0.3.2 =
 * `woocommerce_add_to_cart` parametre sırası düzeltildi: `product_id` artık miktarın önüne geçti, dolayısıyla `Add To Cart` olayları doğru ürün kimliği ve miktarı ile gönderiliyor.

@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,9 @@ Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` an
 
 == Upgrade Notice ==
 
+= 0.3.3 =
+On classic checkout, the purchase event is now sent exactly once. The event queue was synchronized so events queued within the same request are not lost.
+
 = 0.3.2 =
 WooCommerce event handling was fixed and the purchase event is now sent on the block checkout order confirmation page. User identification (identify) and logout (reset) flows are now synchronized with the server-provided identity.
 
@@ -115,6 +118,10 @@ Plugin icon refreshed with the Pollido mark (transparent background + light glyp
 Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
 
 == Changelog ==
+
+= 0.3.3 =
+* On classic checkout, `purchase` is now sent exactly once: `render_woocommerce_purchase` is skipped once flagged by the `maybe_render_order_received_purchase` fallback and the `woocommerce_thankyou` hook.
+* Fixed the event queue to stay synchronized with the `setcookie` cookie value (`$_COOKIE`), so events queued within the same request are no longer dropped.
 
 = 0.3.2 =
 * Fixed the `woocommerce_add_to_cart` parameter order: `product_id` now precedes the quantity, so `Add To Cart` events are sent with the correct product ID and quantity.

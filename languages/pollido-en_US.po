@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Pollido 0.3.2\n"
+"Project-Id-Version: Pollido 0.3.3\n"
 "Report-Msgid-Bugs-To: https://pollido.com\n"
 "POT-Creation-Date: 2026-11-28 20:34+0300\n"
 "PO-Revision-Date: 2026-11-28 20:34+0300\n"
@@ -32,7 +32,7 @@ msgstr "Overview"
 msgid "Pollido Ayarları"
 msgstr "Pollido Settings"
 
-#: includes/class-pollido-plugin.php:855
+#: includes/class-pollido-plugin.php:859
 msgid "Ayarlar"
 msgstr "Settings"
 
@@ -638,7 +638,7 @@ msgstr "Connection successful. The API key was validated (%s environment)."
 msgid "Bağlantı başarılı. API anahtarı doğrulandı."
 msgstr "Connection successful. The API key was validated."
 
-#: includes/class-pollido-plugin.php:828
+#: includes/class-pollido-plugin.php:832
 msgid "Kampanyayı göster"
 msgstr "Show campaign"
 
