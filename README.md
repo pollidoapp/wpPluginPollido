@@ -1,50 +1,50 @@
-# Pollido WordPress Eklentisi
+# Pollido WordPress Plugin
 
-Pollido kampanyalarını WordPress sitelerinde göstermek için hazırlanmış hibrit entegrasyon eklentisi. Kampanya yönetimi mevcut [Pollido panelinde](https://pollido.com/app/dashboard) kalır; WordPress tarafında bağlantı, otomatik gösterim ve temel kullanıcı kapsamı ayarları bulunur.
+A hybrid integration plugin for displaying Pollido campaigns on WordPress sites. Campaign management stays in the existing [Pollido dashboard](https://pollido.com/app/dashboard); the WordPress side covers the connection, automatic display and basic audience scope settings.
 
-## Özellikler
+## Features
 
-- `pk_` public API anahtarını WordPress veritabanında, sunucu tarafında saklama
-- Aynı origin üzerinden çalışan `pollido/v1` REST proxy uçları
-- Sayfa yüklendikten sonra taze HMAC imzalı bağlam üreten `context` akışı
-- `evaluate`, `impression`, `click` ve `close` akışları
-- `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page`, `Pollido.close` JavaScript API'si ve çağrı kuyruğu (`window.Pollido._q`)
-- SPA rota değişimlerinde otomatik sayfa görüntüleme ve kampanya değerlendirmesi
-- WooCommerce teşekkür sayfasında otomatik `$purchase` bildirimi
-- GA4 / Meta Pixel olay köprüsü ve JSON-LD Product Viewed yedeği (isteğe bağlı `auto_track`)
-- `/pollido/v1/page` ve `/pollido/v1/event` REST proxy uç noktaları
-- Atomik veritabanı tablosunda hız sınırı, tekrar oynatma ve idempotency kontrolleri
-- Güvenilir reverse proxy CIDR listesiyle doğru istemci IP çözümlemesi
-- Otomatik kampanya değerlendirme ve gösterim
-- `[pollido_button]` shortcode ile manuel gösterim
-- Giriş yapmış/giriş yapmamış kullanıcı kapsamı
-- Joker karakterli yol istisnaları
-- Gecikme ve tekrar gösterme (`snooze`) ayarları
-- Sandboxlı iframe, CSS izolasyonu ve HTML temizleme
-- İmzalı, `HttpOnly` anonim ziyaretçi cookie'si; oturum açmış kullanıcılar için `wp_<id>` kimliği
+- Storing the `pk_` public API key in the WordPress database, on the server side
+- `pollido/v1` REST proxy endpoints running on the same origin
+- `context` flow producing a fresh HMAC-signed context after the page has loaded
+- `evaluate`, `impression`, `click` and `close` flows
+- `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page`, `Pollido.close` JavaScript API and call queue (`window.Pollido._q`)
+- Automatic page view and campaign evaluation on SPA route changes
+- Automatic `$purchase` reporting on the WooCommerce thank-you page
+- GA4 / Meta Pixel event bridge and JSON-LD Product Viewed fallback (optional `auto_track`)
+- `/pollido/v1/page` and `/pollido/v1/event` REST proxy endpoints
+- Rate limiting, replay and idempotency checks in an atomic database table
+- Accurate client IP resolution with a trusted reverse proxy CIDR list
+- Automatic campaign evaluation and display
+- Manual display with the `[pollido_button]` shortcode
+- Logged-in / logged-out audience scope
+- Wildcard path exclusions
+- Delay and snooze settings
+- Sandboxed iframe, CSS isolation and HTML sanitization
+- Signed `HttpOnly` anonymous visitor cookie; `wp_<id>` identity for logged-in users
 
-## Gereksinimler
+## Requirements
 
-- WordPress 6.4 veya üzeri
-- PHP 7.4 veya üzeri
-- Yayınlanmış bir Pollido web uygulaması ve `pk_` public API anahtarı
+- WordPress 6.4 or later
+- PHP 7.4 or later
+- A published Pollido web application and a `pk_` public API key
 
-## Kurulum
+## Installation
 
-1. Bu klasörü WordPress `wp-content/plugins/pollido` konumuna kopyalayın.
-2. WordPress yönetim ekranından **Pollido** eklentisini etkinleştirin.
-3. **Pollido > Ayarlar** bölümünde HTTPS API adresi ve `pk_` anahtarını girin.
-4. **Bağlantıyı test et** düğmesini çalıştırın.
-5. Otomatik gösterim, kullanıcı kapsamı ve istisna ayarlarını kaydedin.
-6. Site reverse proxy arkasındaysa yalnızca proxy'ye ait CIDR aralıklarını **Güvenilir proxy CIDR listesi** alanına ekleyin.
+1. Copy this folder to the WordPress `wp-content/plugins/pollido` location.
+2. Activate the **Pollido** plugin from the WordPress admin screen.
+3. Enter the HTTPS API address and the `pk_` key under **Pollido > Settings**.
+4. Run the **Test connection** button.
+5. Save the automatic display, audience scope and exclusion settings.
+6. If your site runs behind a reverse proxy, add only the proxy's CIDR ranges to the **Trusted proxy CIDR list** field.
 
-### Manuel gösterim
+### Manual display
 
 ```text
-[pollido_button text="Kampanyayı göster"]
+[pollido_button text="Show campaign"]
 ```
 
-### Olay, satış ve kullanıcı takibi
+### Event, purchase and user tracking
 
 ```js
 Pollido.track("Add To Cart", {
@@ -58,28 +58,28 @@ Pollido.track("Add To Cart", {
 
 Pollido.purchase({ orderId: "ORDER-2026-000123", itemCount: 1 });
 
-Pollido.identify("USER-123"); // girişten sonra
-Pollido.reset();              // çıkıştan sonra
-Pollido.page();               // SPA rota değişiminde veya track_page_views kapalıyken
+Pollido.identify("USER-123"); // after login
+Pollido.reset();              // after logout
+Pollido.page();               // on SPA route changes or when track_page_views is off
 ```
 
-Tüm çağrılar `window.Pollido` üzerinden yapılabilir ve script yüklenmeden önce `window.Pollido._q` kuyruğuna alınır. WooCommerce kullanılıyorsa teşekkür sayfasında sipariş otomatik olarak `orderId` ile bildirilir. Giriş yapan WordPress kullanıcıları `wp_<id>` kimliğiyle otomatik tanıtılır.
+All calls can be made through `window.Pollido` and are queued into `window.Pollido._q` before the script loads. When WooCommerce is in use, the order is automatically reported with its `orderId` on the thank-you page. Logged-in WordPress users are automatically identified with the `wp_<id>` identity.
 
-### Cookie consent ile kullanım
+### Usage with cookie consent
 
-Otomatik gösterimi kapatıp, izin yönetiminiz onay verdiğinde kampanyayı değerlendirebilirsiniz:
+You can turn automatic display off and evaluate the campaign when your consent manager records approval:
 
 ```js
 window.dispatchEvent(new CustomEvent('pollido:open'));
 ```
 
-Tema sınıcı eklemek için:
+To add a theme class:
 
 ```text
-[pollido_button text="Fırsatı keşfet" class="my-button"]
+[pollido_button text="Discover the offer" class="my-button"]
 ```
 
-## Mimari
+## Architecture
 
 ```text
 WordPress frontend
@@ -92,39 +92,39 @@ WordPress frontend
                  └─ https://api.pollido.com/sdk/v1/...
 ```
 
-Tarayıcı API anahtarını görmez. `pk_` anahtarı yalnızca PHP tarafında tutulur ve `X-Api-Key` başlığıyla backend'e gönderilir. Sayfaya yerleştirilen değer, yalnızca aynı origin'deki proxy isteklerini sınırlamak için kullanılan site token'ıdır; API anahtarı değildir.
+The browser never sees the API key. The `pk_` key is kept on the PHP side only and sent to the backend with the `X-Api-Key` header. The value placed on the page is the site token, used solely to restrict proxy requests coming from the same origin; it is not the API key.
 
-Süreli imzalı bağlam önbelleklenen HTML'e gömülmez. Sayfa yüklendikten sonra frontend aynı origin'deki `context` uç noktasından taze bir HMAC imzalı bağlam alır; bu uç nokta kullanıcı kapsamı, yol istisnası ve imzalı anonim ziyaretçi cookie'sini içerir. Böylece tam sayfa cache süresi bağlamın geçerlilik süresini etkilemez.
+The time-limited signed context is not embedded in cached HTML. After the page loads, the frontend fetches a fresh HMAC-signed context from the same-origin `context` endpoint; this endpoint includes the audience scope, path exclusions and the signed anonymous visitor cookie. The full-page cache duration therefore does not affect the context validity time.
 
-Aynı bağlam için yalnızca bir backend değerlendirmesi yapılır; sonuç kısa süreli atomik depoda saklanır ve tekrarlanan istekler aynı kampanya/takip yetkilerini döndürür. `evaluate` cevabındaki her kampanya için deterministik olarak imzalanan bir takip yetkisi oluşturulur. Impression/click/close istekleri özel bir WordPress veritabanı tablosunda atomik olarak işaretlenir; aynı etkileşim veya birbirine çelişen click/close olayları backend'e yeniden yazılmaz.
+Only one backend evaluation is performed per context; the result is stored in a short-lived atomic store and repeated requests return the same campaign/tracking permissions. A deterministically signed tracking permission is created for each campaign in the `evaluate` response. Impression/click/close requests are marked atomically in a dedicated WordPress database table; the same interaction, or conflicting click/close events, is not written to the backend again.
 
-Kampanya HTML'si önce sayfadaki scriptler, event handler öznitelikleri ve tehlikeli URL'lerden arındırılır. Ardından `allow-scripts allow-popups allow-popups-to-escape-sandbox` sandbox'ı ve katı CSP içeren bir iframe içinde gösterilir. Kampanya iframe'i sandbox içinde kalır; yalnızca doğrulanmış CTA yönlendirmesi normal bir yeni sekmede açılabilir. İçerik, WordPress temasının CSS'iyle çakışmaz.
+Campaign HTML is first stripped of scripts, event handler attributes and dangerous URLs. It is then displayed inside an iframe with an `allow-scripts allow-popups allow-popups-to-escape-sandbox` sandbox and a strict CSP. The campaign iframe stays sandboxed; only a verified CTA redirect may open in a normal new tab. The content does not clash with the WordPress theme's CSS.
 
-## Desteklenen kampanya HTML'i
+## Supported campaign HTML
 
-Temizleme katmanı bir allowlist kullanır; listede olmayan her etiket ve öznitelik kaldırılır.
+The sanitization layer uses an allowlist; every tag and attribute not on the list is removed.
 
-**Etiketler:** `html`, `head`, `body`, `title`, `meta`, `style`, `div`, `span`, `main`, `section`, `article`, `header`, `footer`, `nav`, `aside`, `figure`, `figcaption`, `address`, `h1`-`h6`, `p`, `a`, `button`, `img`, `br`, `hr`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `cite`, `q`, `strong`, `b`, `em`, `i`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `code`, `pre`, `kbd`, `samp`, `var`, `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col`, `details`, `summary`, `label`, `time`.
+**Tags:** `html`, `head`, `body`, `title`, `meta`, `style`, `div`, `span`, `main`, `section`, `article`, `header`, `footer`, `nav`, `aside`, `figure`, `figcaption`, `address`, `h1`-`h6`, `p`, `a`, `button`, `img`, `br`, `hr`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `cite`, `q`, `strong`, `b`, `em`, `i`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `code`, `pre`, `kbd`, `samp`, `var`, `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col`, `details`, `summary`, `label`, `time`.
 
-**Öznitelikler:** `charset`, `name`, `content`, `class`, `id`, `title`, `alt`, `src`, `href`, `width`, `height`, `loading`, `decoding`, `data-href`, `data-end`, `style`, `role`, `type`, `tabindex`, `lang`, `dir`, `rel`, `cite`, `datetime`, `colspan`, `rowspan`, `scope`, `headers`, `start`, `reversed`, `value`, `open`; ayrıca `aria-*`, `data-pollido-*` ve `data-mh-*` öznitelikleri.
+**Attributes:** `charset`, `name`, `content`, `class`, `id`, `title`, `alt`, `src`, `href`, `width`, `height`, `loading`, `decoding`, `data-href`, `data-end`, `style`, `role`, `type`, `tabindex`, `lang`, `dir`, `rel`, `cite`, `datetime`, `colspan`, `rowspan`, `scope`, `headers`, `start`, `reversed`, `value`, `open`; plus the `aria-*`, `data-pollido-*` and `data-mh-*` attributes.
 
-**Bilinçli olarak desteklenmeyenler:** `script`, `iframe`, `object`, `embed`, `form`, `input`, `svg`, `video`, `audio`, `source` ve `srcset`. Bu öğeler kampanya görselleri için gerekli olmadığından saldırı yüzeyini küçük tutmak adına kaldırılırlar. Görsel kaynaklarında yalnızca `http`, `https` ve `data:image/*` kabul edilir; `style` özniteliklerindeki `url()` ifadeleri de aynı kurallara tabidir.
+**Deliberately not supported:** `script`, `iframe`, `object`, `embed`, `form`, `input`, `svg`, `video`, `audio`, `source` and `srcset`. These elements are not required for campaign images, so they are removed during sanitization to keep the attack surface small. Only `http`, `https` and `data:image/*` sources are accepted for images; `url()` expressions in `style` attributes follow the same rules.
 
-## Backend sözleşmesi
+## Backend contract
 
-| WordPress uç noktası | Pollido uç noktası |
+| WordPress endpoint | Pollido endpoint |
 |---|---|
 | `POST /pollido/v1/context` | — |
 | `POST /pollido/v1/evaluate` | `POST /sdk/v1/campaigns/evaluate` |
 | `POST /pollido/v1/impression` | `POST /sdk/v1/campaigns/{campaignId}/impression` |
 | `POST /pollido/v1/track` | `POST /sdk/v1/campaigns/{campaignId}/{click\|close}` |
 
-Bir değerlendirme birden fazla uygun kampanya döndürürse eklenti aynı anda bir popup gösterir; bağlantı testi `/sdk/v1/config` üzerinden yapılır ve analytics verisi üretmez.
+If an evaluation returns more than one eligible campaign, the plugin shows a single popup at a time; the connection test runs through `/sdk/v1/config` and does not generate analytics data.
 
-## Filtreler
+## Filters
 
 ```php
-// API taban adresini değiştirmek için.
+// To change the API base URL.
 add_filter(
     'pollido_wp_api_base_url',
     function (string $baseUrl): string {
@@ -132,7 +132,7 @@ add_filter(
     }
 );
 
-// Etkin ayarları değiştirmek için.
+// To change the effective settings.
 add_filter(
     'pollido_wp_settings',
     function (array $settings): array {
@@ -141,7 +141,7 @@ add_filter(
     }
 );
 
-// Güvenilir reverse proxy CIDR listesi.
+// Trusted reverse proxy CIDR list.
 add_filter(
     'pollido_wp_trusted_proxy_cidrs',
     function (array $cidrs): array {
@@ -151,88 +151,88 @@ add_filter(
 );
 ```
 
-## Geliştirme
+## Development
 
 ```bash
-# PHP bağımlılıkları (PHPCS, PHPUnit, PHPCompatibility).
+# PHP dependencies (PHPCS, PHPUnit, PHPCompatibility).
 composer install
 
-# Sözdizimi kontrolü, kod standartları, PHP uyumluluğu ve testler.
+# Syntax check, coding standards, PHP compatibility and tests.
 composer lint
 composer phpcs
-composer phpcbf   # otomatik düzeltilebilen ihlalleri düzeltir
-composer compat   # PHP 7.4+ uyumluluk denetimi
+composer phpcbf   # fixes violations that can be fixed automatically
+composer compat   # PHP 7.4+ compatibility audit
 composer test
 
-# Minify edilmiş JavaScript dosyalarını üretir.
+# Builds the minified JavaScript files.
 npm install
 npm run build
 npm run check
 
-# Eklenti ikonlarını yeniden üretir (headless Chrome gerekir).
+# Regenerates the plugin icons (requires headless Chrome).
 node tools/generate-icon.js
 
-# Çeviri kataloglarını üretir (msgfmt gerekir).
+# Builds the translation catalogs (requires msgfmt).
 php tools/build-translations.php
 msgfmt -o languages/pollido-en_US.mo languages/pollido-en_US.po
 msgfmt -o languages/pollido-tr_TR.mo languages/pollido-tr_TR.po
 
-# Kurulabilir ZIP üretir (üst klasör: pollido/).
+# Builds the installable ZIP (top-level folder: pollido/).
 tools/build-package.sh
 
-# WordPress.org SVN dağıtım ağacını üretir (assets/, trunk/, tags/).
+# Builds the WordPress.org SVN distribution tree (assets/, trunk/, tags/).
 tools/build-svn-release.sh
 
-# WordPress.org dizin başvurusu için İngilizce readme ile dağıtım ağacı.
+# Distribution tree with a selected readme (defaults to readme.txt).
 POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
 ```
 
-CI yapılandırması `.github/workflows/ci.yml` içindedir; PHP 7.4, 8.2 ve 8.3 sürümlerinde lint, PHPCS, uyumluluk ve birim testlerini, ayrıca JavaScript sözdizimi, minify dosyalarının ve ikonun güncelliğini kontrol eder.
+The CI configuration lives in `.github/workflows/ci.yml`; it runs lint, PHPCS, compatibility and unit tests on PHP 7.4, 8.2 and 8.3, and checks the JavaScript syntax, the minified files and the freshness of the icon.
 
-## Görseller
+## Assets
 
-| Dosya | Kullanım |
+| File | Usage |
 |---|---|
-| `assets/images/pollido-mark.svg` | Marka dosyasının kendisi (uygulamadaki `fePollidoApp/public/pollido-mark.svg` ile aynı) |
-| `assets/images/icon-128x128.png` | WordPress.org eklenti ikonu (standart boyut) |
-| `assets/images/icon-256x256.png` | WordPress.org yüksek çözünürlüklü ikon (Retina) |
-| `assets/images/icon.svg` | WordPress.org vektör ikon (PNG yedek zorunludur) |
-| `assets/images/icon-32.png` | WordPress yönetim menüsü ikonu |
-| `assets/screenshots/screenshot-1.png` | Genel bakış paneli |
-| `assets/screenshots/screenshot-2.png` | Ayarlar ekranı |
-| `assets/screenshots/screenshot-3.png` | Eklentiler ekranı |
+| `assets/images/pollido-mark.svg` | The brand mark itself (same as `fePollidoApp/public/pollido-mark.svg` in the app) |
+| `assets/images/icon-128x128.png` | WordPress.org plugin icon (standard size) |
+| `assets/images/icon-256x256.png` | WordPress.org high-resolution icon (Retina) |
+| `assets/images/icon.svg` | WordPress.org vector icon (a PNG fallback is required) |
+| `assets/images/icon-32.png` | WordPress admin menu icon |
+| `assets/screenshots/screenshot-1.png` | Overview panel |
+| `assets/screenshots/screenshot-2.png` | Settings screen |
+| `assets/screenshots/screenshot-3.png` | Plugins screen |
 
-İkonlar `tools/generate-icon.js` ile üretilir: marka, WordPress eklenti ikonu düzenine uygun koyu renkli yuvarlak köşeli bir zemine ortalanarak yerleştirilir ve PNG çıktıları headless Chrome ile vektör kaynaktan rasterleştirilir. Böylece SVG ve PNG dosyaları her zaman birbiriyle tutarlı kalır.
+Icons are generated with `tools/generate-icon.js`: the mark is centered on a dark rounded-corner background that follows the WordPress plugin icon layout, and the PNG outputs are rasterized from the vector source with headless Chrome. This keeps the SVG and PNG files consistent at all times.
 
-Ekran görüntüleri headless Chrome üzerinden `tools/capture-screenshots.js` ile üretilir (CDP üzerinden 1200×900 @2x).
+Screenshots are produced via headless Chrome with `tools/capture-screenshots.js` (1200×900 @2x over CDP).
 
-## WordPress.org dağıtımı
+## WordPress.org distribution
 
-`tools/build-svn-release.sh` komutu, eklenti deposunun beklediği SVN düzenini üretir:
+The `tools/build-svn-release.sh` command produces the SVN layout expected by the plugin repository:
 
 ```text
 build/svn/pollido/
-  assets/            <- depo seviyesi varlıklar (trunk'in yanında)
+  assets/            <- repository-level assets (next to trunk)
     icon-128x128.png
     icon-256x256.png
     icon.svg
     screenshot-1.png
     screenshot-2.png
     screenshot-3.png
-  trunk/             <- geliştirme sürümü
-  tags/0.3.4/        <- yayınlanan sürüm
+  trunk/             <- development version
+  tags/0.3.4/        <- released version
 ```
 
-WordPress.org ikonu ve ekran görüntülerini `trunk/assets` içinden değil, **depo kökündeki `assets/`** klasöründen okur. Bu nedenle ikon ve ekran görüntüleri trunk kopyasında `assets/images` ve `assets/screenshots` altında tutulur, dağıtım ağacına ise yukarıdaki adlarla kopyalanır.
+WordPress.org reads the icon and screenshots from the **repository-root `assets/`** folder, not from `trunk/assets`. For this reason the icon and screenshots are kept under `assets/images` and `assets/screenshots` in the trunk copy and copied into the distribution tree with the names above.
 
-Yükleme sonrası MIME türleri bir kez tanımlanmalıdır:
+After uploading, MIME types must be set once:
 
 ```bash
 svn propset svn:mime-type image/png assets/*.png
 svn propset svn:mime-type image/svg+xml assets/*.svg
 ```
 
-Sürüm yayını:
+Release:
 
 ```bash
 POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
@@ -242,19 +242,19 @@ svn cp https://plugins.svn.wordpress.org/pollido/trunk \
     https://plugins.svn.wordpress.org/pollido/tags/0.3.4 -m 'Tag 0.3.4'
 ```
 
-### Plugin header kararları
+### Plugin header decisions
 
-- **`Icon URI` eklenmedi.** WordPress.org ikonu depo kökündeki `assets/icon-256x256.png` ve `assets/icon.svg` dosyalarından sunar; uzak bir `Icon URI` eklemek kırık bağlantı riski taşır ve gereksizdir.
-- **`Update URI` eklenmedi.** Bu başlık, eklenti kendi güncelleme sunucusunu bildirmek için kullanılır. WordPress.org dizininde barındırılan eklentilerde tanımlanırsa dizin güncellemeleri devre dışı kalır.
-- **`Stable tag: 0.3.4`** `readme.txt` başlığında `pollido.php` içindeki `Version` değeriyle ve SVN `tags/0.3.4` etiketiyle eşleşir.
+- **No `Icon URI`.** WordPress.org serves the icon from `assets/icon-256x256.png` and `assets/icon.svg` at the repository root; adding a remote `Icon URI` risks broken links and is unnecessary.
+- **No `Update URI`.** This header lets the plugin announce its own update server. When defined for plugins hosted in the WordPress.org directory, directory updates are disabled.
+- **`Stable tag: 0.3.4`** in the `readme.txt` header matches the `Version` value in `pollido.php` and the SVN `tags/0.3.4` tag.
 
-### Readme dili
+### Readme language
 
-Dizin başvurusu İngilizce `readme.txt` bekler. Depodaki `readme.txt` Türkçedir (ürünün birincil dili) ve Türkçe okuyucular için korunmuştur. İngilizce varyant `readme.en_US.txt` dosyasındadır ve dağıtım ağacı `POLLIDO_README=readme.en_US.txt` değişkeniyle üretilir.
+The repository keeps two WordPress readmes: `readme.txt` and `readme.en_US.txt`. Both are currently written in **Turkish**, the product's primary language (the `readme.en_US.txt` variant was translated into Turkish on 2026-12-22). Note that WordPress.org expects an **English** `readme.txt` for directory submission, so an English readme must be prepared before publishing to the WordPress.org directory. The distribution tree selects the readme with the `POLLIDO_README` environment variable (defaults to `readme.txt`).
 
-## Çeviriler
+## Translations
 
-Kaynak dil Türkçedir. `languages/pollido.pot` şablon dosyası, `pollido-tr_TR` ve `pollido-en_US` katalogları ise derlenmiş `.mo` dosyalarıdır. Yeni metin eklediğinizde:
+The source language is Turkish. `languages/pollido.pot` is the template file, and the `pollido-tr_TR` and `pollido-en_US` catalogs are compiled `.mo` files. When you add new strings:
 
 ```bash
 xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-version=0.3.4 \
@@ -263,20 +263,20 @@ xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-versi
   -o languages/pollido.pot pollido.php includes/*.php uninstall.php
 ```
 
-## Paketleme
+## Packaging
 
 ```bash
 tools/build-package.sh
 ```
 
-Arşiv, üst düzeyde `pollido/` klasörü içermelidir; aksi halde WordPress klasörü ZIP dosya adından türetir ve eklenti klasörü yanlış adla kurulur. Paket yalnızca çalışma zamanı dosyalarını içerir (`tools/`, `vendor/` ve `node_modules/` dağıtıma dahil edilmez). WordPress.org için ekran görüntüleri ve eklenti ikonu ayrıca hazırlanmalıdır; GPL-2.0 lisans metni pakete dahildir.
+The archive must contain a top-level `pollido/` folder; otherwise WordPress derives the folder name from the ZIP file name and the plugin is installed under the wrong name. The package contains only runtime files (`tools/`, `vendor/` and `node_modules/` are not distributed). For WordPress.org, screenshots and the plugin icon must be prepared separately; the GPL-2.0 license text is included in the package.
 
-## Gizlilik
+## Privacy
 
-- Anonim ziyaretçiler için rastgele ve imzalı `pollido_anonymous_id` cookie'si oluşturulur; cookie `HttpOnly` olarak tutulur.
-- Hız sınırı sayaçları, tekrar oynatma kayıtları ve kısa ömürlü değerlendirme sonuçları WordPress veritabanındaki `wp_pollido_guards` tablosunda saklanır; anahtarlar karma olarak tutulur ve süreleri dolduğunda temizlenir.
-- Giriş yapmış WordPress kullanıcılarında kararlı ve pseudonym (`wp_<id>`) kimlik gönderilir. Bu değer doğrudan kişisel veri değilse de hesap sahibiyle ilişkilendirilebilir.
-- Sayfa URL'si/yolu, dil, oturum durumu ve etkileşim türü Pollido backend'ine gönderilir.
-- E-posta, ad, telefon veya diğer kişisel iletişim bilgileri gönderilmez.
-- Site sahibi, ziyaretçi verisinin üçüncü taraf bir işlemciye aktarılması için geçerli rıza ve gizlilik metni sağlamaktan sorumludur.
-- Eklenti kaldırıldığında ayarlar, site token'ı, koruma tablosu ve anonim cookie silinir.
+- A random, signed `pollido_anonymous_id` cookie is created for anonymous visitors; the cookie is kept `HttpOnly`.
+- Rate limit counters, replay records and short-lived evaluation results are stored in the `wp_pollido_guards` table of the WordPress database; key values are kept hashed and records are removed once they expire.
+- For logged-in WordPress users, a stable pseudonym (`wp_<id>`) identity is sent. Although this value is not direct personal data, it can be associated with the account holder.
+- The page URL/path, language, session state and interaction type are sent to the Pollido backend.
+- No email address, name, phone number or other personal contact information is transmitted.
+- The site owner is responsible for providing valid consent and a privacy notice when visitor data is transferred to a third-party processor.
+- When the plugin is removed, the settings, site token, guards table and anonymous cookie are deleted.

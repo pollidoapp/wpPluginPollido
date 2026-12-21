@@ -19,12 +19,12 @@
 | `tests/UserIdentityTest.php` | **Yeni** — 4 birim testi (anonim/giriş yapmış × dolu/boş `userId`) |
 | `pollido.php` | `Version: 0.3.4` + `POLLIDO_WP_VERSION` |
 | `package.json` | `version: 0.3.4` |
-| `README.md` | SVN yayın referansları 0.3.4 |
-| `readme.txt` / `readme.en_US.txt` | `Stable tag: 0.3.4`, Upgrade Notice + Changelog girdileri |
+| `README.md` | SVN yayın referansları 0.3.4 + İngilizce'ye çevrildi |
+| `readme.txt` / `readme.en_US.txt` | `Stable tag: 0.3.4`, Upgrade Notice + Changelog girdileri; `readme.en_US.txt` Türkçe'ye çevrildi |
 | `tools/build-translations.php` | `Project-Id-Version: Pollido 0.3.4` |
 | `languages/pollido.pot`, `*.po`, `*.mo` | Yeniden üretildi (181/181 dizi, sürüm başlıkları güncel) |
 
-Commit'ler: `27aade9` (fix) → `2b7447d` (chore: sürüm) → `716eddc` + `9baa02c` (docs) → `b3515a7` (rapor) → stil temizliği commit'i.
+Commit'ler: `27aade9` (fix) → `2b7447d` (chore: sürüm) → `716eddc` + `9baa02c` (docs) → `b3515a7` (rapor) → stil temizliği → readme dilleri (README.md EN, readme.en_US.txt TR).
 
 ## 3. userId Sunucu Tercihi (Güvenlik Düzeltmesi)
 

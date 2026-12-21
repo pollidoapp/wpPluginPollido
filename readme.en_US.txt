@@ -8,198 +8,198 @@ Stable tag: 0.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display Pollido popup campaigns on WordPress sites and measure impressions and interactions.
+WordPress sitelerinde Pollido popup kampanyalarını gösterir, gösterim ve etkileşimleri ölçer.
 
 == Description ==
 
-The Pollido plugin connects popup campaigns published in the Pollido dashboard to your WordPress site.
+Pollido eklentisi, Pollido panelinde yayınlanan popup kampanyalarını WordPress sitenize bağlar.
 
-Campaign content, A/B tests, the approval and publishing workflow are handled in the existing Pollido dashboard. On the WordPress side you manage the API connection, automatic display rules, audience scope, delay, snooze and path exclusions.
+Kampanya içeriği, A/B testleri, onay ve yayınlama iş akışı mevcut Pollido panelinde yürütülür. WordPress tarafında API bağlantısını, otomatik gösterim kurallarını, kullanıcı kapsamını, gecikmeyi, snooze ayarını ve yol istisnalarını yönetirsiniz.
 
-Features:
+Özellikler:
 
-* Stores the public API key securely on the WordPress server
-* Generates a fresh HMAC signed page context after the page has loaded
-* Reports page views, impressions, clicks and close events to the backend
-* `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page` and `Pollido.close` JavaScript API
-* Automatic page view tracking on SPA route changes
-* Automatic WooCommerce order reporting as a purchase event on the thank-you page
-* Optional Google Analytics 4 / Meta Pixel event bridge and JSON-LD Product Viewed fallback
-* Rate limiting and replay protection in an atomic database table
-* Client IP resolution with a trusted reverse proxy CIDR list
-* Renders campaign HTML inside a sandboxed iframe with a strict CSP, isolated from theme CSS
-* Targets logged-in and logged-out visitors separately
-* URL wildcard path exclusions
-* Signed and `HttpOnly` anonymous visitor cookie
-* Shortcode for manual campaign triggering
-* Programmatically generated plugin icon and WordPress admin menu icon
+* Public API anahtarını WordPress sunucusunda güvenli biçimde saklar
+* Sayfa yüklendikten sonra taze HMAC imzalı sayfa bağlamı üretir
+* Sayfa görüntüleme, impression, click ve close olaylarını backend'e bildirir
+* `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page` ve `Pollido.close` JavaScript API'si
+* SPA rota değişimlerinde otomatik sayfa görüntüleme takibi
+* WooCommerce siparişlerini teşekkür sayfasında otomatik olarak satış olayı olarak bildirir
+* İsteğe bağlı Google Analytics 4 / Meta Pixel olay köprüsü ve JSON-LD Product Viewed yedeği
+* Atomik veritabanı tablosunda hız sınırı ve tekrar oynatma koruması
+* Güvenilir reverse proxy CIDR listesiyle istemci IP çözümlemesi
+* Kampanya HTML'sini katı CSP'li sandboxed iframe içinde, tema CSS'inden yalıtarak gösterir
+* Giriş yapmış ve giriş yapmamış ziyaretçileri ayrı hedefler
+* URL joker karakterli yol istisnaları
+* İmzalı ve `HttpOnly` anonim ziyaretçi cookie'si
+* Manuel kampanya tetikleme için shortcode
+* Programatik olarak üretilen eklenti ikonu ve WordPress yönetim menüsü ikonu
 
 == Screenshots ==
 
-1. Pollido overview page: campaign management and the manual trigger shortcode.
-2. Pollido settings: API address, public API key, audience scope, path exclusions, trusted proxy CIDR list and the connection test.
-3. The Pollido plugin listed as active on the plugins screen.
+1. Pollido genel bakış sayfası: kampanya yönetimi ve manuel tetikleme shortcode'u.
+2. Pollido ayarları: API adresi, public API anahtarı, kullanıcı kapsamı, yol istisnaları, güvenilir proxy CIDR listesi ve bağlantı testi.
+3. Eklentiler ekranında Pollido'nun etkin durumda listelenmesi.
 
 == Installation ==
 
-1. Upload the `pollido` folder to `/wp-content/plugins/` or install the ZIP file from the WordPress admin screen.
-2. Open **Pollido > Settings**.
-3. Verify the API address (default: `https://api.pollido.com`).
-4. Enter the **public (`pk_`)** API key that you created in the Pollido dashboard.
-5. Use the **Test connection** button to validate the API key.
-6. Save the automatic display and audience scope options.
-7. If your site runs behind a reverse proxy, add only the real proxy CIDR ranges to the trusted proxy list.
-8. In the Pollido dashboard (`https://pollido.com/app/dashboard`), create a web application and publish a test campaign in the development environment; visit a matching page to verify that the popup appears and the impression counter increases.
-9. Switch to the live `pk_live_` key after testing. Enable **Automatic event tracking** or **WooCommerce purchase tracking** if you need event and purchase attribution.
+1. `pollido` klasörünü `/wp-content/plugins/` dizinine yükleyin veya ZIP dosyasını WordPress yönetim ekranından kurun.
+2. **Pollido > Ayarlar** bölümünü açın.
+3. API adresini doğrulayın (varsayılan: `https://api.pollido.com`).
+4. Pollido panelinde oluşturduğunuz **public (`pk_`)** API anahtarını girin.
+5. **Bağlantıyı test et** düğmesiyle API anahtarını doğrulayın.
+6. Otomatik gösterim ve kullanıcı kapsamı seçeneklerini kaydedin.
+7. Site reverse proxy arkasındaysa yalnızca gerçek proxy CIDR aralıklarını güvenilir proxy listesine ekleyin.
+8. Pollido panelinde (`https://pollido.com/app/dashboard`) bir Web uygulaması oluşturup development ortamında bir test kampanyası yayınlayın; kurala uyan bir sayfayı ziyaret ederek popup'ın göründüğünü ve gösterim sayacının arttığını doğrulayın.
+9. Test sonrası canlı `pk_live_` anahtarına geçin. Olay ve satış atıfları gerekiyorsa **Otomatik olay takibi** veya **WooCommerce satış takibi** seçeneklerini etkinleştirin.
 
-Campaigns are created and published in the Pollido dashboard at `https://pollido.com/app/dashboard`. Logged-in WordPress users are automatically identified with `wp_<id>`. From your own code you can call `Pollido.track("Add To Cart", { productId: "123" })`, `Pollido.purchase({ orderId: "ORDER-123" })`, `Pollido.identify("CUSTOMER-123")`, `Pollido.reset()` or `Pollido.page()`. Calls can be queued before the script loads through `window.Pollido._q`.
+Kampanyalar `https://pollido.com/app/dashboard` adresindeki Pollido panelinde oluşturulur ve yayınlanır. Giriş yapan WordPress kullanıcıları `wp_<id>` kimliğiyle otomatik tanıtılır. Kendi kodunuzdan `Pollido.track("Add To Cart", { productId: "123" })`, `Pollido.purchase({ orderId: "ORDER-123" })`, `Pollido.identify("CUSTOMER-123")`, `Pollido.reset()` veya `Pollido.page()` çağırabilirsiniz. Çağrılar script yüklenmeden önce `window.Pollido._q` üzerinden kuyruğa alınabilir.
 
 == External Services ==
 
-This plugin connects to `https://api.pollido.com` by default. The connection test uses the `/sdk/v1/config` endpoint and does not generate analytics data. During campaign evaluation, event tracking and interaction tracking, an anonymous visitor identifier, the page URL/path, the page language, the session state, campaign/experiment identifiers, custom event names/properties, purchase order identifiers and the impression/click/close event type are sent to the Pollido backend. For logged-in users the WordPress user identity may be sent as `wp_<id>`, or the pseudonymous identifier you provide through `Pollido.identify()`. If automatic event tracking is enabled, e-commerce events from Google Analytics 4 or Meta Pixel (and JSON-LD product data) are also forwarded as Pollido events. This data is used for campaign targeting, frequency capping, attribution and interaction analytics.
+Bu eklenti varsayılan olarak `https://api.pollido.com` adresine bağlanır. Bağlantı testi `/sdk/v1/config` uç noktasını kullanır ve analytics verisi üretmez. Kampanya değerlendirme, olay takibi ve etkileşim takibi sırasında anonim ziyaretçi kimliği, sayfa URL'si/yolu, sayfa dili, oturum durumu, kampanya/deneyim kimlikleri, özel olay adları/öznitelikleri, satış sipariş kimlikleri ve impression/click/close olay türü Pollido backend'ine gönderilir. Giriş yapmış kullanıcılarda WordPress kullanıcı kimliği `wp_<id>` biçiminde veya `Pollido.identify()` ile sağladığınız sözde kimlik olarak gönderilebilir. Otomatik olay takibi etkinse Google Analytics 4 veya Meta Pixel kaynaklı e-ticaret olayları (ve JSON-LD ürün verisi) de Pollido olayları olarak iletilir. Bu veriler kampanya hedefleme, sıklık sınırlama, atıf ve etkileşim analitiği için kullanılır.
 
-The site owner is responsible for obtaining valid consent, providing a privacy notice and applying appropriate cookie management when visitor data is shared with a third-party processor. Please review Pollido's current privacy and cookie policies for privacy and cookie practices.
+Ziyaretçi verisi üçüncü taraf bir işlemciyle paylaşıldığında site sahibi geçerli rıza sağlamaktan, gizlilik bildirimi sunmaktan ve uygun çerez yönetimi uygulamaktan sorumludur. Gizlilik ve çerez uygulamaları için lütfen Pollido'nun güncel gizlilik ve çerez politikalarını inceleyin.
 
-Rate limit counters, replay records and short-lived evaluation results are stored in the `wp_pollido_guards` table of the WordPress database. Key values are kept hashed and records are removed once they expire. The table is deleted when the plugin is uninstalled.
+Hız sınırı sayaçları, tekrar oynatma kayıtları ve kısa ömürlü değerlendirme sonuçları WordPress veritabanındaki `wp_pollido_guards` tablosunda saklanır. Anahtar değerleri karma olarak tutulur ve süreleri dolduğunda kayıtlar temizlenir. Tablo, eklenti kaldırıldığında silinir.
 
 == Frequently Asked Questions ==
 
-= Can I show a campaign with a WordPress shortcode? =
+= WordPress shortcode ile kampanya gösterebilir miyim? =
 
-Yes. Add `[pollido_button text="Show campaign"]` to your content. You can use the `class` parameter to match your theme:
+Evet. İçeriğinize `[pollido_button text="Kampanyayı göster"]` ekleyin. Butonu temaya uydurmak için `class` parametresini kullanabilirsiniz:
 
-`[pollido_button text="Discover the offer" class="my-button"]`
+`[pollido_button text="Fırsatı keşfet" class="my-button"]`
 
-= Does the shortcode trigger an automatic evaluation? =
+= Shortcode otomatik değerlendirme tetikler mi? =
 
-When automatic display is disabled, the campaign is only evaluated after the shortcode button is pressed.
+Otomatik gösterim kapalıyken kampanya yalnızca shortcode butonuna basıldıktan sonra değerlendirilir.
 
-= Is the API key exposed to the browser? =
+= API anahtarı tarayıcıya açığa çıkıyor mu? =
 
-No. The `pk_` key is stored on the server and only used through the WordPress REST proxy endpoints. The site-specific request token is used solely to restrict proxy requests to the same origin.
+Hayır. `pk_` anahtarı sunucuda saklanır ve yalnızca WordPress REST proxy uç noktaları üzerinden kullanılır. Siteye özel istek token'ı yalnızca aynı origin'deki proxy isteklerini sınırlamak için kullanılır.
 
-= Does the plugin collect visitor personal data? =
+= Eklenti ziyaretçi kişisel verisi topluyor mu? =
 
-A random, signed and `HttpOnly` anonymous identifier is created for visitors. When a WordPress user is logged in, a pseudonym that can be linked to the account (`wp_<id>`) is sent to the backend. The page URL/path, language, session state and interaction type are sent as well; no email address, name or phone number is transmitted. The site owner is responsible for valid consent and a privacy notice when visitor data is shared with a third-party processor.
+Ziyaretçiler için rastgele, imzalı ve `HttpOnly` bir anonim kimlik oluşturulur. WordPress kullanıcısı giriş yapmışsa hesapla ilişkilendirilebilen sözde kimlik (`wp_<id>`) backend'e gönderilir. Sayfa URL'si/yolu, dil, oturum durumu ve etkileşim türü de gönderilir; e-posta adresi, ad veya telefon numarası iletilmez. Ziyaretçi verisi üçüncü taraf bir işlemciyle paylaşıldığında site sahibi geçerli rıza ve gizlilik bildirimi sağlamaktan sorumludur.
 
-= Which HTML tags are supported in campaign content? =
+= Kampanya içeriğinde hangi HTML etiketleri destekleniyor? =
 
-Campaign HTML is sanitized on the client side with an allowlist, and only listed tags and attributes are kept. Supported: text and heading tags (`p`, `h1`-`h6`, `strong`, `em`, `ul`, `ol`, `li`, `dl`, `blockquote`, `code`, `pre`, etc.), table tags (`table`, `thead`, `tbody`, `tr`, `th`, `td`), `figure`, `details`/`summary`, `img`, `a`, `button` and `time`. The `aria-*` and `data-pollido-*` / `data-mh-*` attributes are kept as well.
+Kampanya HTML'i istemci tarafında bir allowlist ile temizlenir ve yalnızca listelenen etiket ve öznitelikler korunur. Desteklenenler: metin ve başlık etiketleri (`p`, `h1`-`h6`, `strong`, `em`, `ul`, `ol`, `li`, `dl`, `blockquote`, `code`, `pre` vb.), tablo etiketleri (`table`, `thead`, `tbody`, `tr`, `th`, `td`), `figure`, `details`/`summary`, `img`, `a`, `button` ve `time`. `aria-*` ile `data-pollido-*` / `data-mh-*` öznitelikleri de korunur.
 
-Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` and `input`, `svg`, `video`, `audio`, `source` and the `srcset` attribute. These elements are not required for campaign images, so they are removed during sanitization to keep the attack surface small. Only `https`, `http` and `data:image/*` sources are accepted for images. Google Fonts stylesheets (`https://fonts.googleapis.com`) are supported via `<link rel="stylesheet">`.
+Bilinçli olarak **desteklenmeyenler**: `script`, `iframe`, `object`, `embed`, `form` ve `input`, `svg`, `video`, `audio`, `source` ile `srcset` özniteliği. Bu öğeler kampanya görselleri için gerekli olmadığından saldırı yüzeyini küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için yalnızca `https`, `http` ve `data:image/*` kaynakları kabul edilir. Google Fonts stil dosyaları (`https://fonts.googleapis.com`) `<link rel="stylesheet">` ile desteklenir.
 
 == Upgrade Notice ==
 
 = 0.3.4 =
-For logged-in users, events are now always attributed to the server-computed identity (wp_<id>); the browser-sent userId is ignored.
+Giriş yapmış kullanıcılarda olaylar artık daima sunucunun hesapladığı kimlikle (wp_<id>) işaretlenir; tarayıcının gönderdiği userId yok sayılır.
 
 = 0.3.3 =
-On classic checkout, the purchase event is now sent exactly once. The event queue was synchronized so events queued within the same request are not lost.
+Klasik checkout'ta purchase olayı artık tam olarak bir kez gönderilir. Olay kuyruğu senkronize edildi; aynı istekte kuyruğa alınan olaylar kaybolmaz.
 
 = 0.3.2 =
-WooCommerce event handling was fixed and the purchase event is now sent on the block checkout order confirmation page. User identification (identify) and logout (reset) flows are now synchronized with the server-provided identity.
+WooCommerce olay yönetimi düzeltildi ve purchase olayı artık blok ödeme sipariş onay sayfasında gönderiliyor. Kullanıcı tanımlama (identify) ve çıkış (reset) akışları sunucunun sağladığı kimlikle senkronize çalışıyor.
 
 = 0.3.1 =
-Standard event tracking was added. If you use GA4 or Meta Pixel, turn on the **Automatic event tracking** setting.
+Standart olay takibi eklendi. GA4 veya Meta Pixel kullanıyorsanız **Otomatik olay takibi** ayarını açın.
 
 = 0.3.0 =
-Events, purchases, user identification and SPA page tracking were added. Review the **Pollido > Settings** screen for the new options.
+Olay, satış, kullanıcı tanımlama ve SPA sayfa takibi eklendi. Yeni ayarlar için **Pollido > Ayarlar** ekranını kontrol edin.
 
 = 0.2.4 =
-`http`/`https` image `url()` values in `style` attributes and `<style>` tags are now preserved; popup images are visible.
+`style` özniteliklerindeki ve `<style>` etiketlerindeki `http`/`https` görsel `url()` değerleri artık korunuyor; popup görselleri görünür.
 
 = 0.2.3 =
-Admin menu icon now fully opaque on **every admin page** (inline style via `admin_head`). Previous version only loaded CSS on plugin pages; menu renders everywhere.
+Admin menü ikonu artık **her admin sayfasında** tam opak (inline style via `admin_head`). Önceki sürüm CSS'i yalnızca eklenti sayfalarında yüklüyordu; menü her yerde render ediliyor.
 
 = 0.2.2 =
-Admin menu icon stays fully opaque in passive state (WP core `opacity: 0.6` overridden). Glow effect made fully opaque.
+Admin menü ikonu passive durumda tam opak kalıyor (WP core `opacity: 0.6` geçersiz kılındı). Glow efekti tam opak yapıldı.
 
 = 0.2.1 =
-Plugin icon refreshed with the Pollido mark (transparent background + light glyph), menu icon sizes reduced to WordPress standards (20/40px). Brand logo added to admin screen titles.
+Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + açık glif), menü ikonu boyutları WordPress standartlarına (20/40px) indirildi. Admin ekran başlıklarına marka logosu eklendi.
 
 = 0.2.0 =
-Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
+Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartları uyumu eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırın.
 
 == Changelog ==
 
 = 0.3.4 =
-* Security: for logged-in users, the server-computed `userId` is preferred in `create_page_context()` and the REST `event()` endpoint. The browser-sent `userId` is only honoured for anonymous visitors (the manual `Pollido.identify()` flow), so events can never be attributed to an identity the server did not compute.
-* Added unit tests for the `create_page_context()` identity rules (`tests/UserIdentityTest.php`).
+* Güvenlik: Giriş yapmış kullanıcılarda `create_page_context()` ve REST `event()` ucunda sunucunun hesapladığı `userId` tercih edilir. Tarayıcının gönderdiği `userId` yalnızca anonim ziyaretçilerde (manuel `Pollido.identify()` akışı) dikkate alınır; böylece olaylar sunucunun hesaplamadığı bir kimliğe asla atanamaz.
+* `create_page_context()` kimlik kuralları için birim testleri eklendi (`tests/UserIdentityTest.php`).
 
 = 0.3.3 =
-* On classic checkout, `purchase` is now sent exactly once: `render_woocommerce_purchase` is skipped once flagged by the `maybe_render_order_received_purchase` fallback and the `woocommerce_thankyou` hook.
-* Fixed the event queue to stay synchronized with the `setcookie` cookie value (`$_COOKIE`), so events queued within the same request are no longer dropped.
+* Klasik checkout'ta `purchase` artık tam olarak bir kez gönderiliyor: `maybe_render_order_received_purchase` yedeği ve `woocommerce_thankyou` kancası tarafından işaretlendikten sonra `render_woocommerce_purchase` atlanır.
+* Olay kuyruğu, `setcookie` çerez değeriyle (`$_COOKIE`) senkron kalacak şekilde düzeltildi; aynı istekte kuyruğa alınan olaylar artık düşmüyor.
 
 = 0.3.2 =
-* Fixed the `woocommerce_add_to_cart` parameter order: `product_id` now precedes the quantity, so `Add To Cart` events are sent with the correct product ID and quantity.
-* `woocommerce_cart_item_removed` now reads from `WC_Cart::removed_cart_contents`; `Remove From Cart` events are fired.
-* The purchase event is now sent on the block checkout order confirmation page (`order-received`): once the order key is validated, the `purchase` event is emitted. Protection added against double-sending with the classic thank-you template.
-* Fixed the `identify`/`reset` flow: the server-provided `userId` is now read by the SDK. Users are automatically identified on login and the identity is cleared on logout (anonymous visitor identity is preserved).
-* Added `userId` to the `PollidoWP` configuration.
+* `woocommerce_add_to_cart` parametre sırası düzeltildi: `product_id` artık miktardan önce gelir; `Add To Cart` olayları doğru ürün kimliği ve miktarıyla gönderilir.
+* `woocommerce_cart_item_removed` artık `WC_Cart::removed_cart_contents` kaynağından okur; `Remove From Cart` olayları tetiklenir.
+* Purchase olayı artık blok ödeme sipariş onay sayfasında (`order-received`) gönderiliyor: sipariş anahtarı doğrulandıktan sonra `purchase` olayı yayılır. Klasik teşekkür şablonuyla çift gönderilme koruması eklendi.
+* `identify`/`reset` akışı düzeltildi: sunucunun sağladığı `userId` artık SDK tarafından okunur. Kullanıcılar girişte otomatik tanımlanır, çıkışta kimlik temizlenir (anonim ziyaretçi kimliği korunur).
+* `PollidoWP` yapılandırmasına `userId` eklendi.
 
 = 0.3.1 =
-* Added the `Pollido_Standard_Events` module: standard events that GA4 and Meta Pixel never send (`Coupon Applied`, `Login`, `Sign Up`) are reported automatically.
-* When automatic event tracking is off, `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed` and `Begin Checkout` are also sent by the plugin.
-* Events triggered during AJAX, REST and login requests are queued in a short-lived cookie and flushed on the next page load.
-* New setting: **Pollido > Settings > Standard events** (on by default). The event list can be customized with the `pollido_standard_events` filter.
+* `Pollido_Standard_Events` modülü eklendi: GA4'ün ve Meta Pixel'in hiç göndermediği standart olaylar (`Coupon Applied`, `Login`, `Sign Up`) otomatik bildirilir.
+* Otomatik olay takibi kapalıyken `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed` ve `Begin Checkout` olayları da eklenti tarafından gönderilir.
+* AJAX, REST ve giriş istekleri sırasında tetiklenen olaylar kısa ömürlü bir cookie'de kuyruğa alınır ve sonraki sayfa yüklemesinde aktarılır.
+* Yeni ayar: **Pollido > Ayarlar > Standart olaylar** (varsayılan açık). Olay listesi `pollido_standard_events` filtresiyle özelleştirilebilir.
 
 = 0.3.0 =
-* Added the `Pollido` JavaScript API: `init`, `identify`, `reset`, `track`, `purchase`, `page` and `close`; calls made before the script loads are queued.
-* Added `/page` and `/event` endpoints to the public REST proxy; event names and properties are validated against backend SDK limits.
-* `$purchase` events are sent with `orderId`; WooCommerce orders are reported automatically on the thank-you page.
-* Page views and campaign evaluation run on SPA route changes and can be disabled with the `track_page_views` setting.
-* Google Analytics 4 / Meta Pixel event bridge and JSON-LD Product Viewed fallback can be enabled with the `auto_track` setting.
-* Added custom user identification via `Pollido.identify()` alongside the automatic `wp_<id>` identity for logged-in WordPress users.
-* Google Fonts stylesheet links are safely preserved inside the popup iframe.
-* Redesigned the Overview screen with a status summary, setup progress, step-by-step checklist, dynamic "Next step" guidance and integration status cards.
-* Added a docs-aligned test/live key notice, copyable event/purchase examples and CSP guidance to the admin screens.
+* `Pollido` JavaScript API'si eklendi: `init`, `identify`, `reset`, `track`, `purchase`, `page` ve `close`; script yüklenmeden önce yapılan çağrılar kuyruğa alınır.
+* Public REST proxy'ye `/page` ve `/event` uç noktaları eklendi; olay adları ve öznitelikler backend SDK sınırlarına göre doğrulanır.
+* `$purchase` olayları `orderId` ile gönderilir; WooCommerce siparişleri teşekkür sayfasında otomatik bildirilir.
+* Sayfa görüntüleme ve kampanya değerlendirmesi SPA rota değişimlerinde çalışır; `track_page_views` ayarıyla kapatılabilir.
+* Google Analytics 4 / Meta Pixel olay köprüsü ve JSON-LD Product Viewed yedeği `auto_track` ayarıyla etkinleştirilebilir.
+* Giriş yapan WordPress kullanıcıları için otomatik `wp_<id>` kimliğine ek olarak `Pollido.identify()` ile özel kullanıcı tanımlama eklendi.
+* Google Fonts stil bağlantıları popup iframe'i içinde güvenle korunur.
+* Genel Bakış ekranı yeniden tasarlandı: durum özeti, kurulum ilerlemesi, adım adım kontrol listesi, dinamik "Sıradaki adım" yönlendirmesi ve entegrasyon durum kartları.
+* Yönetim ekranlarına dokümantasyonla uyumlu test/canlı anahtar uyarısı, kopyalanabilir olay/satış örnekleri ve CSP rehberi eklendi.
 
 = 0.2.4 =
-* Fixed popup images: CSS `url()` sanitization now allows `http`, `https` and safe `data:image/*` sources.
-* Previously HTTPS image URLs were replaced with `none`, so background images were not displayed.
+* Popup görselleri düzeltildi: CSS `url()` temizleme artık `http`, `https` ve güvenli `data:image/*` kaynaklarına izin veriyor.
+* Önceki sürümde HTTPS görsel URL'leri `none` ile değiştirildiğinden arka plan görselleri görüntülenmiyordu.
 
 = 0.2.3 =
-* Admin menu icon opacity fix — inline style via `admin_head` (works on every admin page).
-* Previous version only loaded CSS on plugin pages; menu renders on every page.
+* Admin menü ikonu opaklık düzeltmesi — inline style via `admin_head` (her admin sayfasında çalışır).
+* Önceki sürüm CSS'i yalnızca eklenti sayfalarında yüklüyordu; menü her sayfada render edilir.
 
 = 0.2.2 =
-* Admin menu icon stays fully opaque in passive state (WP core `opacity: 0.6` overridden).
-* Glow filter `flood-opacity` removed, made fully opaque.
-* Admin CSS override added for menu icon `opacity: 1`.
+* Admin menü ikonu passive durumda tam opak kalır (WP core `opacity: 0.6` geçersiz kılındı).
+* Glow filtresi `flood-opacity` kaldırıldı, tam opak yapıldı.
+* Menü ikonu için `opacity: 1` admin CSS geçersiz kılma eklendi.
 
 = 0.2.1 =
-* Plugin icon completely refreshed with the Pollido mark (`pollido-mark.svg`).
-* Icon background made transparent; glyph stays visible in passive menu state.
-* Menu icon sizes reduced to WP standards: 20px (normal) / 40px (retina).
-* Brand logo (20x20) added to admin page titles.
-* Added `icon-20.png`, `icon-40.png`; `icon-32.png` kept for backwards compatibility.
-* Icon generation via headless Chrome + CDP from vector source (reproducible).
-* Screenshots retaken with the new icon.
+* Eklenti ikonu Pollido markasıyla (`pollido-mark.svg`) tamamen yenilendi.
+* İkon arka planı şeffaf yapıldı; glif passive menü durumunda görünür kalır.
+* Menü ikonu boyutları WP standartlarına indirildi: 20px (normal) / 40px (retina).
+* Admin sayfa başlıklarına marka logosu (20x20) eklendi.
+* `icon-20.png`, `icon-40.png` eklendi; `icon-32.png` geriye uyumluluk için korundu.
+* İkon üretimi headless Chrome + CDP ile vektör kaynaktan (tekrarlanabilir).
+* Ekran görüntüleri yeni ikonla yeniden alındı.
 
 = 0.2.0 =
-* Fixed a PHP syntax error that blocked activation (`isset()` had been applied to a function call).
-* Removed the API key from the settings page HTML; only a masked hint is shown.
-* Removed the dead "legacy context" REST branch.
-* Hardened origin checks for REST proxy requests (`Sec-Fetch-Site: same-origin` is required).
-* The storage schema check no longer runs on every request; it runs on activation and on admin screens only.
-* Concurrent evaluation waiting is bounded by exponential backoff polling.
-* Impression and track requests retry automatically on transient errors.
-* Added translation support (`load_plugin_textdomain`, `languages/pollido.pot`, Turkish and English catalogs).
-* The connection test result is stored server-side instead of in the URL; request supplied texts are no longer printed.
-* Complies with the WordPress coding standards; added the PHPCS/PHPUnit/CI infrastructure.
-* Expanded the campaign HTML allowlist and documented the supported tags.
-* Added minified JavaScript files and a reproducible build script.
-* Added a programmatically generated plugin icon and started using it as the admin menu icon.
-* Added distribution screenshots, WordPress.org icon/screenshot assets and a reproducible packaging script.
-* Replaced the plugin icon with the Pollido mark; the icons are now generated from the vector source (headless Chrome).
-* Added an English readme (`readme.en_US.txt`) for the WordPress.org directory submission and the SVN release tree script.
+* Aktivasyonu engelleyen PHP sözdizimi hatası düzeltildi (`isset()` bir fonksiyon çağrısına uygulanmıştı).
+* API anahtarı ayar sayfası HTML'inden kaldırıldı; yalnızca maskeli bir ipucu gösteriliyor.
+* Kullanılmayan "legacy context" REST dalı kaldırıldı.
+* REST proxy istekleri için origin kontrolleri sıkılaştırıldı (`Sec-Fetch-Site: same-origin` zorunlu).
+* Depolama şema kontrolü artık her istekte çalışmıyor; yalnızca aktivasyonda ve admin ekranlarında çalışır.
+* Eşzamanlı değerlendirme bekleme süresi üstel geri çekilmeli polling ile sınırlandırıldı.
+* Impression ve track istekleri geçici hatalarda otomatik yeniden denenir.
+* Çeviri desteği eklendi (`load_plugin_textdomain`, `languages/pollido.pot`, Türkçe ve İngilizce kataloglar).
+* Bağlantı testi sonucu URL yerine sunucu tarafında saklanır; isteğin sağladığı metinler artık yazdırılmıyor.
+* WordPress kod standartlarına uyum sağlandı; PHPCS/PHPUnit/CI altyapısı eklendi.
+* Kampanya HTML allowlist'i genişletildi ve desteklenen etiketler dokümante edildi.
+* Minify edilmiş JavaScript dosyaları ve tekrarlanabilir build script'i eklendi.
+* Programatik üretilen eklenti ikonu eklendi ve admin menüsü ikonu olarak kullanılmaya başlandı.
+* Dağıtım ekran görüntüleri, WordPress.org ikon/ekran görüntüsü varlıkları ve tekrarlanabilir paketleme script'i eklendi.
+* Eklenti ikonu Pollido markasıyla değiştirildi; ikonlar artık vektör kaynaktan üretiliyor (headless Chrome).
+* WordPress.org dizin başvurusu için İngilizce readme (`readme.en_US.txt`) ve SVN dağıtım ağacı script'i eklendi.
 
 = 0.1.1 =
-* Initial hybrid WordPress integration.
-* Added the API key and connection settings.
-* Added automatic and shortcode based campaign display.
-* Added impression, click and close tracking.
-* Added the sandboxed iframe, strict CSP and HTML sanitization.
-* Added the cache friendly fresh page context bootstrap endpoint.
-* Added atomic rate limiting, evaluation idempotency and tracking event guards.
-* Added the trusted reverse proxy CIDR configuration.
+* İlk hibrit WordPress entegrasyonu.
+* API anahtarı ve bağlantı ayarları eklendi.
+* Otomatik ve shortcode tabanlı kampanya gösterimi eklendi.
+* Impression, click ve close takibi eklendi.
+* Sandboxli iframe, katı CSP ve HTML temizleme eklendi.
+* Önbellek dostu taze sayfa bağlamı bootstrap uç noktası eklendi.
+* Atomik hız sınırı, değerlendirme idempotency ve takip olayı korumaları eklendi.
+* Güvenilir reverse proxy CIDR yapılandırması eklendi.
