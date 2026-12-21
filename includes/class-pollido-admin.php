@@ -202,6 +202,7 @@ class Pollido_Admin {
 			'auto_track'          => ! empty( $input['auto_track'] ) ? 1 : 0,
 			'track_page_views'    => ! empty( $input['track_page_views'] ) ? 1 : 0,
 			'woocommerce_tracking' => ! empty( $input['woocommerce_tracking'] ) ? 1 : 0,
+			'standard_events'     => ! empty( $input['standard_events'] ) ? 1 : 0,
 			'debug'               => ! empty( $input['debug'] ) ? 1 : 0,
 			'audience'            => 'all',
 			'api_base_url'        => $current['api_base_url'],
@@ -358,6 +359,7 @@ class Pollido_Admin {
 			'auto_track'           => ! empty( $settings['auto_track'] ),
 			'woocommerce_active'   => class_exists( 'WooCommerce' ),
 			'woocommerce_tracking' => class_exists( 'WooCommerce' ) && ! empty( $settings['woocommerce_tracking'] ),
+			'standard_events'     => ! empty( $settings['standard_events'] ),
 			'dashboard_url'        => isset( $settings['dashboard_url'] ) ? (string) $settings['dashboard_url'] : '',
 			'completed'            => $completed,
 			'total'                => count( $checks ),
@@ -570,6 +572,7 @@ class Pollido_Admin {
 							<span class="pollido-badge <?php echo $state['page_views'] ? 'pollido-badge--success' : 'pollido-badge--warning'; ?>"><?php esc_html_e( 'Sayfa takibi', 'pollido' ); ?></span>
 							<span class="pollido-badge <?php echo $state['woocommerce_tracking'] ? 'pollido-badge--success' : 'pollido-badge--info'; ?>"><?php esc_html_e( 'WooCommerce', 'pollido' ); ?></span>
 							<span class="pollido-badge <?php echo $state['auto_track'] ? 'pollido-badge--success' : 'pollido-badge--info'; ?>"><?php esc_html_e( 'GA4 / Meta', 'pollido' ); ?></span>
+							<span class="pollido-badge <?php echo $state['standard_events'] ? 'pollido-badge--success' : 'pollido-badge--info'; ?>"><?php esc_html_e( 'Standart olaylar', 'pollido' ); ?></span>
 						</div>
 						<p><?php esc_html_e( 'Sayfa hedefli kampanyalar için sayfa takibi gereklidir. Satış ve reklam olayları isteğe bağlı olarak açılabilir.', 'pollido' ); ?></p>
 					</div>
@@ -876,6 +879,16 @@ img-src https: http: data:;</code></pre>
 								<?php esc_html_e( 'WooCommerce siparişlerini teşekkür sayfasında otomatik bildir', 'pollido' ); ?>
 							</label>
 							<p class="description"><?php esc_html_e( 'Sipariş numarası orderId olarak gönderilir; aynı sipariş iki kez sayılmaz. WooCommerce yoksa bu ayarın etkisi olmaz.', 'pollido' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Standart olaylar', 'pollido' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="pollido_settings[standard_events]" value="1" <?php checked( ! empty( $settings['standard_events'] ) ); ?> />
+								<?php esc_html_e( 'Standart olayları gönder (Coupon Applied, Login, Sign Up)', 'pollido' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Kupon, giriş ve kayıt olayları GA4 ve Meta Pixel\'e gönderilmediği için her zaman bu eklentiden gider. Otomatik olay takibi kapalıysa Product Viewed, Add To Cart, Remove From Cart, Search, Category Viewed ve Begin Checkout olayları da eklenir. Hiçbir kişisel bilgi gönderilmez.', 'pollido' ); ?></p>
 						</td>
 					</tr>
 					<tr>

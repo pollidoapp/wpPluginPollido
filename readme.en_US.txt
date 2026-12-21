@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,9 @@ Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` an
 
 == Upgrade Notice ==
 
+= 0.3.1 =
+Standard event tracking was added. If you use GA4 or Meta Pixel, turn on the **Automatic event tracking** setting.
+
 = 0.3.0 =
 Events, purchases, user identification and SPA page tracking were added. Review the **Pollido > Settings** screen for the new options.
 
@@ -109,6 +112,12 @@ Plugin icon refreshed with the Pollido mark (transparent background + light glyp
 Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
 
 == Changelog ==
+
+= 0.3.1 =
+* Added the `Pollido_Standard_Events` module: standard events that GA4 and Meta Pixel never send (`Coupon Applied`, `Login`, `Sign Up`) are reported automatically.
+* When automatic event tracking is off, `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed` and `Begin Checkout` are also sent by the plugin.
+* Events triggered during AJAX, REST and login requests are queued in a short-lived cookie and flushed on the next page load.
+* New setting: **Pollido > Settings > Standard events** (on by default). The event list can be customized with the `pollido_standard_events` filter.
 
 = 0.3.0 =
 * Added the `Pollido` JavaScript API: `init`, `identify`, `reset`, `track`, `purchase`, `page` and `close`; calls made before the script loads are queued.

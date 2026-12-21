@@ -256,6 +256,9 @@ function pollido_english_translations() {
 		'Olay ve satış gönderme' => 'Sending events and purchases',
 		'Olay, satış ve kullanıcı takibini tamamlayın.' => 'Complete event, purchase and user tracking.',
 		'Otomatik olay takibi' => 'Automatic event tracking',
+		'Standart olaylar' => 'Standard events',
+		'Standart olayları gönder (Coupon Applied, Login, Sign Up)' => 'Send standard events (Coupon Applied, Login, Sign Up)',
+		'Kupon, giriş ve kayıt olayları GA4 ve Meta Pixel\'e gönderilmediği için her zaman bu eklentiden gider. Otomatik olay takibi kapalıysa Product Viewed, Add To Cart, Remove From Cart, Search, Category Viewed ve Begin Checkout olayları da eklenir. Hiçbir kişisel bilgi gönderilmez.' => 'Coupon, login and sign-up events are never sent by GA4 or Meta Pixel, so they always come from this plugin. When automatic event tracking is off, Product Viewed, Add To Cart, Remove From Cart, Search, Category Viewed and Begin Checkout events are added as well. No personal data is sent.',
 		'Panelde development ortamında bir Web popup kampanyası oluşturup onaylayın; sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır.' => 'Create and approve a web popup campaign in the development environment in the dashboard; when you visit a page matching the page rule, the popup should appear and the impression count should increase.',
 		'Pollido olay adı geçersiz.' => 'The Pollido event name is invalid.',
 		'Pollido olay alan adı geçersiz.' => 'A Pollido event property name is invalid.',
@@ -388,7 +391,7 @@ function pollido_write_catalog( $path, $locale, $language, $entries, $map ) {
 	$output .= "#\n";
 	$output .= "msgid \"\"\n";
 	$output .= "msgstr \"\"\n";
-	$output .= "\"Project-Id-Version: Pollido 0.3.0\\n\"\n";
+	$output .= "\"Project-Id-Version: Pollido 0.3.1\\n\"\n";
 	$output .= "\"Report-Msgid-Bugs-To: https://pollido.com\\n\"\n";
 	$output .= "\"POT-Creation-Date: 2026-11-28 20:34+0300\\n\"\n";
 	$output .= "\"PO-Revision-Date: 2026-11-28 20:34+0300\\n\"\n";

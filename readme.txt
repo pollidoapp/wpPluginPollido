@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,9 @@ küçük tutmak adına temizleme sırasında kaldırılırlar. Görseller için 
 
 == Upgrade Notice ==
 
+= 0.3.1 =
+Standart olay takibi eklendi. GA4 veya Meta Pixel kullanıyorsanız **Otomatik olay takibi** ayarını açmayı unutmayın.
+
 = 0.3.0 =
 Olay, satış, kullanıcı tanımlama ve SPA sayfa takibi eklendi. Yeni ayarlar için **Pollido > Ayarlar** ekranını kontrol edin.
 
@@ -118,6 +121,12 @@ Eklenti ikonu Pollido markasıyla yenilendi (şeffaf arka plan + parlak glif), m
 Güvenlik ve güvenilirlik iyileştirmeleri, çeviri desteği ve WordPress kod standartlarına uyum eklendi. Yükseltme sonrası **Pollido > Ayarlar** ekranından bağlantı testini bir kez çalıştırmanız önerilir.
 
 == Changelog ==
+
+= 0.3.1 =
+* `Pollido_Standard_Events` modülü eklendi: GA4 ve Meta Pixel'in göndermediği standart olaylar (`Coupon Applied`, `Login`, `Sign Up`) otomatik olarak gönderilir.
+* Otomatik olay takibi kapalıyken `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed` ve `Begin Checkout` olayları da eklentiden gönderilir.
+* AJAX, REST ve oturum açma isteklerinde tetiklenen olaylar kısa ömürlü bir çerezle kuyruğa alınır ve sonraki sayfa yüklenişinde SDK'ya aktarılır.
+* Yeni ayar: **Pollido > Ayarlar > Standart olaylar** (varsayılan açık). Olay listesi `pollido_standard_events` filtresiyle özelleştirilebilir.
 
 = 0.3.0 =
 * `Pollido` JavaScript API'si eklendi: `init`, `identify`, `reset`, `track`, `purchase`, `page`, `close`; script yüklenmeden önce çağrılar kuyruğa alınır.

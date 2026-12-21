@@ -220,7 +220,7 @@ build/svn/pollido/
     screenshot-2.png
     screenshot-3.png
   trunk/             <- geliştirme sürümü
-  tags/0.3.0/        <- yayınlanan sürüm
+  tags/0.3.1/        <- yayınlanan sürüm
 ```
 
 WordPress.org ikonu ve ekran görüntülerini `trunk/assets` içinden değil, **depo kökündeki `assets/`** klasöründen okur. Bu nedenle ikon ve ekran görüntüleri trunk kopyasında `assets/images` ve `assets/screenshots` altında tutulur, dağıtım ağacına ise yukarıdaki adlarla kopyalanır.
@@ -236,17 +236,17 @@ Sürüm yayını:
 
 ```bash
 POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
-svn import build/svn/pollido/trunk  https://plugins.svn.wordpress.org/pollido/trunk/ -m 'Pollido 0.3.0'
-svn import build/svn/pollido/assets  https://plugins.svn.wordpress.org/pollido/assets/ -m 'Pollido 0.3.0 assets'
+svn import build/svn/pollido/trunk  https://plugins.svn.wordpress.org/pollido/trunk/ -m 'Pollido 0.3.1'
+svn import build/svn/pollido/assets  https://plugins.svn.wordpress.org/pollido/assets/ -m 'Pollido 0.3.1 assets'
 svn cp https://plugins.svn.wordpress.org/pollido/trunk \
-    https://plugins.svn.wordpress.org/pollido/tags/0.3.0 -m 'Tag 0.3.0'
+    https://plugins.svn.wordpress.org/pollido/tags/0.3.1 -m 'Tag 0.3.1'
 ```
 
 ### Plugin header kararları
 
 - **`Icon URI` eklenmedi.** WordPress.org ikonu depo kökündeki `assets/icon-256x256.png` ve `assets/icon.svg` dosyalarından sunar; uzak bir `Icon URI` eklemek kırık bağlantı riski taşır ve gereksizdir.
 - **`Update URI` eklenmedi.** Bu başlık, eklenti kendi güncelleme sunucusunu bildirmek için kullanılır. WordPress.org dizininde barındırılan eklentilerde tanımlanırsa dizin güncellemeleri devre dışı kalır.
-- **`Stable tag: 0.3.0`** `readme.txt` başlığında `pollido.php` içindeki `Version` değeriyle ve SVN `tags/0.3.0` etiketiyle eşleşir.
+- **`Stable tag: 0.3.1`** `readme.txt` başlığında `pollido.php` içindeki `Version` değeriyle ve SVN `tags/0.3.1` etiketiyle eşleşir.
 
 ### Readme dili
 
@@ -257,7 +257,7 @@ Dizin başvurusu İngilizce `readme.txt` bekler. Depodaki `readme.txt` Türkçed
 Kaynak dil Türkçedir. `languages/pollido.pot` şablon dosyası, `pollido-tr_TR` ve `pollido-en_US` katalogları ise derlenmiş `.mo` dosyalarıdır. Yeni metin eklediğinizde:
 
 ```bash
-xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-version=0.3.0 \
+xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-version=0.3.1 \
   --add-comments=translators --keyword=__ --keyword=_e --keyword=esc_html__ \
   --keyword=esc_html_e --keyword=esc_attr__ --keyword=esc_attr_e \
   -o languages/pollido.pot pollido.php includes/*.php uninstall.php

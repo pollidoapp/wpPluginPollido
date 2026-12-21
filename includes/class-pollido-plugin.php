@@ -41,6 +41,13 @@ class Pollido_Plugin {
 	private $admin = null;
 
 	/**
+	 * Standard events controller.
+	 *
+	 * @var Pollido_Standard_Events|null
+	 */
+	private $events = null;
+
+	/**
 	 * Returns the singleton instance.
 	 *
 	 * @return Pollido_Plugin
@@ -72,6 +79,9 @@ class Pollido_Plugin {
 			array( $this, 'add_plugin_action_links' )
 		);
 		add_action( 'woocommerce_thankyou', array( $this, 'render_woocommerce_purchase' ), 10, 1 );
+
+		$this->events = new Pollido_Standard_Events( $this );
+		$this->events->init();
 
 		if ( is_admin() ) {
 			$this->admin = new Pollido_Admin( $this );
@@ -171,6 +181,7 @@ class Pollido_Plugin {
 			'auto_track'          => 0,
 			'track_page_views'    => 1,
 			'woocommerce_tracking' => 1,
+			'standard_events'     => 1,
 			'debug'               => 0,
 		);
 	}

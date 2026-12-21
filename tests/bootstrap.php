@@ -140,3 +140,4 @@ if ( ! function_exists( 'get_current_network_id' ) ) {
 }
 
 require_once __DIR__ . '/../includes/class-pollido-security.php';
+require_once __DIR__ . '/../includes/class-pollido-standard-events.php';
