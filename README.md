@@ -8,7 +8,8 @@ A hybrid integration plugin for displaying Pollido campaigns on WordPress sites.
 - `pollido/v1` REST proxy endpoints running on the same origin
 - `context` flow producing a fresh HMAC-signed context after the page has loaded
 - `evaluate`, `impression`, `click` and `close` flows
-- `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page`, `Pollido.close` JavaScript API and call queue (`window.Pollido._q`)
+- `Pollido.init`, `Pollido.track`, `Pollido.purchase`, `Pollido.identify`, `Pollido.reset`, `Pollido.page`, `Pollido.close` JavaScript API and call queue (`window.Pollido._q`)
+- Window events for consent-manager integrations: the SDK dispatches `pollido:ready` after init and listens for `pollido:open`
 - Automatic page view and campaign evaluation on SPA route changes
 - Automatic `$purchase` reporting on the WooCommerce thank-you page
 - GA4 / Meta Pixel event bridge and JSON-LD Product Viewed fallback (optional `auto_track`)
@@ -67,9 +68,13 @@ All calls can be made through `window.Pollido` and are queued into `window.Polli
 
 ### Usage with cookie consent
 
-You can turn automatic display off and evaluate the campaign when your consent manager records approval:
+The SDK dispatches a `pollido:ready` event on `window` once it has initialized, so your consent manager can hook into the SDK lifecycle. You can turn automatic display off and evaluate the campaign when your consent manager records approval:
 
 ```js
+window.addEventListener('pollido:ready', function () {
+  // The SDK is ready; wait for consent before opening the campaign.
+});
+
 window.dispatchEvent(new CustomEvent('pollido:open'));
 ```
 
@@ -85,9 +90,11 @@ To add a theme class:
 WordPress frontend
   └─ assets/js/pollido.js
        ├─ POST /wp-json/pollido/v1/context
+       ├─ POST /wp-json/pollido/v1/page
        ├─ POST /wp-json/pollido/v1/evaluate
        ├─ POST /wp-json/pollido/v1/impression
-       └─ POST /wp-json/pollido/v1/track
+       ├─ POST /wp-json/pollido/v1/track
+       └─ POST /wp-json/pollido/v1/event
             └─ WordPress REST proxy (PHP)
                  └─ https://api.pollido.com/sdk/v1/...
 ```
@@ -104,20 +111,22 @@ Campaign HTML is first stripped of scripts, event handler attributes and dangero
 
 The sanitization layer uses an allowlist; every tag and attribute not on the list is removed.
 
-**Tags:** `html`, `head`, `body`, `title`, `meta`, `style`, `div`, `span`, `main`, `section`, `article`, `header`, `footer`, `nav`, `aside`, `figure`, `figcaption`, `address`, `h1`-`h6`, `p`, `a`, `button`, `img`, `br`, `hr`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `cite`, `q`, `strong`, `b`, `em`, `i`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `code`, `pre`, `kbd`, `samp`, `var`, `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col`, `details`, `summary`, `label`, `time`.
+**Tags:** `html`, `head`, `body`, `title`, `meta`, `link`, `style`, `div`, `span`, `main`, `section`, `article`, `header`, `footer`, `nav`, `aside`, `figure`, `figcaption`, `address`, `h1`-`h6`, `p`, `a`, `button`, `img`, `br`, `hr`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `cite`, `q`, `strong`, `b`, `em`, `i`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `code`, `pre`, `kbd`, `samp`, `var`, `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col`, `details`, `summary`, `label`, `time`.
 
-**Attributes:** `charset`, `name`, `content`, `class`, `id`, `title`, `alt`, `src`, `href`, `width`, `height`, `loading`, `decoding`, `data-href`, `data-end`, `style`, `role`, `type`, `tabindex`, `lang`, `dir`, `rel`, `cite`, `datetime`, `colspan`, `rowspan`, `scope`, `headers`, `start`, `reversed`, `value`, `open`; plus the `aria-*`, `data-pollido-*` and `data-mh-*` attributes.
+**Attributes:** `charset`, `name`, `content`, `class`, `id`, `title`, `alt`, `src`, `href`, `width`, `height`, `loading`, `decoding`, `data-href`, `data-end`, `style`, `role`, `type`, `tabindex`, `lang`, `dir`, `rel`, `crossorigin`, `cite`, `datetime`, `colspan`, `rowspan`, `scope`, `headers`, `start`, `reversed`, `value`, `open`; plus the `aria-*`, `data-pollido-*` and `data-mh-*` attributes.
 
-**Deliberately not supported:** `script`, `iframe`, `object`, `embed`, `form`, `input`, `svg`, `video`, `audio`, `source` and `srcset`. These elements are not required for campaign images, so they are removed during sanitization to keep the attack surface small. Only `http`, `https` and `data:image/*` sources are accepted for images; `url()` expressions in `style` attributes follow the same rules.
+**Deliberately not supported:** `script`, `iframe`, `object`, `embed`, `form`, `input`, `svg`, `video`, `audio`, `source` and `srcset`. These elements are not required for campaign images, so they are removed during sanitization to keep the attack surface small. Only `http`, `https` and `data:image/*` sources are accepted for images; `url()` expressions in `style` attributes follow the same rules. The single exception among links is `<link rel="stylesheet">` pointing at `https://fonts.googleapis.com`, which is kept so campaign creatives can load Google Fonts; every other `<link>` target is removed.
 
 ## Backend contract
 
 | WordPress endpoint | Pollido endpoint |
 |---|---|
-| `POST /pollido/v1/context` | — |
+| `POST /pollido/v1/context` | — (mints a signed context for the rendered page) |
+| `POST /pollido/v1/page` | — (mints a signed context for an SPA navigation) |
 | `POST /pollido/v1/evaluate` | `POST /sdk/v1/campaigns/evaluate` |
 | `POST /pollido/v1/impression` | `POST /sdk/v1/campaigns/{campaignId}/impression` |
 | `POST /pollido/v1/track` | `POST /sdk/v1/campaigns/{campaignId}/{click\|close}` |
+| `POST /pollido/v1/event` | `POST /sdk/v1/campaigns/evaluate` (forwards events and purchases) |
 
 If an evaluation returns more than one eligible campaign, the plugin shows a single popup at a time; the connection test runs through `/sdk/v1/config` and does not generate analytics data.
 
@@ -148,6 +157,28 @@ add_filter(
         $cidrs[] = '10.0.0.0/8';
         return $cidrs;
     }
+);
+
+// User identifier sent for logged-in WordPress users (default: wp_<id>).
+// Use your own customer identifier instead of the WordPress user ID.
+add_filter(
+    'pollido_wp_user_id',
+    function (string $pollido_id, int $user_id): string {
+        return 'customer_' . $user_id;
+    },
+    10,
+    2
+);
+
+// Standard events sent by the plugin (Coupon Applied, Login, Sign Up and,
+// when automatic tracking is off, the e-commerce events).
+add_filter(
+    'pollido_standard_events',
+    function (array $events, bool $auto_track): array {
+        return $events;
+    },
+    10,
+    2
 );
 ```
 
@@ -187,7 +218,7 @@ tools/build-svn-release.sh
 POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
 ```
 
-The CI configuration lives in `.github/workflows/ci.yml`; it runs lint, PHPCS, compatibility and unit tests on PHP 7.4, 8.2 and 8.3, and checks the JavaScript syntax, the minified files and the freshness of the icon.
+The CI configuration lives in `.github/workflows/ci.yml`; it runs lint, PHPCS, compatibility and unit tests on PHP 7.4, 8.2 and 8.3, verifies that the translation catalogs and the generated icons are up to date, checks the JavaScript syntax and the minified files, and validates the package layout (everything under a top-level `pollido/` folder).
 
 ## Assets
 
@@ -197,7 +228,9 @@ The CI configuration lives in `.github/workflows/ci.yml`; it runs lint, PHPCS, c
 | `assets/images/icon-128x128.png` | WordPress.org plugin icon (standard size) |
 | `assets/images/icon-256x256.png` | WordPress.org high-resolution icon (Retina) |
 | `assets/images/icon.svg` | WordPress.org vector icon (a PNG fallback is required) |
-| `assets/images/icon-32.png` | WordPress admin menu icon |
+| `assets/images/icon-20.png` | WordPress admin menu icon |
+| `assets/images/icon-40.png` | WordPress admin menu icon (Retina, 2× of 20px) |
+| `assets/images/icon-32.png` | WordPress admin menu icon (legacy fallback) |
 | `assets/screenshots/screenshot-1.png` | Overview panel |
 | `assets/screenshots/screenshot-2.png` | Settings screen |
 | `assets/screenshots/screenshot-3.png` | Plugins screen |
