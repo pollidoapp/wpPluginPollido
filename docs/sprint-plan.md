@@ -1,6 +1,6 @@
 # Pollido Eklentisi — Sprint Planı
 
-> Tarih: 22 Aralık 2026 · Sürüm: 0.3.4 · Durum: Sprint 1 tamamlandı, test ortamı aktif
+> Tarih: 22 Aralık 2026 · Sürüm: 0.3.4 · Durum: Sprint 1 + 2 tamamlandı, yayın hazırlığına hazır
 > Kapsam: `wpPluginPollido` eklentisi — `docs/sprint-plan.md`
 
 Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıralamasında toplamaktadır. Her sprintin sonunda doğrulama koşulu vardır; bir sonraki sprint eski sprintin kapatılmasına bağlıdır.
@@ -58,7 +58,7 @@ Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıra
 
 ---
 
-## Sprint 2 — Test ortamı temizliği
+## Sprint 2 — Test ortamı temizliği ✅ (22 Aralık 2026'da tamamlandı)
 
 **Hedef:** Test kalıntıları (kullanıcı, ürün, sipariş, kupon) ortamdan temizlensin; kod tabanında/pakette test verisi izleri kalmasın.
 
@@ -84,6 +84,15 @@ Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıra
 ### Doğrulama koşulu
 - `/Applications/MAMP/htdocs/wordpress` üzerinde test verisi kalmadı.
 - Paket 0.3.x ile yeniden derleniyor ve temiz; zip içeriğine hiçbir test verisi girmemiş.
+
+### Tamamlanma notu (22 Aralık 2026)
+- Mock API süreci zaten kapalıydı; `mock-pollido-api.js` dosyası projede yok, :9001/:9002 dinleyen yok.
+- Kullanıcılar `muster` (2) ve `yeni_kullanici` (3) silindi; yalnızca yönetici `ozan` (1) kaldı.
+- Sipariş #33 (yorumları dahil), kupon #32 (`indirim10`) ve ürün #31 (`Test Ürün`) silindi; yetim postmeta/usermeta/term ilişkisi yok.
+- `pollido_settings` üretim-benzeri duruma getirildi: `api_base_url=https://api.pollido.com`, `api_key=""`, `debug=0`.
+- `wc-logs` içindeki test e-posta ve fatal-error logları silindi.
+- `git status` temiz; `build/pollido.zip` (0.3.4, 43 dosya) `muster`/`yeni_kullanici`/`localhost:8888`/`127.0.0.1:9001`/`pk_test_1234567890` taramasından geçti — kalıntı yok.
+- Not: MAMP MySQL işlemı betik boyunca açık tutuldu, sonda eski haline (kapalı) getirildi.
 
 ---
 
