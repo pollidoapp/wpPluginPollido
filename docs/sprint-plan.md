@@ -1,6 +1,6 @@
 # Pollido Eklentisi — Sprint Planı
 
-> Tarih: 22 Aralık 2026 · Sürüm: 0.3.3 (temiz) · Durum: Test ortamı aktif
+> Tarih: 22 Aralık 2026 · Sürüm: 0.3.4 · Durum: Sprint 1 tamamlandı, test ortamı aktif
 > Kapsam: `wpPluginPollido` eklentisi — `docs/sprint-plan.md`
 
 Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıralamasında toplamaktadır. Her sprintin sonunda doğrulama koşulu vardır; bir sonraki sprint eski sprintin kapatılmasına bağlıdır.
@@ -24,7 +24,7 @@ Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıra
 
 ---
 
-## Sprint 1 — Güvenlik sertleştirmesi: userId trust
+## Sprint 1 — Güvenlik sertleştirmesi: userId trust ✅ (0.3.4'te tamamlandı)
 
 **Hedef:** Sunucuda kayıtlı kullanıcılarda, istemcinin (tarayıcı/script) gönderdiği `userId` yerine sunucunun hesaplağı `wp_<id>` tercih edilsin. İstemci `userId`'si yalnızca **anonim** ziyaretçilerde (ve açık manuel `Pollido.identify()` çağrısında) geçerli olsun.
 
@@ -49,6 +49,12 @@ Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıra
 - Logout edilmiş ziyaretçi `userId` gönderirse → anonim + istemci `userId`'si (manuel identify davranışı korunur).
 - Giriş yapılmış kullanıcı aynı çağrıyı yaparsa → sunucu tercihi (`wp_<id>`), istemci değerine bakılmaz.
 - Blok onay sayfasında `purchase` 1 kez; standart olaylar yine 1'er kez (reaksiyon regresyonu).
+
+### Tamamlanma notu (22 Aralık 2026)
+- `create_page_context()` ve REST `event()` sunucu tercihi uygulandı (`includes/class-pollido-plugin.php`, `includes/class-pollido-rest.php`).
+- `tests/UserIdentityTest.php` eklendi: 4 test (anonim→istemci `userId`, giriş yapılmış→`wp_<id>`, boş `userId` regresi, anonim anonim kalır).
+- Sürüm 0.3.4'e yükseltildi; çeviriler yeniden üretildi (181/181), POT/Po/Mo güncel.
+- Doğrulama: 23 PHPUnit test / 73 assertion ✅ · PHPCS 0 hata ✅ · `php -l` ✅ · `node --check` ✅ · `build/pollido.zip` 0.3.4, 43 dosya ✅.
 
 ---
 
