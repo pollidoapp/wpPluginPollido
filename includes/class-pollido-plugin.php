@@ -48,6 +48,13 @@ class Pollido_Plugin {
 	private $events = null;
 
 	/**
+	 * Whether a purchase event was already queued for this request.
+	 *
+	 * @var bool
+	 */
+	private $purchase_queued = false;
+
+	/**
 	 * Returns the singleton instance.
 	 *
 	 * @return Pollido_Plugin
@@ -79,6 +86,7 @@ class Pollido_Plugin {
 			array( $this, 'add_plugin_action_links' )
 		);
 		add_action( 'woocommerce_thankyou', array( $this, 'render_woocommerce_purchase' ), 10, 1 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_render_order_received_purchase' ), 99 );
 
 		$this->events = new Pollido_Standard_Events( $this );
 		$this->events->init();
@@ -665,6 +673,7 @@ class Pollido_Plugin {
 				'autoEvaluate'   => $this->can_auto_display(),
 				'trackPageViews' => ! empty( $settings['track_page_views'] ),
 				'autoTrack'      => ! empty( $settings['auto_track'] ),
+				'userId'         => $this->get_pollido_user_id(),
 				'openInNewTab'   => ! empty( $settings['open_in_new_tab'] ),
 				'debug'          => ! empty( $settings['debug'] ),
 			)
@@ -740,11 +749,54 @@ class Pollido_Plugin {
 			}
 		}
 
+		$this->purchase_queued = true;
+
 		wp_add_inline_script(
 			'pollido-wordpress',
 			'window.Pollido&&typeof window.Pollido.purchase==="function"&&window.Pollido.purchase(' . wp_json_encode( $properties ) . ');',
 			'after'
 		);
+	}
+
+	/**
+	 * Reports the purchase when the order confirmation page is rendered by the
+	 * WooCommerce block checkout.
+	 *
+	 * The block-based order confirmation does not run the classic thank-you
+	 * template, so the woocommerce_thankyou action never fires there. This
+	 * fallback runs on the order-received endpoint and validates the order key
+	 * before queueing the event; the flag keeps classic checkouts from sending
+	 * the purchase twice.
+	 *
+	 * @return void
+	 */
+	public function maybe_render_order_received_purchase() {
+		if ( $this->purchase_queued ) {
+			return;
+		}
+
+		if ( ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() ) {
+			return;
+		}
+
+		$order_id = absint( get_query_var( 'order-received' ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only order key validation, no state is changed.
+		$raw_key = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
+
+		if ( $order_id <= 0 || '' === $raw_key || ! function_exists( 'wc_get_order' ) ) {
+			return;
+		}
+
+		$order = wc_get_order( $order_id );
+		if ( ! $order || ! is_object( $order ) || ! method_exists( $order, 'get_order_key' ) ) {
+			return;
+		}
+
+		if ( ! hash_equals( (string) $order->get_order_key(), (string) $raw_key ) ) {
+			return;
+		}
+
+		$this->render_woocommerce_purchase( $order_id );
 	}
 
 	/**

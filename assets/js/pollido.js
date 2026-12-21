@@ -1749,6 +1749,16 @@
   function init() {
     state.lastPageUrl = window.location.href;
 
+    // Reconcile the stored identity with the server-rendered config: signing
+    // in identifies the visitor (wp_<id>), signing out clears the identity so
+    // the next session stays anonymous. Runs before the queued-call replay so
+    // an explicit identify() from the page still wins.
+    if (config.userId) {
+      identifyUser(config.userId);
+    } else if (state.userId) {
+      resetUser();
+    }
+
     window.addEventListener('message', handleFrameMessage);
     document.addEventListener('click', handleTriggerClick, true);
     window.addEventListener('pollido:open', function () {

@@ -359,7 +359,7 @@ class Pollido_Admin {
 			'auto_track'           => ! empty( $settings['auto_track'] ),
 			'woocommerce_active'   => class_exists( 'WooCommerce' ),
 			'woocommerce_tracking' => class_exists( 'WooCommerce' ) && ! empty( $settings['woocommerce_tracking'] ),
-			'standard_events'     => ! empty( $settings['standard_events'] ),
+			'standard_events'      => ! empty( $settings['standard_events'] ),
 			'dashboard_url'        => isset( $settings['dashboard_url'] ) ? (string) $settings['dashboard_url'] : '',
 			'completed'            => $completed,
 			'total'                => count( $checks ),

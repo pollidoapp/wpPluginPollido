@@ -558,15 +558,18 @@ class Pollido_Standard_Events {
 	/**
 	 * Records a product added to the cart.
 	 *
+	 * WooCommerce passes ($cart_item_key, $product_id, $quantity, $variation_id,
+	 * $variation, $cart_item_data) — product id comes before quantity.
+	 *
 	 * @param string $cart_item_key  Cart item key.
-	 * @param int    $quantity       Quantity added.
 	 * @param int    $product_id     Product ID.
+	 * @param int    $quantity       Quantity added.
 	 * @param int    $variation_id   Variation ID.
 	 * @param mixed  $variation      Variation data.
 	 * @param array  $cart_item_data Additional cart item data.
 	 * @return void
 	 */
-	public function on_add_to_cart( $cart_item_key, $quantity, $product_id, $variation_id, $variation, $cart_item_data ) {
+	public function on_add_to_cart( $cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data ) {
 		unset( $cart_item_key, $variation, $cart_item_data );
 
 		$target_id  = $variation_id ? (int) $variation_id : (int) $product_id;
@@ -587,12 +590,19 @@ class Pollido_Standard_Events {
 	/**
 	 * Records a product removed from the cart.
 	 *
-	 * @param string $cart_item_key Cart item key.
-	 * @param array  $cart_item     Removed cart item.
+	 * WooCommerce passes the WC_Cart object here; the removed item is read from
+	 * its removed_cart_contents bucket.
+	 *
+	 * @param string  $cart_item_key Cart item key.
+	 * @param WC_Cart $cart          Cart object after removal.
 	 * @return void
 	 */
-	public function on_cart_item_removed( $cart_item_key, $cart_item ) {
-		unset( $cart_item_key );
+	public function on_cart_item_removed( $cart_item_key, $cart ) {
+		if ( ! is_object( $cart ) || ! isset( $cart->removed_cart_contents[ $cart_item_key ] ) ) {
+			return;
+		}
+
+		$cart_item = $cart->removed_cart_contents[ $cart_item_key ];
 
 		if ( ! is_array( $cart_item ) ) {
 			return;
