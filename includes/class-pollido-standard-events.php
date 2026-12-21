@@ -501,6 +501,10 @@ class Pollido_Standard_Events {
 			return;
 		}
 
+		// Keep the request-time cookie value in sync so that events queued
+		// later in the same request see the events added above.
+		$_COOKIE[ self::COOKIE_NAME ] = $value;
+
 		setcookie(
 			self::COOKIE_NAME,
 			$value,

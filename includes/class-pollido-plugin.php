@@ -696,6 +696,10 @@ class Pollido_Plugin {
 	 * @return void
 	 */
 	public function render_woocommerce_purchase( $order_id ) {
+		if ( $this->purchase_queued ) {
+			return;
+		}
+
 		if ( ! $this->is_configured() || ! function_exists( 'wc_get_order' ) ) {
 			return;
 		}
