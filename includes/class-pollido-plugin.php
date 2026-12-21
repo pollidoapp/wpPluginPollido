@@ -175,22 +175,22 @@ class Pollido_Plugin {
 	 */
 	public static function default_settings() {
 		return array(
-			'enabled'             => 1,
-			'auto_display'        => 1,
-			'audience'            => 'all',
-			'api_base_url'        => 'https://api.pollido.com',
-			'api_key'             => '',
-			'dashboard_url'       => 'https://pollido.com/app/dashboard',
-			'delay_ms'            => 1200,
-			'snooze_hours'        => 24,
-			'excluded_paths'      => '',
-			'trusted_proxy_cidrs' => '',
-			'open_in_new_tab'     => 1,
-			'auto_track'          => 0,
-			'track_page_views'    => 1,
+			'enabled'              => 1,
+			'auto_display'         => 1,
+			'audience'             => 'all',
+			'api_base_url'         => 'https://api.pollido.com',
+			'api_key'              => '',
+			'dashboard_url'        => 'https://pollido.com/app/dashboard',
+			'delay_ms'             => 1200,
+			'snooze_hours'         => 24,
+			'excluded_paths'       => '',
+			'trusted_proxy_cidrs'  => '',
+			'open_in_new_tab'      => 1,
+			'auto_track'           => 0,
+			'track_page_views'     => 1,
 			'woocommerce_tracking' => 1,
-			'standard_events'     => 1,
-			'debug'               => 0,
+			'standard_events'      => 1,
+			'debug'                => 0,
 		);
 	}
 
@@ -444,7 +444,7 @@ class Pollido_Plugin {
 	 * @return string
 	 */
 	public function get_pollido_user_id() {
-		$user_id   = get_current_user_id();
+		$user_id    = get_current_user_id();
 		$pollido_id = $user_id > 0 ? 'wp_' . $user_id : '';
 
 		/**

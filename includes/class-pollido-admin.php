@@ -196,22 +196,22 @@ class Pollido_Admin {
 		$input   = is_array( $input ) ? $input : array();
 
 		$output = array(
-			'enabled'             => ! empty( $input['enabled'] ) ? 1 : 0,
-			'auto_display'        => ! empty( $input['auto_display'] ) ? 1 : 0,
-			'open_in_new_tab'     => ! empty( $input['open_in_new_tab'] ) ? 1 : 0,
-			'auto_track'          => ! empty( $input['auto_track'] ) ? 1 : 0,
-			'track_page_views'    => ! empty( $input['track_page_views'] ) ? 1 : 0,
+			'enabled'              => ! empty( $input['enabled'] ) ? 1 : 0,
+			'auto_display'         => ! empty( $input['auto_display'] ) ? 1 : 0,
+			'open_in_new_tab'      => ! empty( $input['open_in_new_tab'] ) ? 1 : 0,
+			'auto_track'           => ! empty( $input['auto_track'] ) ? 1 : 0,
+			'track_page_views'     => ! empty( $input['track_page_views'] ) ? 1 : 0,
 			'woocommerce_tracking' => ! empty( $input['woocommerce_tracking'] ) ? 1 : 0,
-			'standard_events'     => ! empty( $input['standard_events'] ) ? 1 : 0,
-			'debug'               => ! empty( $input['debug'] ) ? 1 : 0,
-			'audience'            => 'all',
-			'api_base_url'        => $current['api_base_url'],
-			'api_key'             => $current['api_key'],
-			'dashboard_url'       => $current['dashboard_url'],
-			'delay_ms'            => 1200,
-			'snooze_hours'        => 24,
-			'excluded_paths'      => '',
-			'trusted_proxy_cidrs' => $current['trusted_proxy_cidrs'],
+			'standard_events'      => ! empty( $input['standard_events'] ) ? 1 : 0,
+			'debug'                => ! empty( $input['debug'] ) ? 1 : 0,
+			'audience'             => 'all',
+			'api_base_url'         => $current['api_base_url'],
+			'api_key'              => $current['api_key'],
+			'dashboard_url'        => $current['dashboard_url'],
+			'delay_ms'             => 1200,
+			'snooze_hours'         => 24,
+			'excluded_paths'       => '',
+			'trusted_proxy_cidrs'  => $current['trusted_proxy_cidrs'],
 		);
 
 		if ( isset( $input['audience'] ) && in_array( $input['audience'], array( 'all', 'logged_in', 'logged_out' ), true ) ) {
@@ -331,9 +331,9 @@ class Pollido_Admin {
 		$test_message = is_array( $last_test ) && isset( $last_test['message'] ) ? sanitize_text_field( (string) $last_test['message'] ) : '';
 		$test_time    = is_array( $last_test ) && isset( $last_test['timestamp'] ) ? (int) $last_test['timestamp'] : 0;
 
-		$configured      = '' !== $api_key;
-		$connected       = $configured && 'success' === $test_status;
-		$page_views      = ! empty( $settings['track_page_views'] );
+		$configured       = '' !== $api_key;
+		$connected        = $configured && 'success' === $test_status;
+		$page_views       = ! empty( $settings['track_page_views'] );
 		$monitoring_ready = $connected && $page_views;
 
 		$checks    = array( $configured, $connected, $monitoring_ready );
@@ -387,18 +387,18 @@ class Pollido_Admin {
 	/**
 	 * Renders a connection-test form.
 	 *
-	 * @param string $label  Button label.
-	 * @param string $class  Button CSS classes.
-	 * @param string $return Admin page to return to after the test.
+	 * @param string $label         Button label.
+	 * @param string $button_class  Button CSS classes.
+	 * @param string $return_page   Admin page to return to after the test.
 	 * @return void
 	 */
-	private function render_test_form( $label, $class = 'button', $return = 'overview' ) {
+	private function render_test_form( $label, $button_class = 'button', $return_page = 'overview' ) {
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="pollido-inline-form">
 			<input type="hidden" name="action" value="pollido_test_connection" />
-			<input type="hidden" name="pollido_return" value="<?php echo esc_attr( $return ); ?>" />
+			<input type="hidden" name="pollido_return" value="<?php echo esc_attr( $return_page ); ?>" />
 			<?php wp_nonce_field( 'pollido_test_connection' ); ?>
-			<button type="submit" class="<?php echo esc_attr( $class ); ?>"><?php echo esc_html( $label ); ?></button>
+			<button type="submit" class="<?php echo esc_attr( $button_class ); ?>"><?php echo esc_html( $label ); ?></button>
 		</form>
 		<?php
 	}
@@ -711,19 +711,19 @@ class Pollido_Admin {
 				<p><?php esc_html_e( 'Olay adları büyük/küçük harfe duyarlıdır. E-posta, ad veya telefon gibi kişisel verileri göndermeyin.', 'pollido' ); ?></p>
 				<div class="pollido-code-block">
 					<pre><code id="pollido-snippet-track">Pollido.track("Add To Cart", {
-  productId: "12345",
-  productName: "AirPods Pro",
-  brand: "Apple",
-  category: "Headphones",
-  price: 8999,
-  quantity: 1
+	productId: "12345",
+	productName: "AirPods Pro",
+	brand: "Apple",
+	category: "Headphones",
+	price: 8999,
+	quantity: 1
 });</code></pre>
 					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-track"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
 				</div>
 				<div class="pollido-code-block">
 					<pre><code id="pollido-snippet-purchase">Pollido.purchase({
-  orderId: "ORDER-2026-000123",
-  itemCount: 1
+	orderId: "ORDER-2026-000123",
+	itemCount: 1
 });</code></pre>
 					<button type="button" class="button button-small pollido-copy" data-pollido-copy="pollido-snippet-purchase"><?php esc_html_e( 'Kopyala', 'pollido' ); ?></button>
 				</div>
@@ -1001,17 +1001,17 @@ img-src https: http: data:;</code></pre>
 			<h2><?php esc_html_e( 'Geliştirici kullanımı', 'pollido' ); ?></h2>
 			<p><?php esc_html_e( 'Giriş yapan WordPress kullanıcıları wp_<id> sözde kimliğiyle otomatik tanıtılır; çıkış yapınca anonim ziyaretçiye dönülür. Kendi kullanıcı kimliğinizi kullanmak için pollido_wp_user_id filtresini veya JavaScript tarafında Pollido.identify("USER-123") çağrısını kullanabilirsiniz.', 'pollido' ); ?></p>
 			<pre><code>Pollido.track("Add To Cart", {
-  productId: "12345",
-  productName: "AirPods Pro",
-  brand: "Apple",
-  category: "Headphones",
-  price: 8999,
-  quantity: 1
+	productId: "12345",
+	productName: "AirPods Pro",
+	brand: "Apple",
+	category: "Headphones",
+	price: 8999,
+	quantity: 1
 });
 
 Pollido.purchase({
-  orderId: "ORDER-2026-000123",
-  itemCount: 1
+	orderId: "ORDER-2026-000123",
+	itemCount: 1
 });
 
 Pollido.identify("USER-123"); // girişten sonra
