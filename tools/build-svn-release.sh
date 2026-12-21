@@ -5,6 +5,8 @@
 # Usage:
 #   tools/build-svn-release.sh [output-dir] [version]
 #
+# The version defaults to the Version header of pollido.php.
+#
 # The repository readme can be selected with the POLLIDO_README environment
 # variable. WordPress.org expects an English readme.txt, so the directory
 # release should be built with:
@@ -32,10 +34,21 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUTPUT="${1:-${ROOT}/../build}"
-VERSION="${2:-0.2.0}"
+# Default output stays inside the repository's gitignored build/ directory,
+# matching the paths documented in README.md (build/svn/pollido/).
+OUTPUT="${1:-${ROOT}/build}"
 TARGET="${OUTPUT}/svn/pollido"
 README_FILE="${POLLIDO_README:-readme.txt}"
+
+# Default version: the plugin header's Version field, so the tag always matches
+# pollido.php without having to be bumped here by hand.
+HEADER_VERSION="$(sed -n 's/^[[:space:]]*\* Version:[[:space:]]*\([0-9][0-9.]*\)[[:space:]]*$/\1/p' "${ROOT}/pollido.php" | head -n1)"
+VERSION="${2:-${HEADER_VERSION}}"
+
+if [ -z "${VERSION}" ]; then
+	echo "Sürüm belirlenemedi: pollido.php başlığındaki Version alanını kontrol edin veya sürümü ikinci argüman olarak geçin." >&2
+	exit 1
+fi
 
 if [ ! -f "${ROOT}/${README_FILE}" ]; then
 	echo "Readme dosyası bulunamadı: ${ROOT}/${README_FILE}" >&2
