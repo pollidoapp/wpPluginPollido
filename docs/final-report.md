@@ -13,7 +13,8 @@
 
 | Dosya | Değişiklik |
 |-------|------------|
-| `includes/class-pollido-plugin.php` | `create_page_context()`: oturum açıkken istemci `userId`'si yok sayılır, sunucu kimliği (`wp_<id>`) tercih edilir |
+| `includes/class-pollido-plugin.php` | `create_page_context()`: oturum açıkken istemci `userId`'si yok sayılır, sunucu kimliği (`wp_<id>`) tercih edilir + PHPCS stil temizliği |
+| `includes/class-pollido-admin.php` | PHPCS stil temizliği (`phpcbf` hizalamaları + `render_test_form()` parametre yeniden adlandırma) |
 | `includes/class-pollido-rest.php` | `event()` ucu: aynı sunucu tercihi deseni |
 | `tests/UserIdentityTest.php` | **Yeni** — 4 birim testi (anonim/giriş yapmış × dolu/boş `userId`) |
 | `pollido.php` | `Version: 0.3.4` + `POLLIDO_WP_VERSION` |
@@ -23,7 +24,7 @@
 | `tools/build-translations.php` | `Project-Id-Version: Pollido 0.3.4` |
 | `languages/pollido.pot`, `*.po`, `*.mo` | Yeniden üretildi (181/181 dizi, sürüm başlıkları güncel) |
 
-Commit'ler: `27aade9` (fix) → `2b7447d` (chore: sürüm) → `716eddc` + `9baa02c` (docs) + rapor commit'i.
+Commit'ler: `27aade9` (fix) → `2b7447d` (chore: sürüm) → `716eddc` + `9baa02c` (docs) → `b3515a7` (rapor) → stil temizliği commit'i.
 
 ## 3. userId Sunucu Tercihi (Güvenlik Düzeltmesi)
 
@@ -58,7 +59,7 @@ Olay kuyruğu `$_COOKIE` ile senkronize olduğundan aynı istek içinde kuyruğa
 | Kontrol | Sonuç |
 |---------|-------|
 | PHPUnit | ✅ 23 test / 73 assertion (19 mevcut + 4 yeni) |
-| PHPCS | ✅ 0 hata (52 önceden var olan stil uyarısı — bkz. §8) |
+| PHPCS | ✅ 0 hata / 0 uyarı (tamamen temiz) |
 | `php -l` (tüm PHP dosyaları) | ✅ temiz |
 | `node --check` (4 JS dosyası) | ✅ |
 | Çeviri üretimi | ✅ 181/181 (en_US + tr_TR), `msgfmt` ile `.mo` derlendi, yeniden üretimde fark yok |
@@ -85,7 +86,7 @@ Not: Test sitesinde (`/Applications/MAMP/htdocs/wordpress`) kurulu 0.3.1 kopyas�
 
 ## 8. Bilinen Bloklamayan Maddeler
 
-- PHPCS **52 stil uyarısı** (2 dosyada array/equals hizalaması) 0.3.3'ten beri mevcuttur; bu sprint kapsamı dışındadır ve `phpcbf` ile güvenle temizlenebilir. Proje kriteri olan **0 hata** sağlanmıştır.
+- ~~PHPCS 52 stil uyarısı~~ **çözüldü:** 0.3.3'ten beri mevcut olan 50 hizalama uyarısı `phpcbf` ile, kalan 2 ReservedKeywordParametre uyarısı `render_test_form()` parametrelerinin (`$class`, `$return` → `$button_class`, `$return_page`) yeniden adlandırılmasıyla temizlendi. PHPCS artık hata **ve** uyarı içermez; değişiklikler salt biçimseldir (`git diff -w` boş).
 - `wp-plugin-test/` dizini (depo dışında, boş `docker-compose.yml` iskeleti) Sprint 2 kapsamında değil; silinmedi.
 
 ---
