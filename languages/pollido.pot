@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Pollido 0.3.1\n"
+"Project-Id-Version: Pollido 0.3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:51+0300\n"
+"POT-Creation-Date: 2026-12-21 22:39+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,7 +35,7 @@ msgid "Pollido Ayarları"
 msgstr ""
 
 #: includes/class-pollido-admin.php:105 includes/class-pollido-admin.php:482
-#: includes/class-pollido-plugin.php:803
+#: includes/class-pollido-plugin.php:855
 msgid "Ayarlar"
 msgstr ""
 
@@ -728,7 +728,7 @@ msgstr ""
 msgid "Bağlantı başarılı. API anahtarı doğrulandı."
 msgstr ""
 
-#: includes/class-pollido-plugin.php:776
+#: includes/class-pollido-plugin.php:828
 msgid "Kampanyayı göster"
 msgstr ""
 

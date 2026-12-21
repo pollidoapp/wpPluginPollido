@@ -391,7 +391,7 @@ function pollido_write_catalog( $path, $locale, $language, $entries, $map ) {
 	$output .= "#\n";
 	$output .= "msgid \"\"\n";
 	$output .= "msgstr \"\"\n";
-	$output .= "\"Project-Id-Version: Pollido 0.3.1\\n\"\n";
+	$output .= "\"Project-Id-Version: Pollido 0.3.2\\n\"\n";
 	$output .= "\"Report-Msgid-Bugs-To: https://pollido.com\\n\"\n";
 	$output .= "\"POT-Creation-Date: 2026-11-28 20:34+0300\\n\"\n";
 	$output .= "\"PO-Revision-Date: 2026-11-28 20:34+0300\\n\"\n";

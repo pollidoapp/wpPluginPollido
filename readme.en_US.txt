@@ -4,7 +4,7 @@ Tags: popup, marketing, campaign, personalization, analytics
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,9 @@ Deliberately **not supported**: `script`, `iframe`, `object`, `embed`, `form` an
 
 == Upgrade Notice ==
 
+= 0.3.2 =
+WooCommerce event handling was fixed and the purchase event is now sent on the block checkout order confirmation page. User identification (identify) and logout (reset) flows are now synchronized with the server-provided identity.
+
 = 0.3.1 =
 Standard event tracking was added. If you use GA4 or Meta Pixel, turn on the **Automatic event tracking** setting.
 
@@ -112,6 +115,13 @@ Plugin icon refreshed with the Pollido mark (transparent background + light glyp
 Security and reliability improvements, translation support and WordPress coding standards compliance were added. After updating, run the connection test once from the **Pollido > Settings** screen.
 
 == Changelog ==
+
+= 0.3.2 =
+* Fixed the `woocommerce_add_to_cart` parameter order: `product_id` now precedes the quantity, so `Add To Cart` events are sent with the correct product ID and quantity.
+* `woocommerce_cart_item_removed` now reads from `WC_Cart::removed_cart_contents`; `Remove From Cart` events are fired.
+* The purchase event is now sent on the block checkout order confirmation page (`order-received`): once the order key is validated, the `purchase` event is emitted. Protection added against double-sending with the classic thank-you template.
+* Fixed the `identify`/`reset` flow: the server-provided `userId` is now read by the SDK. Users are automatically identified on login and the identity is cleared on logout (anonymous visitor identity is preserved).
+* Added `userId` to the `PollidoWP` configuration.
 
 = 0.3.1 =
 * Added the `Pollido_Standard_Events` module: standard events that GA4 and Meta Pixel never send (`Coupon Applied`, `Login`, `Sign Up`) are reported automatically.
