@@ -1,6 +1,6 @@
 # Pollido Eklentisi — Sprint Planı
 
-> Tarih: 22 Aralık 2026 · Sürüm: 0.3.4 · Durum: Sprint 1 + 2 tamamlandı, yayın hazırlığına hazır
+> Tarih: 22 Aralık 2026 · Sürüm: 0.3.4 · Durum: Tüm sprintler tamamlandı — 0.3.4 yayına hazır
 > Kapsam: `wpPluginPollido` eklentisi — `docs/sprint-plan.md`
 
 Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıralamasında toplamaktadır. Her sprintin sonunda doğrulama koşulu vardır; bir sonraki sprint eski sprintin kapatılmasına bağlıdır.
@@ -96,7 +96,7 @@ Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıra
 
 ---
 
-## Sprint 3 — Yayın hazırlığı ve nihai rapor
+## Sprint 3 — Yayın hazırlığı ve nihai rapor ✅ (22 Aralık 2026'da tamamlandı)
 
 **Hedef:** Temiz test ortamı + 0.3.4 sürümüyle paket derleyip final doğrulamayı tamamlamak.
 
@@ -107,6 +107,12 @@ Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıra
 3. `git add -A && git commit` — sürüm 0.3.4 ile "fix: ..." + "chore: sürüm 0.3.4'e yükselt".
 4. `.gitignore` — `build/` zaten ignore'da; paketle dışarıya gitmemesini sağla.
 5. Nihai rapor: değişen dosyalar, event listesi, server-preference userId durumu, test sonucu, `build/pollido.zip` ile yükleme yolu (WordPress Yönetici → Eklentiler → Yükleme diyaloğu).
+
+### Tamamlanma notu (22 Aralık 2026)
+- Doğrulama zinciri tekrarlandı: `php -l` ✅ · PHPCS 0 hata ✅ · PHPUnit 23 test / 73 assertion ✅ · `node --check` ✅ · çeviriler yeniden üretildi (181/181, fark yok) ✅.
+- `build/pollido.zip` final koddan derlendi: 43 dosya, `Version: 0.3.4`; `build/` gitignore'da.
+- Commit'ler mevcut: `27aade9` (fix) + `2b7447d` (chore: sürüm 0.3.4).
+- Nihai rapor: `docs/final-report.md`.
 
 ---
 
