@@ -1,94 +1,96 @@
-# Pollido 0.3.4 — Nihai Rapor (Sprint 3)
+# Pollido 0.3.4 — Final Report (Sprint 3)
 
-> Tarih: 22 Aralık 2026 · Sürüm: 0.3.4 · Durum: Yayına hazır
-> Kapsam: `wpPluginPollido` eklentisi — Sprint 1 (güvenlik), Sprint 2 (test ortamı temizliği), Sprint 3 (yayın hazırlığı)
+> Date: 22 December 2026 · Version: 0.3.4 · Status: Ready for release
+> Scope: `wpPluginPollido` plugin — Sprint 1 (security), Sprint 2 (test environment cleanup), Sprint 3 (release preparation)
 
 ---
 
-## 1. Özet
+## 1. Summary
 
-0.3.3'ten 0.3.4'e tek iş kapsamı yürütüldü: **giriş yapmış kullanıcılarda `userId` sunucu tercihi** güvenlik sertleştirmesi. Bunun yanında test ortamı temizlendi ve paket 0.3.4 ile yeniden derlendi. Kod tabanında başka işlevsel değişiklik yoktur.
+A single workstream was carried out from 0.3.3 to 0.3.4: the **server-preferred `userId` for logged-in users** security hardening. In addition, the test environment was cleaned and the package was rebuilt as 0.3.4. There are no other functional changes in the codebase.
 
-## 2. Değişen Dosyalar (0.3.3 → 0.3.4)
+## 2. Changed Files (0.3.3 → 0.3.4)
 
-| Dosya | Değişiklik |
-|-------|------------|
-| `includes/class-pollido-plugin.php` | `create_page_context()`: oturum açıkken istemci `userId`'si yok sayılır, sunucu kimliği (`wp_<id>`) tercih edilir + PHPCS stil temizliği |
-| `includes/class-pollido-admin.php` | PHPCS stil temizliği (`phpcbf` hizalamaları + `render_test_form()` parametre yeniden adlandırma) |
-| `includes/class-pollido-rest.php` | `event()` ucu: aynı sunucu tercihi deseni |
-| `tests/UserIdentityTest.php` | **Yeni** — 4 birim testi (anonim/giriş yapmış × dolu/boş `userId`) |
+| File | Change |
+|------|--------|
+| `includes/class-pollido-plugin.php` | `create_page_context()`: the client `userId` is ignored while logged in, the server identity (`wp_<id>`) is preferred + PHPCS style cleanup |
+| `includes/class-pollido-admin.php` | PHPCS style cleanup (`phpcbf` alignment fixes + `render_test_form()` parameter rename) |
+| `includes/class-pollido-rest.php` | `event()` endpoint: same server-preference pattern |
+| `tests/UserIdentityTest.php` | **New** — 4 unit tests (anonymous/logged-in × non-empty/empty `userId`) |
 | `pollido.php` | `Version: 0.3.4` + `POLLIDO_WP_VERSION` |
 | `package.json` | `version: 0.3.4` |
-| `README.md` | SVN yayın referansları 0.3.4 + İngilizce'ye çevrildi |
-| `readme.txt` / `readme.en_US.txt` | `Stable tag: 0.3.4`, Upgrade Notice + Changelog girdileri; `readme.en_US.txt` Türkçe'ye çevrildi |
+| `README.md` | SVN release references 0.3.4 + translated to English |
+| `readme.txt` | `Stable tag: 0.3.4`, Upgrade Notice + Changelog entries |
 | `tools/build-translations.php` | `Project-Id-Version: Pollido 0.3.4` |
-| `languages/pollido.pot`, `*.po`, `*.mo` | Yeniden üretildi (181/181 dizi, sürüm başlıkları güncel) |
+| `languages/pollido.pot`, `*.po`, `*.mo` | Regenerated (181/181 strings, version headers updated) |
 
-Commit'ler: `27aade9` (fix) → `2b7447d` (chore: sürüm) → `716eddc` + `9baa02c` (docs) → `b3515a7` (rapor) → stil temizliği → readme dilleri (README.md EN, readme.en_US.txt TR).
+Commits: `27aade9` (fix) → `2b7447d` (chore: version) → `716eddc` + `9baa02c` (docs) → `b3515a7` (report) → style cleanup → readme languages (README.md EN).
 
-## 3. userId Sunucu Tercihi (Güvenlik Düzeltmesi)
+> Note (26 December 2026): The plugin sources were later converted to English and the readmes were consolidated into a single English `readme.txt` for the WordPress.org submission; see `docs/wp-org-submission.md`.
 
-**Önceki durum (zayıflık, düşük-orta):** `/context`, `/page` ve `/event` rotaları istemcinin gönderdiği `userId`'yi doğrulamaksızın kabul ediyordu. Bir ziyaretçi kendi analitiğinde başka bir kullanıcıya (ör. yönetici) atfedebilirdi.
+## 3. userId Server Preference (Security Fix)
 
-**Yeni durum:**
+**Previous state (weakness, low-medium):** The `/context`, `/page` and `/event` routes accepted the client-provided `userId` without verification. A visitor could attribute events to another user (e.g. an administrator) in their own analytics.
 
-- **Giriş yapmış kullanıcı:** Kimlik daima sunucunun hesapladığı `wp_<id>` değeridir (`get_pollido_user_id()`); istemcinin gönderdiği `userId` yok sayılır. Kendi kimliği için `pollido_wp_user_id` filtresi veya `Pollido.identify()` kullanılabilir.
-- **Anonim ziyaretçi:** İstemci `userId`'si geçerlidir — manuel `Pollido.identify()` akışı korunmuştur.
-- Uygulanan noktalar: `Pollido_Plugin::create_page_context()` ve `Pollido_REST::event()`.
+**New state:**
 
-**Doğrulama:** `tests/UserIdentityTest.php` — 4 senaryonun tümü yeşil:
+- **Logged-in user:** The identity is always the server-calculated `wp_<id>` value (`get_pollido_user_id()`); the client-provided `userId` is ignored. The `pollido_wp_user_id` filter or `Pollido.identify()` can be used for a custom identity.
+- **Anonymous visitor:** The client `userId` is honoured — the manual `Pollido.identify()` flow is preserved.
+- Applied in: `Pollido_Plugin::create_page_context()` and `Pollido_REST::event()`.
 
-1. Anonim + istemci `userId` → istemci değeri korunur (`loginState: 0`).
-2. Giriş yapmış + istemci `userId` → sunucu kimliği `wp_<id>` (`loginState: 1`), istemci değeri yok sayılır.
-3. Giriş yapmış + boş `userId` → yine `wp_<id>` (regresyon koruması).
-4. Anonim + boş `userId` → anonim kalır.
+**Verification:** `tests/UserIdentityTest.php` — all 4 scenarios green:
 
-## 4. Olay Listesi
+1. Anonymous + client `userId` → client value preserved (`loginState: 0`).
+2. Logged-in + client `userId` → server identity `wp_<id>` (`loginState: 1`), client value ignored.
+3. Logged-in + empty `userId` → `wp_<id>` again (regression guard).
+4. Anonymous + empty `userId` → remains anonymous.
 
-**Sunucu tarafı standart olaylar** (`Pollido_Standard_Events`):
+## 4. Event List
 
-- Her zaman: `Coupon Applied`, `Login`, `Sign Up`
-- Yalnızca otomatik olay takibi (GA4/Meta Pixel) **kapalıyken**: `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed`, `Begin Checkout`
+**Server-side standard events** (`Pollido_Standard_Events`):
 
-**İstemci/SDK tarafı:** `page_view` (sayfa görüntüleme ayarı açıkken), `purchase` (klasik checkout, blok checkout `order-received` yedeği ve `woocommerce_thankyou` — üçünde tek sefer garantisi), `view_item`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `search`; `identify`/`reset` kimlik akışı sunucu `userId` ile uzlaşır.
+- Always: `Coupon Applied`, `Login`, `Sign Up`
+- Only when automatic event tracking (GA4/Meta Pixel) is **off**: `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed`, `Begin Checkout`
 
-Olay kuyruğu `$_COOKIE` ile senkronize olduğundan aynı istek içinde kuyruğa alınan olaylar düşmez (0.3.3 düzeltmesi, regresyon testi ile korunmuştur).
+**Client/SDK side:** `page_view` (when page view tracking is enabled), `purchase` (classic checkout, block checkout `order-received` fallback and `woocommerce_thankyou` — guaranteed once across all three), `view_item`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `search`; the `identify`/`reset` identity flow reconciles with the server `userId`.
 
-## 5. Test ve Kalite Sonuçları
+Because the event queue is synchronized with `$_COOKIE`, events queued within the same request are not dropped (0.3.3 fix, protected by a regression test).
 
-| Kontrol | Sonuç |
-|---------|-------|
-| PHPUnit | ✅ 23 test / 73 assertion (19 mevcut + 4 yeni) |
-| PHPCS | ✅ 0 hata / 0 uyarı (tamamen temiz) |
-| `php -l` (tüm PHP dosyaları) | ✅ temiz |
-| `node --check` (4 JS dosyası) | ✅ |
-| Çeviri üretimi | ✅ 181/181 (en_US + tr_TR), `msgfmt` ile `.mo` derlendi, yeniden üretimde fark yok |
-| Paket | ✅ `build/pollido.zip` — 43 dosya, `Version: 0.3.4` |
+## 5. Test and Quality Results
 
-## 6. Test Ortamı Temizliği (Sprint 2 özeti)
+| Check | Result |
+|-------|--------|
+| PHPUnit | ✅ 23 tests / 73 assertions (19 existing + 4 new) |
+| PHPCS | ✅ 0 errors / 0 warnings (completely clean) |
+| `php -l` (all PHP files) | ✅ clean |
+| `node --check` (4 JS files) | ✅ |
+| Translation build | ✅ 181/181 (en_US + tr_TR), `.mo` compiled with `msgfmt`, no diff on regeneration |
+| Package | ✅ `build/pollido.zip` — 43 files, `Version: 0.3.4` |
 
-- Test kullanıcıları (`muster`, `yeni_kullanici`), sipariş #33, kupon `INDIRIM10` ve ürün `Test Ürün` veritabanından silindi; yetim meta/kayıt kalmadı. Yalnızca yönetici hesabı duruyor.
-- `pollido_settings` üretim-benzeri duruma getirildi: `api_base_url=https://api.pollido.com`, `api_key=""`, `debug=0`.
-- Mock API süreci/dosyası yok; `wc-logs` test logları silindi.
-- Paket taraması: `muster` / `yeni_kullanici` / `localhost:8888` / `127.0.0.1:9001` / `pk_test_1234567890` → **sıfır kalıntı**.
+## 6. Test Environment Cleanup (Sprint 2 summary)
 
-## 7. Paket ve Kurulum
+- Test users (`muster`, `yeni_kullanici`), order #33, coupon `INDIRIM10` and product `Test Product` were deleted from the database; no orphaned meta/records remain. Only the administrator account is left.
+- `pollido_settings` restored to a production-like state: `api_base_url=https://api.pollido.com`, `api_key=""`, `debug=0`.
+- No mock API process/file remains; test logs in `wc-logs` were deleted.
+- Package scan: `muster` / `yeni_kullanici` / `localhost:8888` / `127.0.0.1:9001` / `pk_test_1234567890` → **zero traces**.
 
-Paket: `build/pollido.zip` (`.gitignore` kapsamındadır, depoya girmez; yalnızca runtime dosyalarını içerir — `docs/`, `tests/`, `tools/`, `vendor/` dahil değildir).
+## 7. Package and Installation
 
-Kurulum yolu:
+Package: `build/pollido.zip` (covered by `.gitignore`, not committed; contains only runtime files — `docs/`, `tests/`, `tools/`, `vendor/` are not included).
 
-1. WordPress Yönetici → **Eklentiler → Yeni Eklenti Ekle → Eklenti Yükle**
-2. "Zip Dosyası Seç" → `build/pollido.zip` → **Şimdi Kur**
-3. Eklentiyi **Etkinleştir** → **Pollido > Ayarlar** ekranından API anahtarını girip bağlantı testini çalıştır.
+Installation path:
 
-Not: Test sitesinde (`/Applications/MAMP/htdocs/wordpress`) kurulu 0.3.1 kopyası varsa bu zip ile güncellenir.
+1. WordPress Admin → **Plugins → Add New → Upload Plugin**
+2. "Choose File" → `build/pollido.zip` → **Install Now**
+3. **Activate** the plugin → enter the API key under **Pollido > Settings** and run the connection test.
 
-## 8. Bilinen Bloklamayan Maddeler
+Note: If the test site (`/Applications/MAMP/htdocs/wordpress`) has 0.3.1 installed, this zip will update it.
 
-- ~~PHPCS 52 stil uyarısı~~ **çözüldü:** 0.3.3'ten beri mevcut olan 50 hizalama uyarısı `phpcbf` ile, kalan 2 ReservedKeywordParametre uyarısı `render_test_form()` parametrelerinin (`$class`, `$return` → `$button_class`, `$return_page`) yeniden adlandırılmasıyla temizlendi. PHPCS artık hata **ve** uyarı içermez; değişiklikler salt biçimseldir (`git diff -w` boş).
-- `wp-plugin-test/` dizini (depo dışında, boş `docker-compose.yml` iskeleti) Sprint 2 kapsamında değil; silinmedi.
+## 8. Known Non-Blocking Items
+
+- ~~52 PHPCS style warnings~~ **resolved:** The 50 alignment warnings present since 0.3.3 were fixed with `phpcbf`, and the remaining 2 ReservedKeywordParameter warnings were cleared by renaming the `render_test_form()` parameters (`$class`, `$return` → `$button_class`, `$return_page`). PHPCS now reports no errors **or** warnings; the changes are purely cosmetic (`git diff -w` is empty).
+- The `wp-plugin-test/` directory (outside the repository, empty `docker-compose.yml` skeleton) is out of scope for Sprint 2 and was not deleted.
 
 ---
 
-**Sonuç:** 0.3.4, güvenlik sertleştirmesi, temiz test ortamı ve tam doğrulama zinciri ile yayına hazırdır.
+**Conclusion:** 0.3.4 is ready for release with the security hardening, a clean test environment and a complete verification chain.

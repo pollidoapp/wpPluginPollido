@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pollido
  * Plugin URI: https://pollido.com
- * Description: Pollido kampanyalarını WordPress sitelerinde göstermek, yönetmek ve etkileşimleri ölçmek için entegrasyon eklentisi.
+ * Description: Integration plugin for displaying and managing Pollido campaigns on WordPress sites and measuring interactions.
  * Version: 0.3.4
  * Requires at least: 6.4
  * Requires PHP: 7.4

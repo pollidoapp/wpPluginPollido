@@ -7,11 +7,9 @@
 #
 # The version defaults to the Version header of pollido.php.
 #
-# The repository readme can be selected with the POLLIDO_README environment
-# variable. WordPress.org expects an English readme.txt, so the directory
-# release should be built with:
-#
-#   POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
+# The repository readme.txt is the English WordPress.org readme. Another
+# readme can be selected with the POLLIDO_README environment variable if
+# needed.
 #
 # The generated tree mirrors the plugin repository conventions:
 #
@@ -46,17 +44,17 @@ HEADER_VERSION="$(sed -n 's/^[[:space:]]*\* Version:[[:space:]]*\([0-9][0-9.]*\)
 VERSION="${2:-${HEADER_VERSION}}"
 
 if [ -z "${VERSION}" ]; then
-	echo "Sürüm belirlenemedi: pollido.php başlığındaki Version alanını kontrol edin veya sürümü ikinci argüman olarak geçin." >&2
+	echo "Could not determine the version: check the Version field in the pollido.php header or pass the version as the second argument." >&2
 	exit 1
 fi
 
 if [ ! -f "${ROOT}/${README_FILE}" ]; then
-	echo "Readme dosyası bulunamadı: ${ROOT}/${README_FILE}" >&2
+	echo "Readme file not found: ${ROOT}/${README_FILE}" >&2
 	exit 1
 fi
 
 if [ ! -d "${ROOT}/assets/screenshots" ]; then
-	echo "Ekran görüntüleri bulunamadı: ${ROOT}/assets/screenshots" >&2
+	echo "Screenshots not found: ${ROOT}/assets/screenshots" >&2
 	exit 1
 fi
 
@@ -91,16 +89,19 @@ copy_plugin() {
 
 	cp "${ROOT}/${README_FILE}" "${destination}/readme.txt"
 
+	# Screenshots live in the repository-level assets folder, not in trunk.
+	rm -rf "${destination}/assets/screenshots"
+
 	find "${destination}" -name '.DS_Store' -delete
 }
 
 copy_plugin "${TARGET}/trunk"
 copy_plugin "${TARGET}/tags/${VERSION}"
 
-echo "SVN dağıtım ağacı oluşturuldu: ${TARGET}"
-echo "Kullanılan readme: ${README_FILE}"
+echo "SVN distribution tree created: ${TARGET}"
+echo "Readme used: ${README_FILE}"
 echo
-echo "Yükleme komutları:"
+echo "Upload commands:"
 echo "  svn import ${TARGET}/trunk https://plugins.svn.wordpress.org/pollido/trunk/ -m 'Pollido ${VERSION}'"
 echo "  svn import ${TARGET}/assets https://plugins.svn.wordpress.org/pollido/assets/ -m 'Pollido ${VERSION} assets'"
 echo "  svn cp https://plugins.svn.wordpress.org/pollido/trunk \\"

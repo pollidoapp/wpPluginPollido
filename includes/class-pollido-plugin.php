@@ -77,6 +77,7 @@ class Pollido_Plugin {
 
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'change_locale', array( $this, 'reload_textdomain' ) );
+		add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		add_filter( 'rest_authentication_errors', array( $this->rest, 'filter_rest_authentication_errors' ), 101 );
@@ -106,6 +107,35 @@ class Pollido_Plugin {
 			'pollido',
 			false,
 			dirname( plugin_basename( POLLIDO_WP_FILE ) ) . '/languages'
+		);
+	}
+
+	/**
+	 * Adds a suggested privacy policy section to the WordPress privacy policy editor.
+	 *
+	 * @return void
+	 */
+	public function add_privacy_policy_content() {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+
+		$content = '<p>' . sprintf(
+			/* translators: %s: Pollido API base URL. */
+			esc_html__( 'Pollido connects to the Pollido API at %s to evaluate popup campaigns and to report page views, campaign impressions, clicks, closes, custom events and WooCommerce purchases. These requests are only made after a Pollido API key is saved under Pollido > Settings.', 'pollido' ),
+			'https://api.pollido.com'
+		) . '</p>';
+		$content .= '<p>' . esc_html__( 'Requests may include the anonymous visitor identifier (a signed, HttpOnly pollido_anonymous_id cookie valid for one year), the page URL and path, page language, session state, campaign and experience IDs, event names and properties, order IDs, and for logged-in users a pseudonymous identifier (wp_<id> by default). Email addresses, names and phone numbers are not sent.', 'pollido' ) . '</p>';
+		$content .= '<p>' . esc_html__( 'The plugin also stores the visitor identifier and snooze preferences in the browser\'s localStorage, and short-lived, hashed rate-limit and replay records in the wp_pollido_guards table in the WordPress database. When the plugin is uninstalled, the settings, table and cookie are deleted.', 'pollido' ) . '</p>';
+		$content .= '<p>' . sprintf(
+			/* translators: %s: Pollido privacy policy URL. */
+			esc_html__( 'Site owners are responsible for providing an appropriate privacy notice and obtaining any required consent before data is sent to Pollido. For details, see the Pollido privacy policy: %s', 'pollido' ),
+			'https://pollido.com/gizlilik-politikasi'
+		) . '</p>';
+
+		wp_add_privacy_policy_content(
+			esc_html__( 'Pollido', 'pollido' ),
+			wp_kses_post( $content )
 		);
 	}
 
@@ -827,12 +857,12 @@ class Pollido_Plugin {
 	 */
 	public function render_shortcode( $atts ) {
 		if ( ! $this->is_configured() || ! $this->is_current_context_eligible() ) {
-			return '<!-- Pollido bağlamı bu sayfada uygun değil. -->';
+			return '<!-- Pollido context is not available on this page. -->';
 		}
 
 		$atts = shortcode_atts(
 			array(
-				'text'  => __( 'Kampanyayı göster', 'pollido' ),
+				'text'  => __( 'Show campaign', 'pollido' ),
 				'class' => '',
 			),
 			$atts,
@@ -859,7 +889,7 @@ class Pollido_Plugin {
 		$settings     = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( $settings_url ),
-			esc_html__( 'Ayarlar', 'pollido' )
+			esc_html__( 'Settings', 'pollido' )
 		);
 
 		array_unshift( $links, $settings );

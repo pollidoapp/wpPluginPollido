@@ -38,7 +38,7 @@ class Pollido_Security {
 		if ( ! is_string( $token ) || strlen( $token ) > 8192 ) {
 			return new WP_Error(
 				'pollido_invalid_signed_token',
-				__( 'Geçersiz Pollido imza token\'ı.', 'pollido' ),
+				__( 'Invalid Pollido signed token.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -47,7 +47,7 @@ class Pollido_Security {
 		if ( 2 !== count( $parts ) || '' === $parts[0] || '' === $parts[1] ) {
 			return new WP_Error(
 				'pollido_invalid_signed_token',
-				__( 'Geçersiz Pollido imza token\'ı.', 'pollido' ),
+				__( 'Invalid Pollido signed token.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -56,7 +56,7 @@ class Pollido_Security {
 		if ( ! hash_equals( $expected, $parts[1] ) ) {
 			return new WP_Error(
 				'pollido_invalid_signed_token',
-				__( 'Geçersiz Pollido imza token\'ı.', 'pollido' ),
+				__( 'Invalid Pollido signed token.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -65,7 +65,7 @@ class Pollido_Security {
 		if ( false === $json ) {
 			return new WP_Error(
 				'pollido_invalid_signed_token',
-				__( 'Geçersiz Pollido imza token\'ı.', 'pollido' ),
+				__( 'Invalid Pollido signed token.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -74,7 +74,7 @@ class Pollido_Security {
 		if ( ! is_array( $payload ) ) {
 			return new WP_Error(
 				'pollido_invalid_signed_token',
-				__( 'Geçersiz Pollido imza token\'ı.', 'pollido' ),
+				__( 'Invalid Pollido signed token.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -84,14 +84,14 @@ class Pollido_Security {
 			if ( ! is_numeric( $payload['exp'] ) || (int) $payload['exp'] < time() ) {
 				return new WP_Error(
 					'pollido_expired_signed_token',
-					__( 'Pollido istek bağlamının süresi doldu.', 'pollido' ),
+					__( 'The Pollido request context has expired.', 'pollido' ),
 					array( 'status' => 403 )
 				);
 			}
 		} elseif ( 'page-assertion' !== $scope ) {
 			return new WP_Error(
 				'pollido_expired_signed_token',
-				__( 'Pollido istek bağlamının süresi doldu.', 'pollido' ),
+				__( 'The Pollido request context has expired.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}

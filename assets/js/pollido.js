@@ -246,11 +246,11 @@
         try {
           data = text ? JSON.parse(text) : {};
         } catch (error) {
-          throw new Error('Pollido API yanıtı okunamadı.');
+          throw new Error('Could not read the Pollido API response.');
         }
 
         if (!response.ok || data.success === false) {
-          var error = new Error(data.message || 'Pollido isteği başarısız oldu.');
+          var error = new Error(data.message || 'Pollido request failed.');
           error.status = response.status;
           error.code = data.code || '';
           throw error;
@@ -301,7 +301,7 @@
       return data;
     }, function (error) {
       state.contextPromise = null;
-      warn('Sayfa bağlamı alınamadı:', error);
+      warn('Could not load page context:', error);
       return null;
     });
 
@@ -318,7 +318,7 @@
       state.contextData = data;
       return data;
     }, function (error) {
-      warn('Sayfa bağlamı alınamadı:', error);
+      warn('Could not load page context:', error);
       return null;
     });
   }
@@ -382,7 +382,7 @@
         state.evaluationPromise = null;
         state.hasEvaluated = true;
         state.evaluationResult = null;
-        debug('Bu kullanıcı veya sayfa için Pollido değerlendirmesi yapılmadı.');
+        debug('Pollido evaluation was not performed for this user or page.');
         return null;
       }
 
@@ -392,14 +392,14 @@
         var campaign = pickCampaign(data);
         state.evaluationResult = campaign;
         if (!campaign) {
-          debug('Bu ziyaretçi için uygun kampanya bulunamadı.');
+          debug('No matching campaign was found for this visitor.');
         }
 
         return campaign;
       });
     }).catch(function (error) {
       state.evaluationPromise = null;
-      warn('Kampanya değerlendirmesi başarısız:', error);
+      warn('Campaign evaluation failed:', error);
       return null;
     });
 
@@ -453,7 +453,7 @@
         String(Date.now() + hours * 60 * 60 * 1000)
       );
     } catch (error) {
-      debug('Snooze bilgisi kaydedilemedi:', error);
+      debug('Could not save snooze information:', error);
     }
   }
 
@@ -463,7 +463,7 @@
     }
 
     if (!force && isSnoozed(campaign.id)) {
-      debug('Kampanya snooze süresi nedeniyle gösterilmedi:', campaign.id);
+      debug('Campaign was not shown because its snooze period is active:', campaign.id);
       return;
     }
 
@@ -722,7 +722,7 @@
     apiRequestWithRetry('impression', {
       trackingToken: state.campaign.trackingToken
     }, true, 2).catch(function (error) {
-      warn('Impression kaydedilemedi:', error);
+      warn('Could not record impression:', error);
     });
   }
 
@@ -735,7 +735,7 @@
       trackingToken: state.campaign.trackingToken,
       event: eventName
     }, true, 2).catch(function (error) {
-      warn('Etkileşim kaydedilemedi:', error);
+      warn('Could not record interaction:', error);
     });
   }
 
@@ -776,7 +776,7 @@
     try {
       sandboxDocument = sanitizeCampaignDocument(campaign.html, campaign);
     } catch (error) {
-      warn('Kampanya HTML\'i hazırlanamadı:', error);
+      warn('Could not prepare campaign HTML:', error);
       return;
     }
 
@@ -790,7 +790,7 @@
     host.id = 'pollido-campaign-host';
     host.setAttribute('role', 'dialog');
     host.setAttribute('aria-modal', 'true');
-    host.setAttribute('aria-label', campaign.name || 'Pollido kampanyası');
+    host.setAttribute('aria-label', campaign.name || 'Pollido campaign');
     host.style.position = 'fixed';
     host.style.inset = '0';
     host.style.zIndex = '2147483647';
@@ -799,7 +799,7 @@
     host.style.pointerEvents = 'auto';
 
     var iframe = document.createElement('iframe');
-    iframe.title = campaign.name || 'Pollido kampanyası';
+    iframe.title = campaign.name || 'Pollido campaign';
     iframe.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     iframe.setAttribute('allow', "camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; usb 'none'");
@@ -821,7 +821,7 @@
       try {
         iframe.focus();
       } catch (error) {
-        debug('Kampanya iframe\'i odaklanamadı:', error);
+        debug('Could not focus the campaign iframe:', error);
       }
     });
 
@@ -829,7 +829,7 @@
     state.iframe = iframe;
     host.appendChild(iframe);
     document.body.appendChild(host);
-    debug('Kampanya gösteriliyor:', campaign.id);
+    debug('Showing campaign:', campaign.id);
   }
 
   function handleFrameMessage(event) {
@@ -950,13 +950,13 @@
     options = options || {};
     var eventName = typeof name === 'string' ? name.trim() : '';
     if (!isValidEventName(eventName)) {
-      warn('Geçersiz Pollido olay adı:', name);
+      warn('Invalid Pollido event name:', name);
       return Promise.resolve(null);
     }
 
     var cleanProperties = sanitizeEventProperties(properties);
     if (cleanProperties === null) {
-      warn('Geçersiz Pollido olay alanları:', name);
+      warn('Invalid Pollido event fields:', name);
       return Promise.resolve(null);
     }
 
@@ -972,7 +972,7 @@
     };
 
     return apiRequestWithRetry('event', payload, options.keepalive !== false, 2).catch(function (error) {
-      warn('Olay gönderilemedi:', error);
+      warn('Event could not be sent:', error);
       return null;
     });
   }
@@ -980,7 +980,7 @@
   function purchaseEvent(properties) {
     var props = properties && typeof properties === 'object' && !Array.isArray(properties) ? properties : {};
     if (props.orderId === undefined || props.orderId === null || String(props.orderId).trim() === '') {
-      consoleWarn('purchase çağrısı için orderId gerekli.');
+      consoleWarn('orderId is required for the purchase call.');
       return Promise.resolve(null);
     }
 
@@ -1257,7 +1257,7 @@
       case 'purchase':
         orderId = autoText(params.transaction_id);
         if (!orderId) {
-          consoleWarn('GA4 purchase olayında transaction_id yok; Pollido\'ya gönderilmedi.');
+          consoleWarn('GA4 purchase event has no transaction_id; not sent to Pollido.');
           return null;
         }
         category = gaCategory(first);
@@ -1331,7 +1331,7 @@
     if (normalized === 'purchase') {
       orderId = autoText(params.order_id !== undefined ? params.order_id : options.eventID);
       if (!orderId) {
-        consoleWarn('Meta Pixel Purchase olayında order_id/eventID yok; Pollido\'ya gönderilmedi.');
+        consoleWarn('Meta Pixel Purchase event has no order_id/eventID; not sent to Pollido.');
         return null;
       }
       return {
@@ -1402,7 +1402,7 @@
       delete autoTrackState.pending[key];
       if (name === '$purchase') {
         if (!pending.properties.orderId) {
-          consoleWarn('Satış orderId olmadan gönderilemez.');
+          consoleWarn('Purchase cannot be sent without orderId.');
           return;
         }
         trackEvent('$purchase', pending.properties, { keepalive: true });

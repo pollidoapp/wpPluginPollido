@@ -16,222 +16,222 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: pollido\n"
 
-#: includes/class-pollido-admin.php:799
+#: includes/class-pollido-admin.php:799 includes/class-pollido-plugin.php:137
 msgid "Pollido"
 msgstr "Pollido"
 
 #: includes/class-pollido-admin.php:95
-msgid "Pollido Genel Bakış"
+msgid "Pollido Overview"
 msgstr "Pollido Genel Bakış"
 
 #: includes/class-pollido-admin.php:96
-msgid "Genel Bakış"
+msgid "Overview"
 msgstr "Genel Bakış"
 
 #: includes/class-pollido-admin.php:104 includes/class-pollido-admin.php:827
-msgid "Pollido Ayarları"
+msgid "Pollido Settings"
 msgstr "Pollido Ayarları"
 
-#: includes/class-pollido-plugin.php:862
-msgid "Ayarlar"
+#: includes/class-pollido-plugin.php:892
+msgid "Settings"
 msgstr "Ayarlar"
 
 #: includes/class-pollido-admin.php:228
-msgid "API adresi geçerli bir HTTPS adresi olmalıdır."
+msgid "The API address must be a valid HTTPS URL."
 msgstr "API adresi geçerli bir HTTPS adresi olmalıdır."
 
 #: includes/class-pollido-admin.php:245
-msgid "WordPress entegrasyonu için public (pk_) API anahtarı kullanılmalıdır."
+msgid "A public (pk_) API key is required for the WordPress integration."
 msgstr "WordPress entegrasyonu için public (pk_) API anahtarı kullanılmalıdır."
 
 #: includes/class-pollido-admin.php:303
-msgid "Güvenilir proxy CIDR listesi geçersiz."
+msgid "The trusted proxy CIDR list is invalid."
 msgstr "Güvenilir proxy CIDR listesi geçersiz."
 
 #: includes/class-pollido-admin.php:378
-msgid "Test ortamı"
+msgid "Test environment"
 msgstr "Test ortamı"
 
 #: includes/class-pollido-admin.php:383
-msgid "Canlı ortam"
+msgid "Live environment"
 msgstr "Canlı ortam"
 
 #: includes/class-pollido-admin.php:414
-msgid "Pollido kurulumu"
+msgid "Pollido setup"
 msgstr "Pollido kurulumu"
 
 #: includes/class-pollido-admin.php:415
-msgid "Kurulum durumunuzu buradan takip edebilirsiniz."
+msgid "You can track your setup status here."
 msgstr "Kurulum durumunuzu buradan takip edebilirsiniz."
 
 #: includes/class-pollido-admin.php:419
-msgid "Pollido entegrasyonu kapalı"
+msgid "Pollido integration is disabled"
 msgstr "Pollido entegrasyonu kapalı"
 
 #: includes/class-pollido-admin.php:420
-msgid "Eklenti etkin görünüyor ancak entegrasyon ayarlardan devre dışı bırakılmış. Popup'ları göstermeye başlamak için entegrasyonu etkinleştirin."
+msgid "The plugin is active, but the integration has been disabled in settings. Enable the integration to start showing popups."
 msgstr "Eklenti etkin görünüyor ancak entegrasyon ayarlardan devre dışı bırakılmış. Popup'ları göstermeye başlamak için entegrasyonu etkinleştirin."
 
 #: includes/class-pollido-admin.php:423
-msgid "İlk adım: API anahtarı"
+msgid "First step: API key"
 msgstr "İlk adım: API anahtarı"
 
 #: includes/class-pollido-admin.php:424
-msgid "Pollido panelinde bir Web uygulaması oluşturup public API anahtarını (pk_test_ veya pk_live_) ayarlara ekleyin."
+msgid "Create a Web application in the Pollido dashboard and add its public API key (pk_test_ or pk_live_) to the settings."
 msgstr "Pollido panelinde bir Web uygulaması oluşturup public API anahtarını (pk_test_ veya pk_live_) ayarlara ekleyin."
 
 #: includes/class-pollido-admin.php:427
-msgid "Bağlantı doğrulanamadı"
+msgid "Connection could not be verified"
 msgstr "Bağlantı doğrulanamadı"
 
 #: includes/class-pollido-admin.php:428
-msgid "Son bağlantı testi başarısız oldu. Anahtarı ve API adresini kontrol edip yeniden deneyin."
+msgid "The latest connection test failed. Check the key and API address and try again."
 msgstr "Son bağlantı testi başarısız oldu. Anahtarı ve API adresini kontrol edip yeniden deneyin."
 
 #: includes/class-pollido-admin.php:431
-msgid "Bağlantıyı doğrulayın"
+msgid "Verify the connection"
 msgstr "Bağlantıyı doğrulayın"
 
 #: includes/class-pollido-admin.php:432
-msgid "API anahtarı kayıtlı. Kuruluma devam etmek için bağlantı testini çalıştırın."
+msgid "The API key is saved. Run the connection test to continue setup."
 msgstr "API anahtarı kayıtlı. Kuruluma devam etmek için bağlantı testini çalıştırın."
 
 #: includes/class-pollido-admin.php:435
-msgid "Test ortamına bağlısınız"
+msgid "You are connected to the test environment"
 msgstr "Test ortamına bağlısınız"
 
 #: includes/class-pollido-admin.php:436
-msgid "Bağlantı doğrulandı. Şimdi panelde development ortamında bir test kampanyası yayınlayıp sitenizde doğrulayın. Test bittikten sonra canlı anahtara geçin."
+msgid "The connection was verified. Now publish a test campaign in the development environment in the dashboard and verify it on your site. Switch to the live key after testing."
 msgstr "Bağlantı doğrulandı. Şimdi panelde development ortamında bir test kampanyası yayınlayıp sitenizde doğrulayın. Test bittikten sonra canlı anahtara geçin."
 
 #: includes/class-pollido-admin.php:439
-msgid "Canlıya hazırsınız"
+msgid "You are ready for live"
 msgstr "Canlıya hazırsınız"
 
 #: includes/class-pollido-admin.php:440
-msgid "Canlı API anahtarı doğrulandı. Pollido panelinden kampanya yayınlayabilir, sonuçları bu bağlantı üzerinden takip edebilirsiniz."
+msgid "The live API key was verified. You can publish campaigns from the Pollido dashboard and track results through this connection."
 msgstr "Canlı API anahtarı doğrulandı. Pollido panelinden kampanya yayınlayabilir, sonuçları bu bağlantı üzerinden takip edebilirsiniz."
 
 #: includes/class-pollido-admin.php:443
-msgid "Bağlantı hazır"
+msgid "Connection is ready"
 msgstr "Bağlantı hazır"
 
 #: includes/class-pollido-admin.php:444
-msgid "API bağlantısı doğrulandı. Panelden kampanya yayınlayarak devam edebilirsiniz."
+msgid "The API connection was verified. You can continue by publishing a campaign from the dashboard."
 msgstr "API bağlantısı doğrulandı. Panelden kampanya yayınlayarak devam edebilirsiniz."
 
 #: includes/class-pollido-admin.php:449
-msgid "Kurulum durumu"
+msgid "Setup status"
 msgstr "Kurulum durumu"
 
 #: includes/class-pollido-admin.php:463
 #, php-format
 #. translators: translators: 1: Completed setup steps, 2: Total setup steps.
-msgid "%1$d / %2$d adım tamam"
+msgid "%1$d / %2$d steps completed"
 msgstr "%1$d / %2$d adım tamam"
 
 #: includes/class-pollido-admin.php:473
-msgid "Entegrasyonu etkinleştir"
+msgid "Enable the integration"
 msgstr "Entegrasyonu etkinleştir"
 
 #: includes/class-pollido-admin.php:473 includes/class-pollido-admin.php:609
-msgid "API anahtarı ekle"
+msgid "Add API key"
 msgstr "API anahtarı ekle"
 
 #: includes/class-pollido-admin.php:996
-msgid "Bağlantıyı test et"
+msgid "Test connection"
 msgstr "Bağlantıyı test et"
 
 #: includes/class-pollido-admin.php:479
-msgid "Pollido panelini aç"
+msgid "Open Pollido dashboard"
 msgstr "Pollido panelini aç"
 
 #: includes/class-pollido-admin.php:483 includes/class-pollido-admin.php:628
-msgid "Sitemi aç"
+msgid "Open my site"
 msgstr "Sitemi aç"
 
 #: includes/class-pollido-admin.php:497
-msgid "Henüz test edilmedi."
+msgid "Not tested yet."
 msgstr "Henüz test edilmedi."
 
 #: includes/class-pollido-admin.php:501
-msgid "Bağlantı doğrulandı."
+msgid "Connection verified."
 msgstr "Bağlantı doğrulandı."
 
 #: includes/class-pollido-admin.php:505
 #, php-format
 #. translators: translators: %s: Date and time of the latest connection test.
-msgid "Bağlantı doğrulandı: %s"
+msgid "Connection verified: %s"
 msgstr "Bağlantı doğrulandı: %s"
 
 #: includes/class-pollido-admin.php:511
-msgid "Son test başarısız oldu."
+msgid "The latest test failed."
 msgstr "Son test başarısız oldu."
 
 #: includes/class-pollido-admin.php:1020
-msgid "Kurulum kontrol listesi"
+msgid "Setup checklist"
 msgstr "Kurulum kontrol listesi"
 
 #: includes/class-pollido-admin.php:516
-msgid "Yeşil işaretli adımlar tamamlandı. Mavi adım şu anda üzerinde çalışmanız gereken adımdır."
+msgid "Steps marked in green are complete. The blue step is the one you should work on now."
 msgstr "Yeşil işaretli adımlar tamamlandı. Mavi adım şu anda üzerinde çalışmanız gereken adımdır."
 
 #: includes/class-pollido-admin.php:521
-msgid "API anahtarı"
+msgid "API key"
 msgstr "API anahtarı"
 
 #: includes/class-pollido-admin.php:527
 #, php-format
 #. translators: translators: %s: First characters of the stored API key.
-msgid "%s… anahtarı kayıtlı."
+msgid "%s… key is saved."
 msgstr "%s… anahtarı kayıtlı."
 
 #: includes/class-pollido-admin.php:532
-msgid "Anahtar bekleniyor."
+msgid "Waiting for a key."
 msgstr "Anahtar bekleniyor."
 
 #: includes/class-pollido-admin.php:535
-msgid "Pollido panelindeki API Keys sayfasından public anahtarınızı oluşturun ve ayarlara kaydedin."
+msgid "Create your public key on the API Keys page in the Pollido dashboard and save it in the settings."
 msgstr "Pollido panelindeki API Keys sayfasından public anahtarınızı oluşturun ve ayarlara kaydedin."
 
 #: includes/class-pollido-admin.php:538
-msgid "Ayarlara git"
+msgid "Go to settings"
 msgstr "Ayarlara git"
 
 #: includes/class-pollido-admin.php:544 includes/class-pollido-admin.php:990
-msgid "Bağlantı testi"
+msgid "Connection test"
 msgstr "Bağlantı testi"
 
 #: includes/class-pollido-admin.php:546
-msgid "Anahtarın Pollido servisi tarafından kabul edildiğini doğrular. Test başarılı olmadan canlıya geçmeyin."
+msgid "Verifies that the key is accepted by the Pollido service. Do not go live before the test succeeds."
 msgstr "Anahtarın Pollido servisi tarafından kabul edildiğini doğrular. Test başarılı olmadan canlıya geçmeyin."
 
 #: includes/class-pollido-admin.php:550
-msgid "Testi çalıştır"
+msgid "Run test"
 msgstr "Testi çalıştır"
 
 #: includes/class-pollido-admin.php:552
-msgid "Önce anahtar ekle"
+msgid "Add key first"
 msgstr "Önce anahtar ekle"
 
 #: includes/class-pollido-admin.php:559
-msgid "İzleme hazırlığı"
+msgid "Tracking readiness"
 msgstr "İzleme hazırlığı"
 
 #: includes/class-pollido-admin.php:563
-msgid "Sayfa görüntüleme takibi hazır."
+msgid "Page view tracking is ready."
 msgstr "Sayfa görüntüleme takibi hazır."
 
 #: includes/class-pollido-admin.php:565
-msgid "Bağlantı tamamlanınca hazır olacak."
+msgid "Will be ready once the connection is complete."
 msgstr "Bağlantı tamamlanınca hazır olacak."
 
 #: includes/class-pollido-admin.php:567
-msgid "Sayfa görüntüleme takibi kapalı."
+msgid "Page view tracking is disabled."
 msgstr "Sayfa görüntüleme takibi kapalı."
 
 #: includes/class-pollido-admin.php:572
-msgid "Sayfa takibi"
+msgid "Page tracking"
 msgstr "Sayfa takibi"
 
 #: includes/class-pollido-admin.php:573
@@ -243,309 +243,309 @@ msgid "GA4 / Meta"
 msgstr "GA4 / Meta"
 
 #: includes/class-pollido-admin.php:885
-msgid "Standart olaylar"
+msgid "Standard events"
 msgstr "Standart olaylar"
 
 #: includes/class-pollido-admin.php:577
-msgid "Sayfa hedefli kampanyalar için sayfa takibi gereklidir. Satış ve reklam olayları isteğe bağlı olarak açılabilir."
+msgid "Page tracking is required for page-targeted campaigns. Purchase and ad events can be enabled optionally."
 msgstr "Sayfa hedefli kampanyalar için sayfa takibi gereklidir. Satış ve reklam olayları isteğe bağlı olarak açılabilir."
 
 #: includes/class-pollido-admin.php:580
-msgid "İzlemeyi ayarla"
+msgid "Configure tracking"
 msgstr "İzlemeyi ayarla"
 
 #: includes/class-pollido-admin.php:596
-msgid "Sıradaki adım"
+msgid "Next step"
 msgstr "Sıradaki adım"
 
 #: includes/class-pollido-admin.php:601
-msgid "Ayarlar sayfasında “Pollido entegrasyonunu etkinleştir” seçeneğini işaretleyip kaydedin. Bu seçenek kapalıyken popup'lar ve olaylar gönderilmez."
+msgid "Check and save the “Enable the Pollido integration” option on the settings page. Popups and events are not sent while this option is disabled."
 msgstr "Ayarlar sayfasında “Pollido entegrasyonunu etkinleştir” seçeneğini işaretleyip kaydedin. Bu seçenek kapalıyken popup'lar ve olaylar gönderilmez."
 
 #: includes/class-pollido-admin.php:603
-msgid "Ayarları aç"
+msgid "Open settings"
 msgstr "Ayarları aç"
 
 #: includes/class-pollido-admin.php:606
-msgid "Pollido panelinde Web uygulaması oluşturun, API Keys sayfasından public anahtarı kopyalayın ve ayarlara yapıştırın. Test ortamında başlamak için pk_test_ anahtarını kullanın."
+msgid "Create a Web application in the Pollido dashboard, copy the public key from the API Keys page and paste it into the settings. Use a pk_test_ key to start in the test environment."
 msgstr "Pollido panelinde Web uygulaması oluşturun, API Keys sayfasından public anahtarı kopyalayın ve ayarlara yapıştırın. Test ortamında başlamak için pk_test_ anahtarını kullanın."
 
 #: includes/class-pollido-admin.php:608
-msgid "Panele git"
+msgid "Go to dashboard"
 msgstr "Panele git"
 
 #: includes/class-pollido-admin.php:612
-msgid "Anahtar kayıtlı. Şimdi bağlantı testini çalıştırın; test başarılı olduğunda kurulumun temel adımları tamamlanır."
+msgid "The key is saved. Run the connection test now; once it succeeds, the basic setup steps are complete."
 msgstr "Anahtar kayıtlı. Şimdi bağlantı testini çalıştırın; test başarılı olduğunda kurulumun temel adımları tamamlanır."
 
 #: includes/class-pollido-admin.php:615
-msgid "Ayarları kontrol et"
+msgid "Check settings"
 msgstr "Ayarları kontrol et"
 
 #: includes/class-pollido-admin.php:618
-msgid "Test ortamı hazır. Pollido panelinde development ortamında bir Web popup kampanyası oluşturup onaylayın. Sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır. Test bittikten sonra canlı anahtara geçin."
+msgid "The test environment is ready. Create and approve a web popup campaign in the development environment in the Pollido dashboard. When you visit a page matching the page rule, the popup should appear and the impression count should increase. Switch to the live key after testing."
 msgstr "Test ortamı hazır. Pollido panelinde development ortamında bir Web popup kampanyası oluşturup onaylayın. Sayfa kuralına uyan bir sayfayı ziyaret ettiğinizde popup görünmeli ve gösterim sayısı artmalıdır. Test bittikten sonra canlı anahtara geçin."
 
 #: includes/class-pollido-admin.php:620
-msgid "Test kampanyası oluştur"
+msgid "Create test campaign"
 msgstr "Test kampanyası oluştur"
 
 #: includes/class-pollido-admin.php:621
-msgid "Sitede doğrula"
+msgid "Verify on site"
 msgstr "Sitede doğrula"
 
 #: includes/class-pollido-admin.php:622
-msgid "Test rehberi"
+msgid "Testing guide"
 msgstr "Test rehberi"
 
 #: includes/class-pollido-admin.php:625
-msgid "Bağlantı hazır. Pollido panelinden kampanya oluşturup yayınlayabilirsiniz. Yayınlanan kampanyalar sayfa kurallarına uyan ziyaretçilere otomatik gösterilir."
+msgid "The connection is ready. You can create and publish campaigns from the Pollido dashboard. Published campaigns are shown automatically to visitors matching the page rules."
 msgstr "Bağlantı hazır. Pollido panelinden kampanya oluşturup yayınlayabilirsiniz. Yayınlanan kampanyalar sayfa kurallarına uyan ziyaretçilere otomatik gösterilir."
 
 #: includes/class-pollido-admin.php:627
-msgid "Kampanya oluştur"
+msgid "Create campaign"
 msgstr "Kampanya oluştur"
 
 #: includes/class-pollido-admin.php:644
-msgid "İzleme ve entegrasyonlar"
+msgid "Tracking and integrations"
 msgstr "İzleme ve entegrasyonlar"
 
 #: includes/class-pollido-admin.php:645
-msgid "Temel kurulum tamamlandıktan sonra hangi verilerin otomatik gönderileceğini buradan kontrol edebilirsiniz."
+msgid "After completing the basic setup, you can check here which data is sent automatically."
 msgstr "Temel kurulum tamamlandıktan sonra hangi verilerin otomatik gönderileceğini buradan kontrol edebilirsiniz."
 
 #: includes/class-pollido-admin.php:649
-msgid "Sayfa görüntüleme"
+msgid "Page views"
 msgstr "Sayfa görüntüleme"
 
 #: includes/class-pollido-admin.php:688
-msgid "Otomatik"
+msgid "Automatic"
 msgstr "Otomatik"
 
 #: includes/class-pollido-admin.php:651
-msgid "Manuel"
+msgid "Manual"
 msgstr "Manuel"
 
 #: includes/class-pollido-admin.php:654
-msgid "İlk açılış ve SPA rota değişimleri otomatik gönderilir. Kapalıysa Pollido.page() çağrısı gerekir."
+msgid "Initial loads and SPA route changes are sent automatically. If disabled, calling Pollido.page() is required."
 msgstr "İlk açılış ve SPA rota değişimleri otomatik gönderilir. Kapalıysa Pollido.page() çağrısı gerekir."
 
 #: includes/class-pollido-admin.php:683
-msgid "Ayarları düzenle"
+msgid "Edit settings"
 msgstr "Ayarları düzenle"
 
 #: includes/class-pollido-admin.php:659
-msgid "WooCommerce satışları"
+msgid "WooCommerce purchases"
 msgstr "WooCommerce satışları"
 
 #: includes/class-pollido-admin.php:663
-msgid "WooCommerce yok"
+msgid "WooCommerce not found"
 msgstr "WooCommerce yok"
 
 #: includes/class-pollido-admin.php:667 includes/class-pollido-admin.php:679
-msgid "Kapalı"
+msgid "Disabled"
 msgstr "Kapalı"
 
 #: includes/class-pollido-admin.php:672
-msgid "WooCommerce etkinse siparişler teşekkür sayfasında orderId ile otomatik bildirilir; aynı sipariş iki kez sayılmaz."
+msgid "When WooCommerce is active, orders are reported automatically with orderId on the thank-you page; the same order is not counted twice."
 msgstr "WooCommerce etkinse siparişler teşekkür sayfasında orderId ile otomatik bildirilir; aynı sipariş iki kez sayılmaz."
 
 #: includes/class-pollido-admin.php:677
-msgid "GA4 / Meta Pixel köprüsü"
+msgid "GA4 / Meta Pixel bridge"
 msgstr "GA4 / Meta Pixel köprüsü"
 
 #: includes/class-pollido-admin.php:679
-msgid "Açık"
+msgid "Enabled"
 msgstr "Açık"
 
 #: includes/class-pollido-admin.php:682
-msgid "Açıksa GA4 ve Meta Pixel e-ticaret olayları Pollido olaylarına çevrilir. GA4/Meta yoksa JSON-LD ürün verisinden Product Viewed gönderilir."
+msgid "When enabled, GA4 and Meta Pixel e-commerce events are mapped to Pollido events. If GA4/Meta is not present, Product Viewed is sent from JSON-LD product data."
 msgstr "Açıksa GA4 ve Meta Pixel e-ticaret olayları Pollido olaylarına çevrilir. GA4/Meta yoksa JSON-LD ürün verisinden Product Viewed gönderilir."
 
 #: includes/class-pollido-admin.php:687
-msgid "Kullanıcı tanımlama"
+msgid "User identification"
 msgstr "Kullanıcı tanımlama"
 
 #: includes/class-pollido-admin.php:690
-msgid "Giriş yapan WordPress kullanıcıları wp_<id> kimliğiyle tanıtılır. Kendi kimliğiniz için Pollido.identify() veya pollido_wp_user_id filtresini kullanın."
+msgid "Logged-in WordPress users are identified with the wp_<id> identifier. Use Pollido.identify() or the pollido_wp_user_id filter for your own identifier."
 msgstr "Giriş yapan WordPress kullanıcıları wp_<id> kimliğiyle tanıtılır. Kendi kimliğiniz için Pollido.identify() veya pollido_wp_user_id filtresini kullanın."
 
 #: includes/class-pollido-admin.php:691 includes/class-pollido-admin.php:1001
-msgid "Geliştirici kullanımı"
+msgid "Developer usage"
 msgstr "Geliştirici kullanımı"
 
 #: includes/class-pollido-admin.php:706
-msgid "Kod örnekleri ve ileri düzey"
+msgid "Code examples and advanced"
 msgstr "Kod örnekleri ve ileri düzey"
 
 #: includes/class-pollido-admin.php:707
-msgid "Temel kurulum için kod yazmanız gerekmez. Tema veya eklenti geliştiriyorsanız aşağıdaki örnekleri kullanabilirsiniz."
+msgid "You do not need to write code for the basic setup. If you develop a theme or plugin, you can use the examples below."
 msgstr "Temel kurulum için kod yazmanız gerekmez. Tema veya eklenti geliştiriyorsanız aşağıdaki örnekleri kullanabilirsiniz."
 
 #: includes/class-pollido-admin.php:710
-msgid "Olay ve satış gönderme"
+msgid "Sending events and purchases"
 msgstr "Olay ve satış gönderme"
 
 #: includes/class-pollido-admin.php:711
-msgid "Olay adları büyük/küçük harfe duyarlıdır. E-posta, ad veya telefon gibi kişisel verileri göndermeyin."
+msgid "Event names are case-sensitive. Do not send personal data such as email addresses, names or phone numbers."
 msgstr "Olay adları büyük/küçük harfe duyarlıdır. E-posta, ad veya telefon gibi kişisel verileri göndermeyin."
 
 #: includes/class-pollido-admin.php:753 includes/class-pollido-admin.php:764
-msgid "Kopyala"
+msgid "Copy"
 msgstr "Kopyala"
 
 #: includes/class-pollido-admin.php:739 includes/class-pollido-admin.php:1024
-msgid "Satış takibi dokümanı"
+msgid "Purchase tracking documentation"
 msgstr "Satış takibi dokümanı"
 
 #: includes/class-pollido-admin.php:744
-msgid "Manuel kampanya gösterimi"
+msgid "Manual campaign display"
 msgstr "Manuel kampanya gösterimi"
 
 #: includes/class-pollido-admin.php:745
-msgid "Kampanyayı yalnızca butona basıldığında göstermek için shortcode kullanın:"
+msgid "Use the shortcode to show the campaign only when the button is clicked:"
 msgstr "Kampanyayı yalnızca butona basıldığında göstermek için shortcode kullanın:"
 
 #: includes/class-pollido-admin.php:750
-msgid "Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp onay verildiğinde şu olayı tetikleyin:"
-msgstr "Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp onay verildiğinde şu olayı tetikleyin:"
+msgid "If you use cookie consent management, disable automatic display and trigger the following event when consent is granted:"
+msgstr "Çerez izni yönetimi kullanıyorsanız otomatik gösterimi kapatıp izin verildiğinde şu olayı tetikleyebilirsiniz:"
 
 #: includes/class-pollido-admin.php:758
 msgid "Content Security Policy (CSP)"
 msgstr "Content Security Policy (CSP)"
 
 #: includes/class-pollido-admin.php:759
-msgid "Sitenizde CSP varsa popup'ların çalışması için şu izinleri ekleyin:"
+msgid "If your site uses CSP, add these permissions for popups to work:"
 msgstr "Sitenizde CSP varsa popup'ların çalışması için şu izinleri ekleyin:"
 
 #: includes/class-pollido-admin.php:766
-msgid "Eklenti scriptleri sitenizin kendi adresinden yüklenir. Görsel kaynakları kampanya içeriğinize göre daraltabilirsiniz."
+msgid "Plugin scripts are loaded from your own site address. You can narrow the image sources according to your campaign content."
 msgstr "Eklenti scriptleri sitenizin kendi adresinden yüklenir. Görsel kaynakları kampanya içeriğinize göre daraltabilirsiniz."
 
 #: includes/class-pollido-admin.php:767
-msgid "CSP rehberini aç"
+msgid "Open the CSP guide"
 msgstr "CSP rehberini aç"
 
 #: includes/class-pollido-admin.php:771
-msgid "Dokümantasyon:"
+msgid "Documentation:"
 msgstr "Dokümantasyon:"
 
 #: includes/class-pollido-admin.php:772
-msgid "Web hızlı başlangıç"
+msgid "Web quickstart"
 msgstr "Web hızlı başlangıç"
 
 #: includes/class-pollido-admin.php:776
-msgid "Geliştirici dokümanları"
+msgid "Developer documentation"
 msgstr "Geliştirici dokümanları"
 
 #: includes/class-pollido-admin.php:829
-msgid "Bu ayarlar WordPress sitesinin Pollido backend'ine bağlanmasını ve uygun popup kampanyalarının gösterilmesini sağlar."
+msgid "These settings connect your WordPress site to the Pollido backend and make matching popup campaigns display."
 msgstr "Bu ayarlar WordPress sitesinin Pollido backend'ine bağlanmasını ve uygun popup kampanyalarının gösterilmesini sağlar."
 
 #: includes/class-pollido-admin.php:837
-msgid "Eklenti"
+msgid "Plugin"
 msgstr "Eklenti"
 
 #: includes/class-pollido-admin.php:841
-msgid "Pollido entegrasyonunu etkinleştir"
+msgid "Enable the Pollido integration"
 msgstr "Pollido entegrasyonunu etkinleştir"
 
 #: includes/class-pollido-admin.php:846
-msgid "Otomatik gösterim"
+msgid "Automatic display"
 msgstr "Otomatik gösterim"
 
 #: includes/class-pollido-admin.php:850
-msgid "Uygun kampanyaları sayfa yüklenince otomatik değerlendir"
+msgid "Evaluate matching campaigns automatically when the page loads"
 msgstr "Uygun kampanyaları sayfa yüklenince otomatik değerlendir"
 
 #: includes/class-pollido-admin.php:855
-msgid "Sayfa görüntüleme takibi"
+msgid "Page view tracking"
 msgstr "Sayfa görüntüleme takibi"
 
 #: includes/class-pollido-admin.php:859
-msgid "Sayfa görüntülemelerini otomatik gönder (ilk açılış ve SPA rota değişimleri)"
+msgid "Send page views automatically (initial load and SPA route changes)"
 msgstr "Sayfa görüntülemelerini otomatik gönder (ilk açılış ve SPA rota değişimleri)"
 
 #: includes/class-pollido-admin.php:861
-msgid "Sayfa hedefli kampanyalar ve sayfa hedefli dönüşümler için gereklidir. Kapatırsanız Pollido.page() fonksiyonunu kendiniz çağırmalısınız."
+msgid "Required for page-targeted campaigns and page-targeted conversions. If disabled, you must call Pollido.page() yourself."
 msgstr "Sayfa hedefli kampanyalar ve sayfa hedefli dönüşümler için gereklidir. Kapatırsanız Pollido.page() fonksiyonunu kendiniz çağırmalısınız."
 
 #: includes/class-pollido-admin.php:865
-msgid "Otomatik olay takibi"
+msgid "Automatic event tracking"
 msgstr "Otomatik olay takibi"
 
 #: includes/class-pollido-admin.php:869
-msgid "Google Analytics 4 ve Meta Pixel olaylarını Pollido'ya da gönder"
+msgid "Also send Google Analytics 4 and Meta Pixel events to Pollido"
 msgstr "Google Analytics 4 ve Meta Pixel olaylarını Pollido'ya da gönder"
 
 #: includes/class-pollido-admin.php:871
-msgid "view_item, add_to_cart, begin_checkout, purchase gibi GA4 ve Meta Pixel e-ticaret olayları standart Pollido olaylarına dönüştürülür. GA4 veya Meta Pixel yoksa JSON-LD Product verisinden Product Viewed gönderilir."
+msgid "E-commerce events from GA4 and Meta Pixel such as view_item, add_to_cart, begin_checkout and purchase are mapped to standard Pollido events. If GA4 or Meta Pixel is not present, Product Viewed is sent from JSON-LD Product data."
 msgstr "view_item, add_to_cart, begin_checkout, purchase gibi GA4 ve Meta Pixel e-ticaret olayları standart Pollido olaylarına dönüştürülür. GA4 veya Meta Pixel yoksa JSON-LD Product verisinden Product Viewed gönderilir."
 
 #: includes/class-pollido-admin.php:875
-msgid "WooCommerce satış takibi"
+msgid "WooCommerce purchase tracking"
 msgstr "WooCommerce satış takibi"
 
 #: includes/class-pollido-admin.php:879
-msgid "WooCommerce siparişlerini teşekkür sayfasında otomatik bildir"
+msgid "Report WooCommerce orders automatically on the thank-you page"
 msgstr "WooCommerce siparişlerini teşekkür sayfasında otomatik bildir"
 
 #: includes/class-pollido-admin.php:881
-msgid "Sipariş numarası orderId olarak gönderilir; aynı sipariş iki kez sayılmaz. WooCommerce yoksa bu ayarın etkisi olmaz."
+msgid "The order number is sent as orderId; the same order is not counted twice. This setting has no effect if WooCommerce is not active."
 msgstr "Sipariş numarası orderId olarak gönderilir; aynı sipariş iki kez sayılmaz. WooCommerce yoksa bu ayarın etkisi olmaz."
 
 #: includes/class-pollido-admin.php:889
-msgid "Standart olayları gönder (Coupon Applied, Login, Sign Up)"
+msgid "Send standard events (Coupon Applied, Login, Sign Up)"
 msgstr "Standart olayları gönder (Coupon Applied, Login, Sign Up)"
 
 #: includes/class-pollido-admin.php:891
-msgid "Kupon, giriş ve kayıt olayları GA4 ve Meta Pixel'e gönderilmediği için her zaman bu eklentiden gider. Otomatik olay takibi kapalıysa Product Viewed, Add To Cart, Remove From Cart, Search, Category Viewed ve Begin Checkout olayları da eklenir. Hiçbir kişisel bilgi gönderilmez."
+msgid "Coupon, login and sign-up events are never sent by GA4 or Meta Pixel, so they always come from this plugin. When automatic event tracking is off, Product Viewed, Add To Cart, Remove From Cart, Search, Category Viewed and Begin Checkout events are added as well. No personal data is sent."
 msgstr "Kupon, giriş ve kayıt olayları GA4 ve Meta Pixel'e gönderilmediği için her zaman bu eklentiden gider. Otomatik olay takibi kapalıysa Product Viewed, Add To Cart, Remove From Cart, Search, Category Viewed ve Begin Checkout olayları da eklenir. Hiçbir kişisel bilgi gönderilmez."
 
 #: includes/class-pollido-admin.php:895
-msgid "Kullanıcı kapsamı"
+msgid "Audience"
 msgstr "Kullanıcı kapsamı"
 
 #: includes/class-pollido-admin.php:898
-msgid "Tüm ziyaretçiler"
+msgid "All visitors"
 msgstr "Tüm ziyaretçiler"
 
 #: includes/class-pollido-admin.php:899
-msgid "Giriş yapmış kullanıcılar"
+msgid "Logged-in users"
 msgstr "Giriş yapmış kullanıcılar"
 
 #: includes/class-pollido-admin.php:900
-msgid "Giriş yapmamış ziyaretçiler"
+msgid "Logged-out visitors"
 msgstr "Giriş yapmamış ziyaretçiler"
 
 #: includes/class-pollido-admin.php:905
-msgid "API adresi"
+msgid "API address"
 msgstr "API adresi"
 
 #: includes/class-pollido-admin.php:908
-msgid "Varsayılan: https://api.pollido.com"
+msgid "Default: https://api.pollido.com"
 msgstr "Varsayılan: https://api.pollido.com"
 
 #: includes/class-pollido-admin.php:912
-msgid "Public API anahtarı"
+msgid "Public API key"
 msgstr "Public API anahtarı"
 
 #: includes/class-pollido-admin.php:919
 #, php-format
 #. translators: translators: 1: First characters of the API key, 2: Last characters of the API key.
-msgid "Kayıtlı anahtar: %1$s••••%2$s. Anahtar tarayıcıya gönderilmez; değiştirmek için yeni anahtar girin."
+msgid "Stored key: %1$s••••%2$s. The key is never sent to the browser; enter a new key to replace it."
 msgstr "Kayıtlı anahtar: %1$s••••%2$s. Anahtar tarayıcıya gönderilmez; değiştirmek için yeni anahtar girin."
 
 #: includes/class-pollido-admin.php:927
-msgid "Kayıtlı API anahtarını temizle"
+msgid "Clear the stored API key"
 msgstr "Kayıtlı API anahtarını temizle"
 
 #: includes/class-pollido-admin.php:933
-msgid "Yönetim paneli URL'si"
+msgid "Dashboard URL"
 msgstr "Yönetim paneli URL'si"
 
 #: includes/class-pollido-admin.php:939
-msgid "Gösterim gecikmesi"
+msgid "Display delay"
 msgstr "Gösterim gecikmesi"
 
 #: includes/class-pollido-admin.php:942
@@ -553,199 +553,219 @@ msgid "ms"
 msgstr "ms"
 
 #: includes/class-pollido-admin.php:946
-msgid "Tekrar gösterme süresi"
+msgid "Snooze duration"
 msgstr "Tekrar gösterme süresi"
 
 #: includes/class-pollido-admin.php:949
-msgid "saat"
+msgid "hours"
 msgstr "saat"
 
 #: includes/class-pollido-admin.php:953
-msgid "Hariç tutulacak yollar"
+msgid "Excluded paths"
 msgstr "Hariç tutulacak yollar"
 
 #: includes/class-pollido-admin.php:956
-msgid "Her satıra bir yol yazın. * ve ? joker karakterleri kullanılabilir."
+msgid "Enter one path per line. The * and ? wildcards are supported."
 msgstr "Her satıra bir yol yazın. * ve ? joker karakterleri kullanılabilir."
 
 #: includes/class-pollido-admin.php:960
-msgid "Güvenilir proxy CIDR listesi"
+msgid "Trusted proxy CIDR list"
 msgstr "Güvenilir proxy CIDR listesi"
 
 #: includes/class-pollido-admin.php:963
-msgid "Yalnızca bu aralardaki reverse proxy adreslerinden gelen X-Forwarded-For veya Forwarded başlıkları güvenilir kabul edilir. Her satıra bir CIDR aralığı yazın."
+msgid "Only X-Forwarded-For or Forwarded headers coming from these reverse proxy ranges are trusted. Enter one CIDR range per line."
 msgstr "Yalnızca bu aralardaki reverse proxy adreslerinden gelen X-Forwarded-For veya Forwarded başlıkları güvenilir kabul edilir. Her satıra bir CIDR aralığı yazın."
 
 #: includes/class-pollido-admin.php:967
-msgid "CTA davranışı"
+msgid "CTA behaviour"
 msgstr "CTA davranışı"
 
 #: includes/class-pollido-admin.php:971
-msgid "CTA bağlantısını yeni sekmede aç"
+msgid "Open CTA links in a new tab"
 msgstr "CTA bağlantısını yeni sekmede aç"
 
 #: includes/class-pollido-admin.php:976
-msgid "Hata ayıklama"
+msgid "Debug"
 msgstr "Hata ayıklama"
 
 #: includes/class-pollido-admin.php:980
-msgid "Tarayıcı konsolunda ayrıntılı hata günlükleri göster"
+msgid "Show detailed debug logs in the browser console"
 msgstr "Tarayıcı konsolunda ayrıntılı hata günlükleri göster"
 
 #: includes/class-pollido-admin.php:991
-msgid "Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır. Test sonucu başarılı olmadan canlıya geçmeyin."
+msgid "The key is validated using the stored API key and API address. Do not go live before the test succeeds."
 msgstr "Kayıtlı API anahtarı ve API adresi kullanılarak anahtar doğrulaması yapılır. Test sonucu başarılı olmadan canlıya geçmeyin."
 
 #: includes/class-pollido-admin.php:1002
-msgid "Giriş yapan WordPress kullanıcıları wp_<id> sözde kimliğiyle otomatik tanıtılır; çıkış yapınca anonim ziyaretçiye dönülür. Kendi kullanıcı kimliğinizi kullanmak için pollido_wp_user_id filtresini veya JavaScript tarafında Pollido.identify(\"USER-123\") çağrısını kullanabilirsiniz."
+msgid "Logged-in WordPress users are automatically identified with the wp_<id> pseudonym; after sign-out the visitor returns to an anonymous state. To use your own user identifier, use the pollido_wp_user_id filter or call Pollido.identify(\"USER-123\") in JavaScript."
 msgstr "Giriş yapan WordPress kullanıcıları wp_<id> sözde kimliğiyle otomatik tanıtılır; çıkış yapınca anonim ziyaretçiye dönülür. Kendi kullanıcı kimliğinizi kullanmak için pollido_wp_user_id filtresini veya JavaScript tarafında Pollido.identify(\"USER-123\") çağrısını kullanabilirsiniz."
 
 #: includes/class-pollido-admin.php:1022
-msgid "Olay dokümanı"
+msgid "Events documentation"
 msgstr "Olay dokümanı"
 
 #: includes/class-pollido-admin.php:1038
-msgid "Bu işlem için yetkiniz yok."
+msgid "You do not have permission to perform this action."
 msgstr "Bu işlem için yetkiniz yok."
 
 #: includes/class-pollido-admin.php:1055
-msgid "Önce bir public API anahtarı kaydedin."
+msgid "Save a public API key first."
 msgstr "Önce bir public API anahtarı kaydedin."
 
 #: includes/class-pollido-admin.php:1060 includes/class-pollido-rest.php:1561
-msgid "Pollido API adresi geçersiz."
+msgid "The Pollido API address is invalid."
 msgstr "Pollido API adresi geçersiz."
 
 #: includes/class-pollido-admin.php:1077 includes/class-pollido-rest.php:1592
-msgid "Pollido servisine ulaşılamadı."
+msgid "The Pollido service could not be reached."
 msgstr "Pollido servisine ulaşılamadı."
 
 #: includes/class-pollido-admin.php:1085
-msgid "Pollido bağlantı testini reddetti."
+msgid "Pollido rejected the connection test."
 msgstr "Pollido bağlantı testini reddetti."
 
 #: includes/class-pollido-admin.php:1094
-msgid "Pollido geçersiz bir yanıt döndürdü."
+msgid "Pollido returned an invalid response."
 msgstr "Pollido geçersiz bir yanıt döndürdü."
 
 #: includes/class-pollido-admin.php:1104
 #, php-format
 #. translators: translators: %s: Pollido environment name.
-msgid "Bağlantı başarılı. API anahtarı doğrulandı (%s ortamı)."
+msgid "Connection successful. The API key was validated (%s environment)."
 msgstr "Bağlantı başarılı. API anahtarı doğrulandı (%s ortamı)."
 
 #: includes/class-pollido-admin.php:1107
-msgid "Bağlantı başarılı. API anahtarı doğrulandı."
+msgid "Connection successful. The API key was validated."
 msgstr "Bağlantı başarılı. API anahtarı doğrulandı."
 
-#: includes/class-pollido-plugin.php:835
-msgid "Kampanyayı göster"
+#: includes/class-pollido-plugin.php:125
+#, php-format
+#. translators: translators: %s: Pollido API base URL.
+msgid "Pollido connects to the Pollido API at %s to evaluate popup campaigns and to report page views, campaign impressions, clicks, closes, custom events and WooCommerce purchases. These requests are only made after a Pollido API key is saved under Pollido > Settings."
+msgstr "Pollido, popup kampanyalarını değerlendirmek ve sayfa görüntüleme, kampanya gösterimi, tıklama, kapatma, özel olay ve WooCommerce satış olaylarını bildirmek için %s adresindeki Pollido API'sine bağlanır. Bu istekler yalnızca Pollido > Ayarlar bölümünde bir Pollido API anahtarı kaydedildikten sonra yapılır."
+
+#: includes/class-pollido-plugin.php:128
+msgid "Requests may include the anonymous visitor identifier (a signed, HttpOnly pollido_anonymous_id cookie valid for one year), the page URL and path, page language, session state, campaign and experience IDs, event names and properties, order IDs, and for logged-in users a pseudonymous identifier (wp_<id> by default). Email addresses, names and phone numbers are not sent."
+msgstr "İstekler anonim ziyaretçi kimliğini (bir yıl geçerli, imzalı ve HttpOnly pollido_anonymous_id çerezi), sayfa URL'sini ve yolunu, sayfa dilini, oturum durumunu, kampanya ve deneyim kimliklerini, olay adlarını ve özelliklerini, sipariş kimliklerini ve giriş yapmış kullanıcılar için sözde kimliği (varsayılan olarak wp_<id>) içerebilir. E-posta adresi, ad veya telefon numarası gönderilmez."
+
+#: includes/class-pollido-plugin.php:129
+msgid "The plugin also stores the visitor identifier and snooze preferences in the browser's localStorage, and short-lived, hashed rate-limit and replay records in the wp_pollido_guards table in the WordPress database. When the plugin is uninstalled, the settings, table and cookie are deleted."
+msgstr "Eklenti ayrıca tarayıcının localStorage alanında ziyaretçi kimliğini ve erteleme (snooze) tercihlerini, WordPress veritabanındaki wp_pollido_guards tablosunda ise kısa ömürlü ve karma biçimde tutulan hız sınırı ve tekrar oynatma kayıtlarını saklar. Eklenti kaldırıldığında ayarlar, tablo ve çerez silinir."
+
+#: includes/class-pollido-plugin.php:132
+#, php-format
+#. translators: translators: %s: Pollido privacy policy URL.
+msgid "Site owners are responsible for providing an appropriate privacy notice and obtaining any required consent before data is sent to Pollido. For details, see the Pollido privacy policy: %s"
+msgstr "Veriler Pollido'ya gönderilmeden önce uygun gizlilik bildirimini sunmak ve gerekli izinleri almak site sahibinin sorumluluğundadır. Ayrıntılar için Pollido gizlilik politikasına bakın: %s"
+
+#: includes/class-pollido-plugin.php:865
+msgid "Show campaign"
 msgstr "Kampanyayı göster"
 
 #: includes/class-pollido-rest.php:386
-msgid "Geçersiz Pollido isteği."
+msgid "Invalid Pollido request."
 msgstr "Geçersiz Pollido isteği."
 
 #: includes/class-pollido-rest.php:410
-msgid "Pollido isteği çok büyük."
+msgid "The Pollido request is too large."
 msgstr "Pollido isteği çok büyük."
 
 #: includes/class-pollido-rest.php:433 includes/class-pollido-rest.php:452
-msgid "Pollido isteği farklı bir origin'den gelemez."
+msgid "The Pollido request cannot originate from a different origin."
 msgstr "Pollido isteği farklı bir origin'den gelemez."
 
 #: includes/class-pollido-rest.php:467
-msgid "Pollido isteği aynı origin üzerinden gönderilmelidir."
+msgid "The Pollido request must be sent from the same origin."
 msgstr "Pollido isteği aynı origin üzerinden gönderilmelidir."
 
 #: includes/class-pollido-rest.php:1143 includes/class-pollido-rest.php:1223
-msgid "Pollido API anahtarı tanımlı değil."
+msgid "The Pollido API key is not configured."
 msgstr "Pollido API anahtarı tanımlı değil."
 
 #: includes/class-pollido-rest.php:549
-msgid "Bağlam belirtilmemiş."
+msgid "No context was provided."
 msgstr "Bağlam belirtilmemiş."
 
 #: includes/class-pollido-rest.php:568 includes/class-pollido-rest.php:891
-msgid "Pollido sayfa bağlamı geçersiz."
+msgid "The Pollido page context is invalid."
 msgstr "Pollido sayfa bağlamı geçersiz."
 
 #: includes/class-pollido-rest.php:633
-msgid "Pollido sayfa yolu geçersiz."
+msgid "The Pollido page path is invalid."
 msgstr "Pollido sayfa yolu geçersiz."
 
 #: includes/class-pollido-rest.php:696
-msgid "Pollido olay adı geçersiz."
+msgid "The Pollido event name is invalid."
 msgstr "Pollido olay adı geçersiz."
 
 #: includes/class-pollido-rest.php:803
-msgid "Pollido olay alanları bir nesne olmalıdır."
+msgid "Pollido event properties must be an object."
 msgstr "Pollido olay alanları bir nesne olmalıdır."
 
 #: includes/class-pollido-rest.php:811
-msgid "Pollido olayı en fazla 30 alan içerebilir."
+msgid "A Pollido event may contain at most 30 properties."
 msgstr "Pollido olayı en fazla 30 alan içerebilir."
 
 #: includes/class-pollido-rest.php:821
-msgid "Pollido olay alan adı geçersiz."
+msgid "A Pollido event property name is invalid."
 msgstr "Pollido olay alan adı geçersiz."
 
 #: includes/class-pollido-rest.php:840
-msgid "Pollido olay alan değeri geçersiz."
+msgid "A Pollido event property value is invalid."
 msgstr "Pollido olay alan değeri geçersiz."
 
 #: includes/class-pollido-rest.php:860
-msgid "Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir."
+msgid "Pollido event properties may only be strings, numbers, true/false or null."
 msgstr "Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir."
 
 #: includes/class-pollido-rest.php:957
-msgid "Bu sayfa bağlamının değerlendirmesi devam ediyor."
+msgid "The evaluation for this page context is still running."
 msgstr "Bu sayfa bağlamının değerlendirmesi devam ediyor."
 
 #: includes/class-pollido-rest.php:978
-msgid "Pollido değerlendirme sonucu kaydedilemedi."
+msgid "The Pollido evaluation result could not be stored."
 msgstr "Pollido değerlendirme sonucu kaydedilemedi."
 
 #: includes/class-pollido-rest.php:1232
-msgid "event değeri click veya close olmalıdır."
+msgid "The event value must be click or close."
 msgstr "event değeri click veya close olmalıdır."
 
 #: includes/class-pollido-rest.php:1330 includes/class-pollido-rest.php:1363
-msgid "Geçersiz Pollido sayfa bağlamı."
+msgid "Invalid Pollido page context."
 msgstr "Geçersiz Pollido sayfa bağlamı."
 
 #: includes/class-pollido-rest.php:1338
-msgid "Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor."
+msgid "No Pollido campaign is targeted at this visitor or page."
 msgstr "Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor."
 
 #: includes/class-pollido-rest.php:1378
-msgid "Pollido bağlamı ziyaretçi durumuyla eşleşmiyor."
+msgid "The Pollido context does not match the visitor state."
 msgstr "Pollido bağlamı ziyaretçi durumuyla eşleşmiyor."
 
 #: includes/class-pollido-rest.php:1446 includes/class-pollido-rest.php:1464
-msgid "Geçersiz Pollido takip bağlamı."
+msgid "Invalid Pollido tracking context."
 msgstr "Geçersiz Pollido takip bağlamı."
 
 #: includes/class-pollido-rest.php:1610
-msgid "Pollido servisi isteği reddetti."
+msgid "The Pollido service rejected the request."
 msgstr "Pollido servisi isteği reddetti."
 
 #: includes/class-pollido-rest.php:1614
-msgid "Pollido API anahtarı reddedildi."
+msgid "The Pollido API key was rejected."
 msgstr "Pollido API anahtarı reddedildi."
 
 #: includes/class-pollido-rest.php:1616
-msgid "Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin."
+msgid "The Pollido request limit was reached. Please try again later."
 msgstr "Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin."
 
 #: includes/class-pollido-rest.php:1825
-msgid "Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin."
+msgid "Too many Pollido requests were sent. Please try again in a moment."
 msgstr "Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin."
 
 #: includes/class-pollido-security.php:77
-msgid "Geçersiz Pollido imza token'ı."
+msgid "Invalid Pollido signed token."
 msgstr "Geçersiz Pollido imza token'ı."
 
 #: includes/class-pollido-security.php:94
-msgid "Pollido istek bağlamının süresi doldu."
+msgid "The Pollido request context has expired."
 msgstr "Pollido istek bağlamının süresi doldu."

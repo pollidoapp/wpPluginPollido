@@ -146,14 +146,14 @@ async function rasterise( client, svg, size ) {
  */
 async function main() {
 	if ( ! fs.existsSync( MARK_FILE ) ) {
-		throw new Error( `Marka dosyası bulunamadı: ${ MARK_FILE }` );
+		throw new Error( `Brand file not found: ${ MARK_FILE }` );
 	}
 
 	const mark = fs.readFileSync( MARK_FILE, 'utf8' );
 	const svg = buildIconSvg( mark );
 
 	fs.writeFileSync( ICON_FILE, `${ svg }\n` );
-	console.log( `Yazıldı: ${ ICON_FILE }` );
+	console.log( `Wrote: ${ ICON_FILE }` );
 
 	const chrome = await launchChrome();
 
@@ -167,7 +167,7 @@ async function main() {
 				const file = path.join( IMAGES_DIR, target.file );
 
 				fs.writeFileSync( file, png );
-				console.log( `Yazıldı: ${ file } (${ target.size}x${ target.size }, ${ png.length } byte)` );
+				console.log( `Wrote: ${ file } (${ target.size}x${ target.size }, ${ png.length } byte)` );
 			} finally {
 				client.close();
 				await closeTarget( chrome.port, tab.id );
@@ -179,6 +179,6 @@ async function main() {
 }
 
 main().catch( ( error ) => {
-	console.error( 'Hata:', error.message );
+	console.error( 'Error:', error.message );
 	process.exit( 1 );
 } );

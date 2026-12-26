@@ -1,123 +1,123 @@
-# Pollido Eklentisi — Sprint Planı
+# Pollido Plugin — Sprint Plan
 
-> Tarih: 22 Aralık 2026 · Sürüm: 0.3.4 · Durum: Tüm sprintler tamamlandı — 0.3.4 yayına hazır
-> Kapsam: `wpPluginPollido` eklentisi — `docs/sprint-plan.md`
+> Date: 22 December 2026 · Version: 0.3.4 · Status: All sprints completed — 0.3.4 ready for release
+> Scope: `wpPluginPollido` plugin — `docs/sprint-plan.md`
 
-Bu dosya, güvenlik denetimi ve entegrasyon testinden kalan işleri sprint sıralamasında toplamaktadır. Her sprintin sonunda doğrulama koşulu vardır; bir sonraki sprint eski sprintin kapatılmasına bağlıdır.
-
----
-
-## Sprint 0 — Tamamlananlar (tarihçe)
-
-| İş | Commit | Durum |
-|----|--------|-------|
-| Standart olay takibi modülü (`Coupon Applied`, `Login`, `Sign Up` her zaman; autoTrack kapalıyken `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed`, `Begin Checkout`) | `81bec94` | ✅ |
-| `add_to_cart` parametre sırası düzeltmesi (`product_id`, `quantity` sırası) | `3d9c7e4` | ✅ |
-| `cart_item_removed` `WC_Cart::removed_cart_contents` kaynağına çevrildi | `3d9c7e4` | ✅ |
-| Blok checkout `order-received` sayfasında `purchase` yedeği (kapalı da kullanılabilir, anahtar doğrulamalı) | `3d9c7e4` | ✅ |
-| `identify`/`reset` — sunucu `userId` ile JS uzlaşması | `3d9c7e4` | ✅ |
-| Klasik checkout'ta purchase tek sefer gönderilir (`$purchase_queued` erken dönüş) | `1336b2b` | ✅ |
-| Olay kuyruğu `$_COOKIE` senkronizasyonu | `1336b2b` | ✅ |
-| Çeviriler yeniden üretildi (181/181 korundu), sürüm 0.3.3 | `2148085` | ✅ |
-
-**Doğrulamalar (0.3.3 itibariyle):** 19 PHPUnit test / 61 assertion ✅ · PHPCS 0 hata ✅ · `node --check` ✅ · `build/pollido.zip` 0.3.3 ile derlendi ✅
+This document collects the remaining work from the security audit and integration tests in sprint order. Each sprint ends with a verification condition; the next sprint depends on closing the previous one.
 
 ---
 
-## Sprint 1 — Güvenlik sertleştirmesi: userId trust ✅ (0.3.4'te tamamlandı)
+## Sprint 0 — Completed work (history)
 
-**Hedef:** Sunucuda kayıtlı kullanıcılarda, istemcinin (tarayıcı/script) gönderdiği `userId` yerine sunucunun hesaplağı `wp_<id>` tercih edilsin. İstemci `userId`'si yalnızca **anonim** ziyaretçilerde (ve açık manuel `Pollido.identify()` çağrısında) geçerli olsun.
+| Work | Commit | Status |
+|------|--------|--------|
+| Standard event tracking module (`Coupon Applied`, `Login`, `Sign Up` always; when autoTrack is off, `Product Viewed`, `Add To Cart`, `Remove From Cart`, `Search`, `Category Viewed`, `Begin Checkout`) | `81bec94` | ✅ |
+| `add_to_cart` parameter order fix (`product_id`, `quantity` order) | `3d9c7e4` | ✅ |
+| `cart_item_removed` changed to read from `WC_Cart::removed_cart_contents` | `3d9c7e4` | ✅ |
+| `purchase` fallback on the block checkout `order-received` page (works when disabled as well, with key verification) | `3d9c7e4` | ✅ |
+| `identify`/`reset` — reconciliation with the server `userId` in JS | `3d9c7e4` | ✅ |
+| `purchase` is sent only once on classic checkout (`$purchase_queued` early return) | `1336b2b` | ✅ |
+| Event queue `$_COOKIE` synchronization | `1336b2b` | ✅ |
+| Translations regenerated (181/181 preserved), version 0.3.3 | `2148085` | ✅ |
 
-### Tespit edilen zayıflık (Düşük-orta)
+**Verification (as of 0.3.3):** 19 PHPUnit tests / 61 assertions ✅ · PHPCS 0 errors ✅ · `node --check` ✅ · `build/pollido.zip` built as 0.3.3 ✅
 
-`/context`, `/page` ve `/event` rotaları, istemcinin gönderdiği `userId`'yi doğrulamaksızın kabul eder. `create_page_context()` yalnızca **boş** ise `get_pollido_user_id()`'ye düşer; dolu ise istemci değerini kullanır. Bir ziyaretçi, kendi Analytics içinde farklı bir kullanıcıya atama yapabilir (ör. admin'i taklit edilebilir).
+---
 
-### Yapılacaklar
+## Sprint 1 — Security hardening: userId trust ✅ (completed in 0.3.4)
 
-1. `includes/class-pollido-plugin.php` — `create_page_context()` içinde logged-in kullanıcılarda istemci `userId`'sini yoksayma:
+**Goal:** For logged-in users, prefer the server-calculated `wp_<id>` instead of the `userId` sent by the client (browser/script). The client `userId` should only be honoured for **anonymous** visitors (and an explicit manual `Pollido.identify()` call).
+
+### Identified weakness (low-medium)
+
+The `/context`, `/page` and `/event` routes accepted the client-provided `userId` without verification. `create_page_context()` only fell back to `get_pollido_user_id()` when the value was **empty**; otherwise it used the client value. A visitor could attribute events to a different user in their own Analytics (e.g. impersonate an admin).
+
+### Tasks
+
+1. `includes/class-pollido-plugin.php` — ignore the client `userId` for logged-in users inside `create_page_context()`:
    ```php
    $user_id = $logged_in ? $this->get_pollido_user_id() : $this->sanitize_user_id( $user_id );
    ```
-   Mevcut `if ( '' === $user_id && $logged_in )` bloğu yerine server preference.
-2. `includes/class-pollido-rest.php` — `event()` metodunda aynı desen:
-   `userId` boş ise `get_pollido_user_id()`; **dolu olup oturum açıksa** da `get_pollido_user_id()` tercih edilsin.
-3. Sürüm 0.3.3 → 0.3.4: `pollido.php`, `package.json`, `README.md`, `readme.txt`, `readme.en_US.txt`, `tools/build-translations.php`, çeviriler yeniden üretildi.
-4. Birim testi ekle (`create_page_context()` davranışı) — `tests/` altında, PHPUnit bootstrap uyumlu.
-5. PHPCS + PHPUnit + `node --check` + paket derleme tekrarla.
+   Replace the existing `if ( '' === $user_id && $logged_in )` block with the server preference.
+2. `includes/class-pollido-rest.php` — same pattern in the `event()` method:
+   if `userId` is empty use `get_pollido_user_id()`; if it is **non-empty while the user is logged in**, prefer `get_pollido_user_id()` as well.
+3. Version 0.3.3 → 0.3.4: `pollido.php`, `package.json`, `README.md`, `readme.txt`, `tools/build-translations.php`, translations regenerated.
+4. Add a unit test (`create_page_context()` behavior) under `tests/`, compatible with the PHPUnit bootstrap.
+5. Repeat PHPCS + PHPUnit + `node --check` + package build.
 
-### Doğrulama koşulu
-- Logout edilmiş ziyaretçi `userId` gönderirse → anonim + istemci `userId`'si (manuel identify davranışı korunur).
-- Giriş yapılmış kullanıcı aynı çağrıyı yaparsa → sunucu tercihi (`wp_<id>`), istemci değerine bakılmaz.
-- Blok onay sayfasında `purchase` 1 kez; standart olaylar yine 1'er kez (reaksiyon regresyonu).
+### Verification condition
+- If a logged-out visitor sends `userId` → anonymous + client `userId` (manual identify behavior preserved).
+- If a logged-in user makes the same call → server preference (`wp_<id>`), the client value is ignored.
+- `purchase` is sent once on the block confirmation page; standard events are still sent once each (reaction regression).
 
-### Tamamlanma notu (22 Aralık 2026)
-- `create_page_context()` ve REST `event()` sunucu tercihi uygulandı (`includes/class-pollido-plugin.php`, `includes/class-pollido-rest.php`).
-- `tests/UserIdentityTest.php` eklendi: 4 test (anonim→istemci `userId`, giriş yapılmış→`wp_<id>`, boş `userId` regresi, anonim anonim kalır).
-- Sürüm 0.3.4'e yükseltildi; çeviriler yeniden üretildi (181/181), POT/Po/Mo güncel.
-- Doğrulama: 23 PHPUnit test / 73 assertion ✅ · PHPCS 0 hata ✅ · `php -l` ✅ · `node --check` ✅ · `build/pollido.zip` 0.3.4, 43 dosya ✅.
+### Completion note (22 December 2026)
+- Server preference implemented in `create_page_context()` and REST `event()` (`includes/class-pollido-plugin.php`, `includes/class-pollido-rest.php`).
+- `tests/UserIdentityTest.php` added: 4 tests (anonymous → client `userId`, logged-in → `wp_<id>`, empty `userId` regression, anonymous stays anonymous).
+- Version bumped to 0.3.4; translations regenerated (181/181), POT/PO/MO up to date.
+- Verification: 23 PHPUnit tests / 73 assertions ✅ · PHPCS 0 errors ✅ · `php -l` ✅ · `node --check` ✅ · `build/pollido.zip` 0.3.4, 43 files ✅.
 
 ---
 
-## Sprint 2 — Test ortamı temizliği ✅ (22 Aralık 2026'da tamamlandı)
+## Sprint 2 — Test environment cleanup ✅ (completed on 22 December 2026)
 
-**Hedef:** Test kalıntıları (kullanıcı, ürün, sipariş, kupon) ortamdan temizlensin; kod tabanında/pakette test verisi izleri kalmasın.
+**Goal:** Clean test leftovers (users, products, orders, coupons) from the environment; make sure no test data traces remain in the codebase/package.
 
-### Tespit edilen kalıntılar (MAMP localhost:8888, `testWP` DB)
+### Identified leftovers (MAMP localhost:8888, `testWP` DB)
 
-| Varlık | Detay |
-|--------|--------|
-| Kullanıcılar | `muster` (ID 2, customer), `yeni_kullanici` (ID 3, customer) |
-| Ürün | `Test Ürün` (ID 31) |
-| Kupon | `INDIRIM10` (ID 32, %10) |
-| Sipariş | `#33` (customer ID 2) |
+| Entity | Details |
+|--------|---------|
+| Users | `muster` (ID 2, customer), `yeni_kullanici` (ID 3, customer) |
+| Product | `Test Product` (ID 31) |
+| Coupon | `INDIRIM10` (ID 32, 10%) |
+| Order | `#33` (customer ID 2) |
 | Mock API | `node mock-pollido-api.js` — :9001 (API) + :9002 (log) |
 
-### Yapılacaklar
+### Tasks
 
-1. Mock API'yi durdur (`ps aux | grep mock-pollido-api`, SIGTERM).
-2. `yeni_kullanici` ve `muster` kullanıcılarını sil (`WP user delete`).
-3. Test siparişini ve kuponunu sil; test ürününü kaldır ya da "draft" durumuna al (`WP wc shop_order delete`, `wc shop_coupon delete`, `wc product delete`).
-4. Testde kullanılmış `pollido_settings` değerini üretimi-benzeri duruma geri al (örn. `debug:0`).
-5. `git status` — test şablon kalıntısı (`docs/`, `build/` hariç) temiz olduğunu doğrula.
-6. Paket kontrolü: `unzip -l build/pollido.zip` üzerinde `muster`/`yeni_kullanici`/`localhost:8888`/`127.0.0.1:9001`/`pk_test_1234567890` arama — hepsi pakette **olmamalı**.
+1. Stop the mock API (`ps aux | grep mock-pollido-api`, SIGTERM).
+2. Delete the `yeni_kullanici` and `muster` users (`WP user delete`).
+3. Delete the test order and coupon; remove the test product or set it to "draft" (`WP wc shop_order delete`, `wc shop_coupon delete`, `wc product delete`).
+4. Restore the `pollido_settings` value used during testing to a production-like state (e.g. `debug:0`).
+5. `git status` — verify there are no test template traces (excluding `docs/`, `build/`).
+6. Package check: search `unzip -l build/pollido.zip` for `muster`/`yeni_kullanici`/`localhost:8888`/`127.0.0.1:9001`/`pk_test_1234567890` — none of them may be in the package.
 
-### Doğrulama koşulu
-- `/Applications/MAMP/htdocs/wordpress` üzerinde test verisi kalmadı.
-- Paket 0.3.x ile yeniden derleniyor ve temiz; zip içeriğine hiçbir test verisi girmemiş.
+### Verification condition
+- No test data remains on `/Applications/MAMP/htdocs/wordpress`.
+- The package is rebuilt as 0.3.x and is clean; no test data is included in the zip.
 
-### Tamamlanma notu (22 Aralık 2026)
-- Mock API süreci zaten kapalıydı; `mock-pollido-api.js` dosyası projede yok, :9001/:9002 dinleyen yok.
-- Kullanıcılar `muster` (2) ve `yeni_kullanici` (3) silindi; yalnızca yönetici `ozan` (1) kaldı.
-- Sipariş #33 (yorumları dahil), kupon #32 (`indirim10`) ve ürün #31 (`Test Ürün`) silindi; yetim postmeta/usermeta/term ilişkisi yok.
-- `pollido_settings` üretim-benzeri duruma getirildi: `api_base_url=https://api.pollido.com`, `api_key=""`, `debug=0`.
-- `wc-logs` içindeki test e-posta ve fatal-error logları silindi.
-- `git status` temiz; `build/pollido.zip` (0.3.4, 43 dosya) `muster`/`yeni_kullanici`/`localhost:8888`/`127.0.0.1:9001`/`pk_test_1234567890` taramasından geçti — kalıntı yok.
-- Not: MAMP MySQL işlemı betik boyunca açık tutuldu, sonda eski haline (kapalı) getirildi.
-
----
-
-## Sprint 3 — Yayın hazırlığı ve nihai rapor ✅ (22 Aralık 2026'da tamamlandı)
-
-**Hedef:** Temiz test ortamı + 0.3.4 sürümüyle paket derleyip final doğrulamayı tamamlamak.
-
-### Yapılacaklar
-
-1. Sprint 1 + 2 tamamlandıktan sonra: `php -l`, `phpcs` (0 hata), `phpunit` (≥19 test), `node --check`, `msgfmt` + `build-translations.php` tekrarla.
-2. `tools/build-package.sh build/pollido.zip` ile paket derle (`unzip -l` ile 43 dosya doğrula).
-3. `git add -A && git commit` — sürüm 0.3.4 ile "fix: ..." + "chore: sürüm 0.3.4'e yükselt".
-4. `.gitignore` — `build/` zaten ignore'da; paketle dışarıya gitmemesini sağla.
-5. Nihai rapor: değişen dosyalar, event listesi, server-preference userId durumu, test sonucu, `build/pollido.zip` ile yükleme yolu (WordPress Yönetici → Eklentiler → Yükleme diyaloğu).
-
-### Tamamlanma notu (22 Aralık 2026)
-- Doğrulama zinciri tekrarlandı: `php -l` ✅ · PHPCS 0 hata ✅ · PHPUnit 23 test / 73 assertion ✅ · `node --check` ✅ · çeviriler yeniden üretildi (181/181, fark yok) ✅.
-- `build/pollido.zip` final koddan derlendi: 43 dosya, `Version: 0.3.4`; `build/` gitignore'da.
-- Commit'ler mevcut: `27aade9` (fix) + `2b7447d` (chore: sürüm 0.3.4).
-- Nihai rapor: `docs/final-report.md`.
+### Completion note (22 December 2026)
+- The mock API process was already stopped; `mock-pollido-api.js` does not exist in the project, nothing is listening on :9001/:9002.
+- Users `muster` (2) and `yeni_kullanici` (3) deleted; only the administrator `ozan` (1) remains.
+- Order #33 (including comments), coupon #32 (`indirim10`) and product #31 (`Test Product`) deleted; no orphaned postmeta/usermeta/term relationships remain.
+- `pollido_settings` restored to a production-like state: `api_base_url=https://api.pollido.com`, `api_key=""`, `debug=0`.
+- Test email and fatal-error logs in `wc-logs` deleted.
+- `git status` clean; `build/pollido.zip` (0.3.4, 43 files) passed the `muster`/`yeni_kullanici`/`localhost:8888`/`127.0.0.1:9001`/`pk_test_1234567890` scan — no traces.
+- Note: the MAMP MySQL process was kept running during the script and restored to its previous (stopped) state at the end.
 
 ---
 
-## İntikal notları
+## Sprint 3 — Release preparation and final report ✅ (completed on 22 December 2026)
 
-- **Sprint 1 → 2:** Sprint 1'de eklenen değişiklikler geçerli; test verisi henüz silinmeden önce güvenlik çalışması tamamlanmalı (aksi takdirde manuel test çıkarılabilir).
-- **Sprint 2 → 3:** Sprint 3 paketini **son** temiz ortam + final kodundan almalı; Sprint 1/2 öncesinde derlenen paketleri unutma.
-- **Paket dağıtımı:** Paket `build/pollido.zip` (gitignore'da, commit edilmez). Kurulum yolu: WordPress Yönetici → Eklentiler → Yeni Eklenti → Yükleme.
+**Goal:** Build the package from a clean test environment + version 0.3.4 and complete the final verification.
+
+### Tasks
+
+1. After Sprint 1 + 2 are complete: run `php -l`, `phpcs` (0 errors), `phpunit` (≥19 tests), `node --check`, `msgfmt` + `build-translations.php` again.
+2. Build the package with `tools/build-package.sh build/pollido.zip` (verify 43 files with `unzip -l`).
+3. `git add -A && git commit` — for version 0.3.4 with "fix: ..." + "chore: bump version to 0.3.4".
+4. `.gitignore` — `build/` is already ignored; make sure the package does not go into the repository.
+5. Final report: changed files, event list, server-preference userId status, test results, upload path for `build/pollido.zip` (WordPress Admin → Plugins → Upload dialog).
+
+### Completion note (22 December 2026)
+- Verification chain repeated: `php -l` ✅ · PHPCS 0 errors ✅ · PHPUnit 23 tests / 73 assertions ✅ · `node --check` ✅ · translations regenerated (181/181, no diff) ✅.
+- Final `build/pollido.zip` built from the final code: 43 files, `Version: 0.3.4`; `build/` is in gitignore.
+- Commits present: `27aade9` (fix) + `2b7447d` (chore: bump version to 0.3.4).
+- Final report: `docs/final-report.md`.
+
+---
+
+## Handover notes
+
+- **Sprint 1 → 2:** Changes added in Sprint 1 remain valid; security work must be completed before test data is deleted (otherwise manual testing may be removed).
+- **Sprint 2 → 3:** The Sprint 3 package must be built from the **last** clean environment + final code; remember the packages built before Sprint 1/2.
+- **Package distribution:** The package is `build/pollido.zip` (in gitignore, not committed). Installation path: WordPress Admin → Plugins → Add New → Upload.

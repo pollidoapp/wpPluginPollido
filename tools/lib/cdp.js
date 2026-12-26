@@ -35,7 +35,7 @@ function findChrome() {
 		}
 	}
 
-	throw new Error( 'Chrome bulunamadı. CHROME_PATH ortam değişkeni ile belirtin.' );
+	throw new Error( 'Chrome not found. Set the CHROME_PATH environment variable.' );
 }
 
 /**
@@ -80,7 +80,7 @@ async function waitForEndpoint( port ) {
 		await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
 	}
 
-	throw new Error( 'Chrome DevTools uç noktası zaman aşımına uğradı.' );
+	throw new Error( 'Chrome DevTools endpoint timed out.' );
 }
 
 /**
@@ -136,7 +136,7 @@ async function openTarget( port ) {
 	const response = await fetch( `http://127.0.0.1:${ port }/json/new?about:blank`, { method: 'PUT' } );
 
 	if ( ! response.ok ) {
-		throw new Error( `Hedef oluşturulamadı: ${ response.status }` );
+		throw new Error( `Could not create target: ${ response.status }` );
 	}
 
 	return response.json();
@@ -221,7 +221,7 @@ function connect( wsUrl ) {
  */
 function waitForEvent( client, event, timeout = 20000 ) {
 	return new Promise( ( resolve, reject ) => {
-		const timer = setTimeout( () => reject( new Error( `${ event } zaman aşımına uğradı` ) ), timeout );
+		const timer = setTimeout( () => reject( new Error( `${ event } timed out` ) ), timeout );
 
 		client.on( event, ( params ) => {
 			clearTimeout( timer );

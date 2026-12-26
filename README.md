@@ -208,14 +208,12 @@ php tools/build-translations.php
 msgfmt -o languages/pollido-en_US.mo languages/pollido-en_US.po
 msgfmt -o languages/pollido-tr_TR.mo languages/pollido-tr_TR.po
 
-# Builds the installable ZIP (top-level folder: pollido/).
+# Builds the installable ZIP (top-level folder: pollido/) to build/pollido.zip.
 tools/build-package.sh
 
 # Builds the WordPress.org SVN distribution tree (assets/, trunk/, tags/).
+# The English readme.txt is shipped as the plugin readme.
 tools/build-svn-release.sh
-
-# Distribution tree with a selected readme (defaults to readme.txt).
-POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
 ```
 
 The CI configuration lives in `.github/workflows/ci.yml`; it runs lint, PHPCS, compatibility and unit tests on PHP 7.4, 8.2 and 8.3, verifies that the translation catalogs and the generated icons are up to date, checks the JavaScript syntax and the minified files, and validates the package layout (everything under a top-level `pollido/` folder).
@@ -231,9 +229,11 @@ The CI configuration lives in `.github/workflows/ci.yml`; it runs lint, PHPCS, c
 | `assets/images/icon-20.png` | WordPress admin menu icon |
 | `assets/images/icon-40.png` | WordPress admin menu icon (Retina, 2× of 20px) |
 | `assets/images/icon-32.png` | WordPress admin menu icon (legacy fallback) |
-| `assets/screenshots/screenshot-1.png` | Overview panel |
-| `assets/screenshots/screenshot-2.png` | Settings screen |
-| `assets/screenshots/screenshot-3.png` | Plugins screen |
+| `assets/screenshots/screenshot-1.png` | Overview panel (WordPress.org repository asset) |
+| `assets/screenshots/screenshot-2.png` | Settings screen (WordPress.org repository asset) |
+| `assets/screenshots/screenshot-3.png` | Plugins screen (WordPress.org repository asset) |
+
+The `assets/screenshots` folder is a source folder for the WordPress.org repository assets. It is excluded from installable ZIP packages and from the SVN `trunk`/`tags` copies; the images are uploaded to the repository-level `assets/` directory by `tools/build-svn-release.sh`.
 
 Icons are generated with `tools/generate-icon.js`: the mark is centered on a dark rounded-corner background that follows the WordPress plugin icon layout, and the PNG outputs are rasterized from the vector source with headless Chrome. This keeps the SVG and PNG files consistent at all times.
 
@@ -256,7 +256,7 @@ build/svn/pollido/
   tags/0.3.4/        <- released version
 ```
 
-WordPress.org reads the icon and screenshots from the **repository-root `assets/`** folder, not from `trunk/assets`. For this reason the icon and screenshots are kept under `assets/images` and `assets/screenshots` in the trunk copy and copied into the distribution tree with the names above.
+WordPress.org reads the icon and screenshots from the **repository-root `assets/`** folder, not from `trunk/assets`. The script copies the icons from `assets/images` and the screenshots from `assets/screenshots` into the distribution tree with the names above, and removes the `assets/screenshots` folder from the `trunk`/`tags` copies.
 
 After uploading, MIME types must be set once:
 
@@ -268,7 +268,7 @@ svn propset svn:mime-type image/svg+xml assets/*.svg
 Release:
 
 ```bash
-POLLIDO_README=readme.en_US.txt tools/build-svn-release.sh
+tools/build-svn-release.sh
 svn import build/svn/pollido/trunk  https://plugins.svn.wordpress.org/pollido/trunk/ -m 'Pollido 0.3.4'
 svn import build/svn/pollido/assets  https://plugins.svn.wordpress.org/pollido/assets/ -m 'Pollido 0.3.4 assets'
 svn cp https://plugins.svn.wordpress.org/pollido/trunk \
@@ -283,11 +283,13 @@ svn cp https://plugins.svn.wordpress.org/pollido/trunk \
 
 ### Readme language
 
-The repository keeps two WordPress readmes: `readme.txt` and `readme.en_US.txt`. Both are currently written in **Turkish**, the product's primary language (the `readme.en_US.txt` variant was translated into Turkish on 2026-12-22). Note that WordPress.org expects an **English** `readme.txt` for directory submission, so an English readme must be prepared before publishing to the WordPress.org directory. The distribution tree selects the readme with the `POLLIDO_README` environment variable (defaults to `readme.txt`).
+`readme.txt` is the **English** WordPress.org readme used for the directory submission, the installable package and the SVN distribution tree. WordPress.org serves localized readmes through translate.wordpress.org, so no localized readme files are bundled in the repository or the package.
+
+The **External Services** section of `readme.txt` links to `https://pollido.com/gizlilik-politikasi` and `https://pollido.com/kullanim-sartlari`. Those pages must be published before the plugin is submitted to WordPress.org; the plugin review team checks that the service's privacy policy and terms links are live.
 
 ## Translations
 
-The source language is Turkish. `languages/pollido.pot` is the template file, and the `pollido-tr_TR` and `pollido-en_US` catalogs are compiled `.mo` files. When you add new strings:
+The source strings and the `pollido.pot` template are in English. The `pollido-en_US` catalog mirrors the source strings, and the `pollido-tr_TR` catalog contains the Turkish translations from `tools/build-translations.php`; both are compiled to `.mo` files. When you add new strings, add the Turkish translation to `tools/build-translations.php` and regenerate the catalogs:
 
 ```bash
 xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-version=0.3.4 \
@@ -299,10 +301,11 @@ xgettext --language=PHP --from-code=UTF-8 --package-name=Pollido --package-versi
 ## Packaging
 
 ```bash
-tools/build-package.sh
+tools/build-package.sh                 # writes build/pollido.zip
+tools/build-package.sh /tmp/pollido.zip
 ```
 
-The archive must contain a top-level `pollido/` folder; otherwise WordPress derives the folder name from the ZIP file name and the plugin is installed under the wrong name. The package contains only runtime files (`tools/`, `vendor/` and `node_modules/` are not distributed). For WordPress.org, screenshots and the plugin icon must be prepared separately; the GPL-2.0 license text is included in the package.
+The archive must contain a top-level `pollido/` folder; otherwise WordPress derives the folder name from the ZIP file name and the plugin is installed under the wrong name. The package contains only runtime files (`tools/`, `vendor/`, `node_modules/` and `assets/screenshots/` are not distributed). For WordPress.org, screenshots and the plugin icon are uploaded to the repository-level `assets/` folder; the GPL-2.0 license text is included in the package.
 
 ## Privacy
 
@@ -312,4 +315,5 @@ The archive must contain a top-level `pollido/` folder; otherwise WordPress deri
 - The page URL/path, language, session state and interaction type are sent to the Pollido backend.
 - No email address, name, phone number or other personal contact information is transmitted.
 - The site owner is responsible for providing valid consent and a privacy notice when visitor data is transferred to a third-party processor.
+- The plugin adds a suggested privacy policy section to **Settings > Privacy** through `wp_add_privacy_policy_content()`.
 - When the plugin is removed, the settings, site token, guards table and anonymous cookie are deleted.

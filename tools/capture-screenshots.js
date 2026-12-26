@@ -101,7 +101,7 @@ async function main() {
 			try {
 				const file = await capture( client, target, cookies );
 
-				console.log( `Yazıldı: ${ file }` );
+				console.log( `Wrote: ${ file }` );
 			} finally {
 				client.close();
 				await closeTarget( chrome.port, tab.id );
@@ -113,6 +113,6 @@ async function main() {
 }
 
 main().catch( ( error ) => {
-	console.error( 'Hata:', error.message );
+	console.error( 'Error:', error.message );
 	process.exit( 1 );
 } );

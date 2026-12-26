@@ -383,7 +383,7 @@ class Pollido_REST {
 		if ( ! is_string( $provided ) || '' === $provided || ! hash_equals( $expected, $provided ) ) {
 			return new WP_Error(
 				'pollido_invalid_token',
-				__( 'Geçersiz Pollido isteği.', 'pollido' ),
+				__( 'Invalid Pollido request.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -407,7 +407,7 @@ class Pollido_REST {
 		) {
 			return new WP_Error(
 				'pollido_request_too_large',
-				__( 'Pollido isteği çok büyük.', 'pollido' ),
+				__( 'The Pollido request is too large.', 'pollido' ),
 				array( 'status' => 413 )
 			);
 		}
@@ -430,7 +430,7 @@ class Pollido_REST {
 		if ( '' !== $fetch_site && 'same-origin' !== $fetch_site ) {
 			return new WP_Error(
 				'pollido_cross_origin_request',
-				__( 'Pollido isteği farklı bir origin\'den gelemez.', 'pollido' ),
+				__( 'The Pollido request cannot originate from a different origin.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -449,7 +449,7 @@ class Pollido_REST {
 			if ( '' === $request_origin || ! in_array( $request_origin, $allowed, true ) ) {
 				return new WP_Error(
 					'pollido_cross_origin_request',
-					__( 'Pollido isteği farklı bir origin\'den gelemez.', 'pollido' ),
+					__( 'The Pollido request cannot originate from a different origin.', 'pollido' ),
 					array( 'status' => 403 )
 				);
 			}
@@ -464,7 +464,7 @@ class Pollido_REST {
 
 		return new WP_Error(
 			'pollido_same_origin_required',
-			__( 'Pollido isteği aynı origin üzerinden gönderilmelidir.', 'pollido' ),
+			__( 'The Pollido request must be sent from the same origin.', 'pollido' ),
 			array( 'status' => 403 )
 		);
 	}
@@ -537,7 +537,7 @@ class Pollido_REST {
 		if ( ! $this->plugin->is_configured() ) {
 			return new WP_Error(
 				'pollido_not_configured',
-				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				__( 'The Pollido API key is not configured.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -546,7 +546,7 @@ class Pollido_REST {
 		if ( null === $request->get_param( 'pageToken' ) ) {
 			return new WP_Error(
 				'pollido_invalid_context',
-				__( 'Bağlam belirtilmemiş.', 'pollido' ),
+				__( 'No context was provided.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -565,7 +565,7 @@ class Pollido_REST {
 		if ( ! empty( $referer['path'] ) && $this->plugin->normalize_context_path( $referer['path'] ) !== $path ) {
 			return new WP_Error(
 				'pollido_context_path_mismatch',
-				__( 'Pollido sayfa bağlamı geçersiz.', 'pollido' ),
+				__( 'The Pollido page context is invalid.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -621,7 +621,7 @@ class Pollido_REST {
 		if ( ! $this->plugin->is_configured() ) {
 			return new WP_Error(
 				'pollido_not_configured',
-				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				__( 'The Pollido API key is not configured.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -630,7 +630,7 @@ class Pollido_REST {
 		if ( ! $this->validate_path_argument( $path ) ) {
 			return new WP_Error(
 				'pollido_invalid_path',
-				__( 'Pollido sayfa yolu geçersiz.', 'pollido' ),
+				__( 'The Pollido page path is invalid.', 'pollido' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -684,7 +684,7 @@ class Pollido_REST {
 		if ( ! $this->plugin->is_configured() ) {
 			return new WP_Error(
 				'pollido_not_configured',
-				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				__( 'The Pollido API key is not configured.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -693,7 +693,7 @@ class Pollido_REST {
 		if ( '' === $name ) {
 			return new WP_Error(
 				'pollido_invalid_event_name',
-				__( 'Pollido olay adı geçersiz.', 'pollido' ),
+				__( 'The Pollido event name is invalid.', 'pollido' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -800,7 +800,7 @@ class Pollido_REST {
 		if ( ! is_array( $value ) || $this->is_list_array( $value ) ) {
 			return new WP_Error(
 				'pollido_invalid_event_properties',
-				__( 'Pollido olay alanları bir nesne olmalıdır.', 'pollido' ),
+				__( 'Pollido event properties must be an object.', 'pollido' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -808,7 +808,7 @@ class Pollido_REST {
 		if ( count( $value ) > 30 ) {
 			return new WP_Error(
 				'pollido_invalid_event_properties',
-				__( 'Pollido olayı en fazla 30 alan içerebilir.', 'pollido' ),
+				__( 'A Pollido event may contain at most 30 properties.', 'pollido' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -818,7 +818,7 @@ class Pollido_REST {
 			if ( ! is_string( $key ) || ! preg_match( '/^[A-Za-z0-9_-]{1,40}$/', $key ) ) {
 				return new WP_Error(
 					'pollido_invalid_event_properties',
-					__( 'Pollido olay alan adı geçersiz.', 'pollido' ),
+					__( 'A Pollido event property name is invalid.', 'pollido' ),
 					array( 'status' => 400 )
 				);
 			}
@@ -837,7 +837,7 @@ class Pollido_REST {
 				if ( ! is_finite( $item ) ) {
 					return new WP_Error(
 						'pollido_invalid_event_properties',
-						__( 'Pollido olay alan değeri geçersiz.', 'pollido' ),
+						__( 'A Pollido event property value is invalid.', 'pollido' ),
 						array( 'status' => 400 )
 					);
 				}
@@ -857,7 +857,7 @@ class Pollido_REST {
 
 			return new WP_Error(
 				'pollido_invalid_event_properties',
-				__( 'Pollido olay alanları yalnızca metin, sayı, true/false veya null olabilir.', 'pollido' ),
+				__( 'Pollido event properties may only be strings, numbers, true/false or null.', 'pollido' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -888,7 +888,7 @@ class Pollido_REST {
 		) {
 			return new WP_Error(
 				'pollido_context_path_mismatch',
-				__( 'Pollido sayfa bağlamı geçersiz.', 'pollido' ),
+				__( 'The Pollido page context is invalid.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -913,7 +913,7 @@ class Pollido_REST {
 		if ( ! $this->plugin->is_configured() ) {
 			return new WP_Error(
 				'pollido_not_configured',
-				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				__( 'The Pollido API key is not configured.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -954,7 +954,7 @@ class Pollido_REST {
 
 			return new WP_Error(
 				'pollido_evaluation_in_progress',
-				__( 'Bu sayfa bağlamının değerlendirmesi devam ediyor.', 'pollido' ),
+				__( 'The evaluation for this page context is still running.', 'pollido' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -975,7 +975,7 @@ class Pollido_REST {
 
 			return new WP_Error(
 				'pollido_evaluation_cache_failed',
-				__( 'Pollido değerlendirme sonucu kaydedilemedi.', 'pollido' ),
+				__( 'The Pollido evaluation result could not be stored.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -1140,7 +1140,7 @@ class Pollido_REST {
 		if ( ! $this->plugin->is_configured() ) {
 			return new WP_Error(
 				'pollido_not_configured',
-				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				__( 'The Pollido API key is not configured.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -1220,7 +1220,7 @@ class Pollido_REST {
 		if ( ! $this->plugin->is_configured() ) {
 			return new WP_Error(
 				'pollido_not_configured',
-				__( 'Pollido API anahtarı tanımlı değil.', 'pollido' ),
+				__( 'The Pollido API key is not configured.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -1229,7 +1229,7 @@ class Pollido_REST {
 		if ( ! in_array( $event, array( 'click', 'close' ), true ) ) {
 			return new WP_Error(
 				'pollido_invalid_event',
-				__( 'event değeri click veya close olmalıdır.', 'pollido' ),
+				__( 'The event value must be click or close.', 'pollido' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -1327,7 +1327,7 @@ class Pollido_REST {
 		) {
 			return new WP_Error(
 				'pollido_invalid_context',
-				__( 'Geçersiz Pollido sayfa bağlamı.', 'pollido' ),
+				__( 'Invalid Pollido page context.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -1335,7 +1335,7 @@ class Pollido_REST {
 		if ( empty( $context['eligible'] ) ) {
 			return new WP_Error(
 				'pollido_ineligible_context',
-				__( 'Bu kullanıcı veya sayfa için Pollido kampanyası hedeflenmiyor.', 'pollido' ),
+				__( 'No Pollido campaign is targeted at this visitor or page.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -1360,7 +1360,7 @@ class Pollido_REST {
 		) {
 			return new WP_Error(
 				'pollido_invalid_context',
-				__( 'Geçersiz Pollido sayfa bağlamı.', 'pollido' ),
+				__( 'Invalid Pollido page context.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -1375,7 +1375,7 @@ class Pollido_REST {
 			! $this->plugin->is_context_eligible( $path ) ) {
 			return new WP_Error(
 				'pollido_context_visitor_mismatch',
-				__( 'Pollido bağlamı ziyaretçi durumuyla eşleşmiyor.', 'pollido' ),
+				__( 'The Pollido context does not match the visitor state.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -1443,7 +1443,7 @@ class Pollido_REST {
 		) {
 			return new WP_Error(
 				'pollido_invalid_tracking_capability',
-				__( 'Geçersiz Pollido takip bağlamı.', 'pollido' ),
+				__( 'Invalid Pollido tracking context.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -1461,7 +1461,7 @@ class Pollido_REST {
 		if ( ( is_user_logged_in() ? 1 : 0 ) !== $capability['loginState'] ) {
 			return new WP_Error(
 				'pollido_invalid_tracking_capability',
-				__( 'Geçersiz Pollido takip bağlamı.', 'pollido' ),
+				__( 'Invalid Pollido tracking context.', 'pollido' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -1558,7 +1558,7 @@ class Pollido_REST {
 		if ( ! $this->plugin->is_valid_api_base_url( $base_url ) ) {
 			return new WP_Error(
 				'pollido_invalid_api_base_url',
-				__( 'Pollido API adresi geçersiz.', 'pollido' ),
+				__( 'The Pollido API address is invalid.', 'pollido' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -1589,7 +1589,7 @@ class Pollido_REST {
 		if ( is_wp_error( $response ) ) {
 			return new WP_Error(
 				'pollido_upstream_unreachable',
-				__( 'Pollido servisine ulaşılamadı.', 'pollido' ),
+				__( 'The Pollido service could not be reached.', 'pollido' ),
 				array( 'status' => 502 )
 			);
 		}
@@ -1607,13 +1607,13 @@ class Pollido_REST {
 	 * @return WP_Error
 	 */
 	private function upstream_error( $result ) {
-		$message = __( 'Pollido servisi isteği reddetti.', 'pollido' );
+		$message = __( 'The Pollido service rejected the request.', 'pollido' );
 		$data    = json_decode( $result['body'], true );
 
 		if ( 401 === $result['status'] || 403 === $result['status'] ) {
-			$message = __( 'Pollido API anahtarı reddedildi.', 'pollido' );
+			$message = __( 'The Pollido API key was rejected.', 'pollido' );
 		} elseif ( 429 === $result['status'] ) {
-			$message = __( 'Pollido istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin.', 'pollido' );
+			$message = __( 'The Pollido request limit was reached. Please try again later.', 'pollido' );
 		} elseif ( is_array( $data ) && ! empty( $data['message'] ) && $result['status'] < 500 ) {
 			$message = sanitize_text_field( (string) $data['message'] );
 		}
@@ -1822,7 +1822,7 @@ class Pollido_REST {
 
 		return new WP_Error(
 			'pollido_rate_limited',
-			__( 'Çok fazla Pollido isteği gönderildi. Lütfen biraz sonra tekrar deneyin.', 'pollido' ),
+			__( 'Too many Pollido requests were sent. Please try again in a moment.', 'pollido' ),
 			array( 'status' => 429 )
 		);
 	}

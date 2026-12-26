@@ -164,7 +164,7 @@ class UserIdentityTest extends TestCase {
 	private function page_context_payload( $user_id ) {
 		$plugin = new Pollido_Plugin();
 
-		$result = $plugin->create_page_context( '/urunler', 'Ürünler', 'anon-1', '', $user_id );
+		$result = $plugin->create_page_context( '/products', 'Products', 'anon-1', '', $user_id );
 
 		$decoded = Pollido_Security::verify_token( $result['token'] );
 
